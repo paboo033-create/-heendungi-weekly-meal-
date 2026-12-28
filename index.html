@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>흰둥이의 일주일 초간단 식단</title>
+<style>
+:root {
+  --ground: #F5F7FA;
+  --card: #FFFFFF;
+  --fill: #F1F4F8;
+  --text: #111317;
+  --quiet: #5F6672;
+  --faint: #98A0AC;
+  --key: #161922;
+  --on-key: #FFFFFF;
+  --accent: #2563EB;
+  --accent-bg: #EBF2FF;
+  --green: #166534;
+  --green-bg: #E7F6EC;
+  --amber: #9A4D06;
+  --amber-bg: #FFF3E0;
+  --red: #B91C1C;
+  --red-bg: #FDECEC;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1115;
+    --card: #1A1D24;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F6FA;
+    --quiet: #AEB5C2;
+    --faint: #7B8290;
+    --key: #F4F6FA;
+    --on-key: #111317;
+    --accent: #7FB0FF;
+    --accent-bg: rgb(127 176 255 / .14);
+    --green: #6EE7B7;
+    --green-bg: rgb(110 231 183 / .14);
+    --amber: #FBBF24;
+    --amber-bg: rgb(251 191 36 / .14);
+    --red: #FCA5A5;
+    --red-bg: rgb(252 165 165 / .14);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.hero-avatar {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.hero-body {
+  flex: 1;
+  min-width: 0;
+}
+.hero-title {
+  margin: 0;
+  font-family: Jua, Pretendard, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.hero-speech {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--fill);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.tag.green { background: var(--green-bg); color: var(--green); }
+.tag.amber { background: var(--amber-bg); color: var(--amber); }
+.tag.red { background: var(--red-bg); color: var(--red); }
+.tag.blue { background: var(--accent-bg); color: var(--accent); }
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.big-num {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 4px 0 6px;
+}
+.big-num .unit {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--quiet);
+  margin-left: 2px;
+}
+.muted { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+.small { font-size: 12px; color: var(--quiet); line-height: 1.4; }
+
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+  margin-top: 12px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 200ms ease-out;
+}
+.bar-fill.over { background: var(--red); }
+.bar-fill.good { background: var(--green); }
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.container-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.container-strip b {
+  font-size: 14px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--card);
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+}
+.tab-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.tab-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.tab-btn:active { transform: scale(.97); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+}
+.chip:active { transform: scale(.97); }
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+  font-weight: 600;
+}
+.chip.excl.active {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.switch {
+  position: relative;
+  width: 50px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--fill);
+  transition: background 180ms ease-out;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .2);
+  transition: transform 180ms ease-out;
+}
+.switch.on { background: var(--key); }
+.switch.on::after {
+  transform: translateX(20px);
+  background: var(--on-key);
+}
+
+.days-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .days-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.day-name { font-size: 16px; font-weight: 700; }
+
+.meal-item {
+  border-radius: 14px;
+  background: var(--fill);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.meal-item:last-child { margin-bottom: 0; }
+.meal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.meal-main { flex: 1; min-width: 0; }
+.meal-slot {
+  font-size: 12px;
+  color: var(--quiet);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 3px;
+}
+.meal-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.meal-item.done .meal-title {
+  text-decoration: line-through;
+  color: var(--quiet);
+}
+
+.check-btn {
+  appearance: none;
+  border: 1.5px solid var(--quiet);
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  margin-top: 6px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-key);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.check-btn:active { transform: scale(.92); }
+.check-btn.checked { border-color: var(--key); background: var(--key); }
+.check-btn.checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid var(--on-key);
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.meal-detail {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.meal-item.open .meal-detail { display: block; }
+.recipe-steps { margin: 6px 0 10px; padding-left: 18px; }
+.recipe-steps li { margin-bottom: 3px; }
+.yt-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 640px) {
+  .compare-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.plan-box { background: var(--fill); border-radius: 14px; padding: 14px; }
+.plan-box.best { background: var(--green-bg); }
+.plan-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.plan-box.best .plan-name { color: var(--green); }
+.plan-price {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 6px 0 4px;
+  letter-spacing: -0.02em;
+}
+.plan-sub { font-size: 12px; color: var(--quiet); line-height: 1.4; }
+
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.shop-row .check-btn { margin-top: 0; }
+.shop-info { flex: 1; min-width: 0; }
+.shop-name { font-size: 15px; font-weight: 600; }
+.shop-row.off .shop-name { color: var(--quiet); text-decoration: line-through; }
+.shop-meta { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+.shop-price-col { text-align: right; white-space: nowrap; }
+.shop-price { font-size: 15px; font-weight: 700; }
+.shop-market { font-size: 12px; color: var(--quiet); }
+
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+@media (min-width: 520px) {
+  .btn-row { grid-template-columns: 1fr 1fr; }
+}
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: var(--fill);
+  color: var(--text);
+  transition: transform 120ms ease-out;
+}
+.btn.primary { background: var(--key); color: var(--on-key); }
+.btn:active { transform: scale(.97); }
+
+.copy-toast {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 600;
+  min-height: 18px;
+}
+
+.budget-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.budget-input {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  width: 140px;
+}
+.budget-input:focus { outline: 2px solid var(--key); outline-offset: 0; }
+
+.note-box {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.stat-tile {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 3px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img class="hero-avatar" src="heendungi.png" alt="흰둥이">
+    <div class="hero-body">
+      <h1 class="hero-title">흰둥이의 일주일 초간단 식단</h1>
+      <p class="hero-speech" id="heendungiLine">흰둥이가 이번 주 식비랑 도시락 그릇까지 딱 계산해 줄게!</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="summary-grid">
+      <div>
+        <div class="small">최적 분할 예상 총액 (배송비 포함 · 예시 평균가)</div>
+        <div class="big-num"><span id="sumBestTotal">0</span><span class="unit">원</span></div>
+        <div class="muted" id="sumDiffText">계산 중...</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">주간 예산</div>
+        <div style="font-size:18px;font-weight:700;" id="sumBudgetText">30,000원</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+    <div class="meta-row">
+      <span class="tag green" id="saveBadge">몰아 사기보다 0원 절약</span>
+      <span class="tag blue" id="lunchBadge">도시락 주 4회</span>
+      <span class="tag" id="doneBadge">완료 0 / 21끼</span>
+    </div>
+    <div class="container-strip" id="containerStrip">
+      <div>
+        <b id="containerTitle">도시락 그릇 계산</b>
+        <div class="small" id="containerSub">주 4회 기준</div>
+      </div>
+      <span class="tag amber" id="containerBadge">메인 2~4개</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="plan" type="button">7일 식단</button>
+    <button class="tab-btn" data-tab="cart" type="button">최저가 장바구니</button>
+    <button class="tab-btn" data-tab="setup" type="button">예산·도시락</button>
+  </div>
+
+  <!-- 7일 식단 -->
+  <section class="panel active" id="panel-plan">
+    <div class="card" style="padding:14px 16px;">
+      <div class="muted">메뉴를 누르면 3단계 레시피와 <b>흰둥이 먹거리정보</b> 쇼츠가 열려요. 만든 끼니는 오른쪽 네모를 눌러 체크하세요!</div>
+    </div>
+    <div class="days-grid" id="daysContainer"></div>
+  </section>
+
+  <!-- 최저가 장바구니 -->
+  <section class="panel" id="panel-cart">
+    <div class="card">
+      <h2 class="section-title">배송비까지 포함한 구매 조합 비교</h2>
+      <div class="small">예시 평균가 기준 · 쿠팡 무료배송 19,800원(일반 회원 조건 참고), 네이버 묶음배송 30,000원 무료(기본 3,000원 가정)</div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <h2 class="section-title" style="margin:0;">필요 재료·용기 통합 리스트</h2>
+        <span class="small" id="cartCountText">0개 선택됨</span>
+      </div>
+      <div class="small" style="margin-bottom:8px;">집에 있는 재료나 도시락통은 체크를 해제하세요. 총액과 최적 마켓 조합이 바로 다시 계산돼요.</div>
+      <div id="shopList"></div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="copyCartBtn" type="button">주문용 텍스트 보기</button>
+        <a class="btn" href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보 유튜브</a>
+        <a class="btn" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin</a>
+      </div>
+      <div id="copyBoxWrap" style="display:none;margin-top:10px;">
+        <div class="small" style="margin-bottom:6px;">아래 박스를 길게 눌러 복사해 쿠팡·네이버 장바구니에 담아 보세요.</div>
+        <pre id="copyTextPre" style="margin:0;padding:12px;border-radius:12px;background:var(--fill);font-family:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;"></pre>
+      </div>
+      <div class="copy-toast" id="copyToast"></div>
+      <div class="note-box">
+        ※ 현재 가격은 자취 필수 재료 평균 시세를 반영한 예시 DB입니다. 실제 결제 전 쿠팡·네이버 실시간 가격과 무료배송 기준(와우·멤버십 여부)을 한 번 더 확인하세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- 예산·도시락 -->
+  <section class="panel" id="panel-setup">
+    <div class="card">
+      <h2 class="section-title">도시락 몇 번 싸 갈까요? (그릇 자동 계산)</h2>
+      <div class="small" style="margin-bottom:10px;">주간 도시락 횟수를 고르면 식단 연동과 필요한 밀폐용기 개수가 바로 계산돼요.</div>
+      <div class="chip-row" id="lunchCountChips">
+        <button class="chip" data-count="0" type="button">안 쌈 (0회)</button>
+        <button class="chip" data-count="2" type="button">주 2회</button>
+        <button class="chip" data-count="3" type="button">주 3회</button>
+        <button class="chip" data-count="4" type="button">주 4회</button>
+        <button class="chip" data-count="5" type="button">주 5회</button>
+      </div>
+      <div class="stat-grid" id="containerCalcGrid"></div>
+      <div class="switch-row" id="buyContainerRow" role="switch" aria-checked="false" tabindex="0" style="margin-top:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;">밀폐용기 세트 장바구니에 포함하기</div>
+          <div class="small" id="buyContainerSub">집에 그릇이 부족할 때 켜세요 (초기 1회 구매)</div>
+        </div>
+        <div class="switch" id="buyContainerSwitch"></div>
+      </div>
+      <div class="note-box">
+        도시락은 조리 후 충분히 식혀 밀폐용기에 담고, 계란·두부·참치 요리는 냉장 보관 후 드시기 전 충분히 데우세요. 국물/반찬이 있는 메뉴(순두부 계란찜 등)는 소형 서브통(300mL)을 따로 쓰면 훨씬 깔끔해요.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">주간 식비 예산</h2>
+      <div class="chip-row" id="budgetChips">
+        <button class="chip" data-budget="25000" type="button">25,000원</button>
+        <button class="chip" data-budget="30000" type="button">30,000원</button>
+        <button class="chip" data-budget="35000" type="button">35,000원</button>
+        <button class="chip" data-budget="50000" type="button">50,000원</button>
+      </div>
+      <div class="budget-input-row">
+        <input class="budget-input" id="budgetCustom" type="number" min="10000" max="300000" step="1000" inputmode="numeric" aria-label="직접 입력 예산">
+        <span class="muted">원 직접 입력 (한 달 예산은 ÷4)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">싫어하는 재료 빼기</h2>
+      <div class="small" style="margin-bottom:10px;">누르면 해당 재료가 들어간 메뉴가 대체 초간단 메뉴로 바뀌어요.</div>
+      <div class="chip-row" id="excludeChips"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">초기화</h2>
+      <div class="small" style="margin-bottom:10px;">체크한 식단·장바구니 선택만 처음 상태로 되돌립니다.</div>
+      <button class="btn" id="resetBtn" type="button">체크 기록 초기화</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var YT = {
+    sundubu: 'https://youtube.com/shorts/kkZxuSR4UxI',
+    enoki: 'https://youtube.com/shorts/xZgMNpIzpFI',
+    oatmeal: 'https://youtube.com/shorts/C4392RC79A8',
+    eggbread: 'https://youtube.com/shorts/RLx0x63xI6w',
+    soy: 'https://youtube.com/shorts/sDUnmcxs5r0',
+    eggbowl: 'https://youtube.com/shorts/B0YvKBlaIuk'
+  };
+
+  var ITEMS = {
+    eggs:     { name: '특란 30구', unit: '1판', coupang: 6900, naver: 7400, note: '모든 요리의 기본 단백질' },
+    tofu:     { name: '연두부/순두부 3봉', unit: '1묶음', coupang: 3600, naver: 3900, note: '계란찜·덮밥용' },
+    enoki:    { name: '팽이버섯 3봉', unit: '1묶음', coupang: 1980, naver: 2500, note: '가성비 식감 담당' },
+    onion:    { name: '양파 1kg', unit: '1망', coupang: 3200, naver: 2700, note: '볶음밥·덮밥 베이스' },
+    tuna:     { name: '살코기 참치 100g×4캔', unit: '1묶음', coupang: 6800, naver: 5900, note: '상온 보관·도시락용' },
+    seaweed:  { name: '조미김 16봉', unit: '1팩', coupang: 4900, naver: 4100, note: '김밥·주먹밥·계란밥' },
+    oats:     { name: '퀵오트밀 500g', unit: '1봉', coupang: 3900, naver: 3600, note: '3분 계란죽·아침용' },
+    bread:    { name: '식빵 1봉', unit: '1봉', coupang: 2800, naver: 3100, note: '길거리 계란빵·토스트' },
+    cabbage:  { name: '양배추 1/2통', unit: '1개', coupang: 2400, naver: 2600, note: '샐러드·볶음·덮밥' },
+    spam:     { name: '런천미트 200g', unit: '1캔', coupang: 2600, naver: 2200, note: '스팸마요·도시락' },
+    soysauce: { name: '양조간장/굴소스 (소)', unit: '기본양념', coupang: 3500, naver: 3200, note: '집에 있으면 체크 해제' },
+    rice:     { name: '쌀/즉석밥 (소용량)', unit: '기본주식', coupang: 5900, naver: 5500, note: '집에 쌀 있으면 해제' }
+  };
+
+  var EXCLUDE_OPTIONS = [
+    { key: 'enoki', label: '팽이버섯' },
+    { key: 'tofu', label: '두부' },
+    { key: 'tuna', label: '참치' },
+    { key: 'spam', label: '햄/스팸' },
+    { key: 'oats', label: '오트밀' },
+    { key: 'seaweed', label: '김' },
+    { key: 'cabbage', label: '양배추' },
+    { key: 'onion', label: '양파' }
+  ];
+
+  // prepOrder: 도시락 횟수 N에 따라 순서대로 1..N까지 도시락으로 지정
+  var BASE_DAYS = [
+    {
+      day: '월',
+      meals: [
+        { id: 'd1m1', slot: '아침', title: '전자레인지 3분 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
+          steps: ['그릇에 오트밀 40g, 물 100mL, 계란 2개를 넣고 섞어요.', '소금 1/3작은술을 넣고 랩 씌워 전자레인지 3분 돌려요.', '참기름 한 방울 둘러 바로 드세요.'] },
+        { id: 'd1m2', slot: '점심', title: '간장 계란밥 + 조미김', time: '5분', kcal: '480kcal', tags: ['eggs', 'seaweed', 'rice', 'soysauce'], yt: YT.eggbowl,
+          steps: ['따뜻한 밥에 계란 프라이 2개를 올려요.', '간장 1큰술과 참기름 약간을 넣어 비벼요.', '조미김 부숴 올려 완성해요.'] },
+        { id: 'd1m3', slot: '저녁', title: '굴소스 팽이버섯 계란덮밥', time: '10분', kcal: '520kcal', tags: ['enoki', 'eggs', 'soysauce', 'rice'], yt: YT.enoki, prepOrder: 1, prepLabel: '화 도시락 1인분',
+          steps: ['간장 1 : 굴소스 1 : 물 3큰술을 섞어 소스를 만들어요.', '팽이버섯 1봉지와 소스를 넣고 약불 뚜껑 덮어 3~5분 익혀요.', '도시락 모드면 2인분 만들어 식힌 1인분을 화요일 도시락통에 담아요.'] }
+      ]
+    },
+    {
+      day: '화',
+      meals: [
+        { id: 'd2m1', slot: '아침', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', kcal: '215kcal', tags: ['bread', 'eggs'], yt: YT.eggbread,
+          steps: ['컵이나 작은 그릇에 식빵 1장을 깔고 가운데를 살짝 눌러요.', '계란 1개를 깨뜨려 노른자를 포크로 2~3번 찔러요.', '소금 한 꼬집 넣고 전자레인지 1분 20~30초 돌려요.'] },
+        { id: 'd2m2', slot: '점심', lunchOrder: 1, hasLiquid: false, title: '굴소스 팽이버섯 계란덮밥', time: '데움 2분', kcal: '520kcal', tags: ['enoki', 'eggs', 'soysauce', 'rice'], yt: YT.enoki,
+          steps: ['전날 저녁에 덜어 냉장 보관한 메인통(750mL)을 꺼내요.', '뚜껑을 살짝 열어 전자레인지 2분 데워 드세요.'] },
+        { id: 'd2m3', slot: '저녁', title: '초간단 순두부 계란찜', time: '8분', kcal: '245kcal', tags: ['tofu', 'eggs'], yt: YT.sundubu, prepOrder: 2, prepLabel: '수 도시락 1인분',
+          steps: ['내열 용기에 순두부 1봉과 계란 2~3개, 물 약간을 풀어요.', '국간장/소금으로 간한 뒤 랩에 구멍 내고 5~6분 돌려요.', '도시락 모드면 1인분을 서브통(300mL)에 따로 담아 수요일 도시락으로 챙겨요.'] }
+      ]
+    },
+    {
+      day: '수',
+      meals: [
+        { id: 'd3m1', slot: '아침', title: '계란 토스트 (식빵 + 계란)', time: '5분', kcal: '340kcal', tags: ['bread', 'eggs'], yt: null,
+          steps: ['달군 팬에 계란 1개를 풀거나 프라이로 익혀요.', '식빵을 살짝 구워 계란을 끼워요.', '케첩이나 소금 약간으로 마무리해요.'] },
+        { id: 'd3m2', slot: '점심', lunchOrder: 2, hasLiquid: true, title: '순두부 계란찜 + 밥', time: '데움 2분', kcal: '490kcal', tags: ['tofu', 'eggs', 'rice'], yt: YT.sundubu,
+          steps: ['국물이 새지 않도록 서브통(300mL) 밀폐를 확인하세요.', '전자레인지 2분 충분히 데워 밥과 함께 드세요.'] },
+        { id: 'd3m3', slot: '저녁', title: '참치 양파 볶음밥', time: '10분', kcal: '560kcal', tags: ['tuna', 'onion', 'rice', 'soysauce'], yt: null, prepOrder: 3, prepLabel: '목 도시락 1인분',
+          steps: ['기름 뺀 참치 1캔과 다진 양파를 팬에 볶아요.', '밥과 간장 1.5큰술을 넣고 센 불에 2분 볶아요.', '도시락 모드면 2인분 만들어 식힌 1인분을 목요일 도시락으로 담아요.'] }
+      ]
+    },
+    {
+      day: '목',
+      meals: [
+        { id: 'd4m1', slot: '아침', title: '전자레인지 3분 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
+          steps: ['오트밀 40g + 물 100mL + 계란 2개 + 소금 1/3작은술 섞기.', '랩 씌워 전자레인지 3분 조리.', '따뜻할 때 바로 드세요.'] },
+        { id: 'd4m2', slot: '점심', lunchOrder: 3, hasLiquid: false, title: '참치 양파 볶음밥', time: '데움 2분', kcal: '560kcal', tags: ['tuna', 'onion', 'rice'], yt: null,
+          steps: ['메인통(750mL)에 담은 볶음밥에 김가루를 따로 챙겨 가면 맛있어요.', '전자레인지 2분 데워 드세요.'] },
+        { id: 'd4m3', slot: '저녁', title: '양배추 스팸 간장덮밥', time: '10분', kcal: '580kcal', tags: ['cabbage', 'spam', 'eggs', 'rice', 'soysauce'], yt: YT.soy, prepOrder: 4, prepLabel: '금 도시락 1인분',
+          steps: ['채 썬 양배추와 깍둑 썬 스팸을 함께 볶아요.', '간장·물·올리고당(또는 설탕) 1:1:0.5로 졸여 밥 위에 올려요.', '도시락 모드면 1인분은 식혀 금요일 도시락으로 챙겨요.'] }
+      ]
+    },
+    {
+      day: '금',
+      meals: [
+        { id: 'd5m1', slot: '아침', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', kcal: '215kcal', tags: ['bread', 'eggs'], yt: YT.eggbread,
+          steps: ['식빵 1장 위에 계란 1개 올리고 노른자 콕콕 찔러요.', '전자레인지 1분 20~30초 돌려 간편하게 끝내요.'] },
+        { id: 'd5m2', slot: '점심', lunchOrder: 4, hasLiquid: false, title: '양배추 스팸 덮밥', time: '데움 2분', kcal: '580kcal', tags: ['cabbage', 'spam', 'rice'], yt: YT.soy,
+          steps: ['전자레인지 2분 데워 드세요.', '스팸 기름기가 굳기 전에 키친타월로 한 번 닦아 두면 깔끔해요.'] },
+        { id: 'd5m3', slot: '저녁', title: '양배추 참치 김 주먹밥', time: '8분', kcal: '490kcal', tags: ['tuna', 'cabbage', 'seaweed', 'rice'], yt: null, prepOrder: 5, prepLabel: '토 도시락 1인분',
+          steps: ['잘게 썬 양배추와 기름 뺀 참치에 간장 약간 넣어 버무려요.', '밥과 섞어 동그랗게 뭉친 뒤 조미김에 싸서 먹어요.'] }
+      ]
+    },
+    {
+      day: '토',
+      meals: [
+        { id: 'd6m1', slot: '아침', title: '주말 느긋한 계란 양파 프라이 토스트', time: '6분', kcal: '390kcal', tags: ['bread', 'eggs', 'onion'], yt: null,
+          steps: ['채 썬 양파를 팬에 볶다 계란 1~2개를 풀어 부쳐요.', '구운 식빵에 올려 간편 브런치로 즐겨요.'] },
+        { id: 'd6m2', slot: '점심', lunchOrder: 5, hasLiquid: false, title: '양배추 참치 주먹밥 도시락', time: '간편식', kcal: '490kcal', tags: ['tuna', 'cabbage', 'seaweed', 'rice'], yt: null,
+          steps: ['전날 만든 주먹밥은 김을 따로 싸서 챙겨야 눅눅하지 않아요.'] },
+        { id: 'd6m3', slot: '저녁', title: '순두부 양파 계란국밥', time: '8분', kcal: '430kcal', tags: ['tofu', 'onion', 'eggs', 'rice'], yt: YT.sundubu,
+          steps: ['물 250mL에 양파와 간장 1큰술 넣고 끓여요.', '순두부와 계란을 풀어 2분 더 끓인 뒤 밥을 말아 드세요.'] }
+      ]
+    },
+    {
+      day: '일',
+      meals: [
+        { id: 'd7m1', slot: '아침', title: '냉장고 털이 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
+          steps: ['오트밀 40g, 물 100mL, 계란 2개, 남은 채소 약간 넣고 섞어요.', '전자레인지 3분이면 일요일 아침도 끝!'] },
+        { id: 'd7m2', slot: '점심', title: '만능 간장소스 계란김밥(사각)', time: '7분', kcal: '470kcal', tags: ['eggs', 'seaweed', 'rice', 'soysauce'], yt: YT.soy,
+          steps: ['조미김에 밥을 얇게 펴고 간장 살짝 바른 계란지단 올려요.', '접어 먹거나 말아 먹으면 설거지도 최소예요.'] },
+        { id: 'd7m3', slot: '저녁', title: '참치 두부 짜글이 (남은 재료 총정리)', time: '10분', kcal: '460kcal', tags: ['tuna', 'tofu', 'onion', 'rice', 'soysauce'], yt: null,
+          steps: ['양파·남은 두부·참치 1캔을 냄비에 담아요.', '물 반 컵, 간장 1.5큰술, 고춧가루(있으면) 넣고 5분 끓여요.'] }
+      ]
+    }
+  ];
+
+  var ALT_MEALS = {
+    general: { title: '간장 계란밥 (초간단 대체)', time: '5분', kcal: '480kcal', tags: ['eggs', 'rice', 'soysauce'], yt: YT.eggbowl,
+      steps: ['따뜻한 밥에 계란 1~2개를 올려요.', '간장 1큰술과 참기름 약간으로 비벼 간단히 드세요.'] },
+    lunch: { title: '간장 계란주먹밥 (대체)', time: '5분', kcal: '450kcal', tags: ['eggs', 'rice', 'soysauce'], yt: YT.eggbowl,
+      steps: ['완숙 계란을 으깨 밥·간장과 섞어 주먹밥으로 뭉쳐요.', '식힌 뒤 메인 밀폐용기에 담아 챙기세요.'] }
+  };
+
+  function lsGet(key, fallback) {
+    try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) { try { localStorage.setItem(key, String(val)); } catch (e) {} }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function getBudget() {
+    var n = parseInt(lsGet('ws_budget', '30000'), 10);
+    return isNaN(n) || n < 10000 ? 30000 : n;
+  }
+  function getLunchCount() {
+    var n = parseInt(lsGet('ws_lunch_count', '4'), 10);
+    return isNaN(n) || n < 0 ? 4 : Math.min(5, n);
+  }
+  function isBuyContainers() {
+    return lsGet('ws_buy_containers', '0') === '1' && getLunchCount() > 0;
+  }
+  function isExcluded(key) { return lsGet('ws_excl_' + key, '0') === '1'; }
+  function isMealDone(id) { return lsGet('ws_done_' + id, '0') === '1'; }
+  function isItemChecked(key) { return lsGet('ws_buy_' + key, '1') === '1'; }
+
+  function calcContainers(count) {
+    if (count <= 0) return { minMain: 0, fullMain: 0, subCount: 0, totalLabel: '필요 없음', estCoupang: 0, estNaver: 0 };
+    // 매일 설거지 기준 최소 = 2개(교대용), 한 번에 싸두기 기준 = N개
+    var minMain = Math.min(count, 2);
+    var fullMain = count;
+    // 국물/반찬 분리용 서브통(300mL): 수요일(2번째 도시락) 순두부 계란찜 등
+    var subCount = count >= 2 ? 1 : 0;
+    // 1회성 밀폐용기 세트 예시 가격 (전자레인지용 내열유리/BPA-free 750mL 기준)
+    var totalNeeded = fullMain + subCount;
+    var estCoupang = totalNeeded <= 3 ? 8900 : (totalNeeded <= 5 ? 12900 : 15900);
+    var estNaver = totalNeeded <= 3 ? 8400 : (totalNeeded <= 5 ? 12400 : 14900);
+    return {
+      minMain: minMain,
+      fullMain: fullMain,
+      subCount: subCount,
+      totalNeeded: totalNeeded,
+      totalLabel: '메인 ' + minMain + '~' + fullMain + '개' + (subCount ? ' + 서브 ' + subCount + '개' : ''),
+      estCoupang: estCoupang,
+      estNaver: estNaver
+    };
+  }
+
+  function getEffectiveMeal(meal) {
+    var lc = getLunchCount();
+    var isLunch = Boolean(meal.lunchOrder && meal.lunchOrder <= lc);
+    var isPrep = Boolean(meal.prepOrder && meal.prepOrder <= lc);
+
+    var blocked = meal.tags.some(function (t) { return isExcluded(t); });
+    if (!blocked) {
+      return {
+        id: meal.id,
+        slot: meal.slot,
+        title: meal.title + (isLunch ? ' 도시락' : '') + (isPrep ? ' (2인분 조리)' : ''),
+        time: meal.time,
+        kcal: meal.kcal,
+        tags: meal.tags,
+        yt: meal.yt,
+        isLunch: isLunch,
+        isPrep: isPrep,
+        prepLabel: isPrep ? meal.prepLabel : '',
+        hasLiquid: Boolean(isLunch && meal.hasLiquid),
+        steps: meal.steps
+      };
+    }
+    var alt = isLunch ? ALT_MEALS.lunch : ALT_MEALS.general;
+    return {
+      id: meal.id,
+      slot: meal.slot,
+      title: alt.title + (isPrep ? ' (2인분 조리)' : ''),
+      time: alt.time,
+      kcal: alt.kcal,
+      tags: alt.tags,
+      yt: alt.yt,
+      isLunch: isLunch,
+      isPrep: isPrep,
+      prepLabel: isPrep ? meal.prepLabel : '',
+      hasLiquid: false,
+      replaced: true,
+      steps: alt.steps
+    };
+  }
+
+  function formatWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+  function getActiveItemKeys() {
+    var set = {};
+    BASE_DAYS.forEach(function (d) {
+      d.meals.forEach(function (m) {
+        var em = getEffectiveMeal(m);
+        em.tags.forEach(function (t) {
+          if (ITEMS[t] && !isExcluded(t)) set[t] = true;
+        });
+      });
+    });
+    return Object.keys(ITEMS).filter(function (k) { return set[k]; });
+  }
+
+  function getDynamicItems() {
+    var lc = getLunchCount();
+    var cInfo = calcContainers(lc);
+    var map = {};
+    Object.keys(ITEMS).forEach(function (k) { map[k] = ITEMS[k]; });
+    if (isBuyContainers()) {
+      map['containers'] = {
+        name: '도시락 밀폐용기 세트 (' + cInfo.fullMain + '개' + (cInfo.subCount ? ' + 소형 ' + cInfo.subCount + '개' : '') + ')',
+        unit: '초기 1회',
+        coupang: cInfo.estCoupang,
+        naver: cInfo.estNaver,
+        note: '750mL 전자레인지용 기준 · 교대 세척이면 최소 ' + cInfo.minMain + '개만 있어도 OK'
+      };
+    }
+    return map;
+  }
+
+  function calcCart() {
+    var dynItems = getDynamicItems();
+    var keys = getActiveItemKeys();
+    if (isBuyContainers()) keys.push('containers');
+
+    var selected = keys.filter(function (k) { return isItemChecked(k); });
+    var cGoods = 0, nGoods = 0, splitC = 0, splitN = 0;
+    var splitListC = [], splitListN = [];
+
+    selected.forEach(function (k) {
+      var it = dynItems[k];
+      cGoods += it.coupang;
+      nGoods += it.naver;
+      if (it.coupang <= it.naver) { splitC += it.coupang; splitListC.push(k); }
+      else { splitN += it.naver; splitListN.push(k); }
+    });
+
+    var cShipAll = cGoods === 0 ? 0 : (cGoods >= 19800 ? 0 : 3000);
+    var nShipAll = nGoods === 0 ? 0 : (nGoods >= 30000 ? 0 : 3000);
+    var cShipSplit = splitC === 0 ? 0 : (splitC >= 19800 ? 0 : 3000);
+    var nShipSplit = splitN === 0 ? 0 : (splitN >= 30000 ? 0 : 3000);
+
+    var totalC = cGoods + cShipAll;
+    var totalN = nGoods + nShipAll;
+    var totalSplit = splitC + cShipSplit + splitN + nShipSplit;
+
+    var plans = [
+      { id: 'coupang', name: '쿠팡 몰아 사기', goods: cGoods, ship: cShipAll, total: totalC, desc: '상품 ' + formatWon(cGoods) + ' + 배송 ' + formatWon(cShipAll) },
+      { id: 'naver', name: '네이버 몰아 사기', goods: nGoods, ship: nShipAll, total: totalN, desc: '상품 ' + formatWon(nGoods) + ' + 배송 ' + formatWon(nShipAll) },
+      { id: 'split', name: '쿠팡+네이버 분할', goods: splitC + splitN, ship: cShipSplit + nShipSplit, total: totalSplit,
+        desc: '쿠팡 ' + splitListC.length + '개(' + formatWon(splitC + cShipSplit) + ') · 네이버 ' + splitListN.length + '개(' + formatWon(splitN + nShipSplit) + ')' }
+    ];
+    var best = plans.reduce(function (a, b) { return a.total <= b.total ? a : b; });
+    var worstSingle = Math.max(totalC, totalN);
+
+    return { dynItems: dynItems, keys: keys, selected: selected, plans: plans, best: best, splitListC: splitListC, splitListN: splitListN, saveVsSingle: Math.max(0, worstSingle - best.total) };
+  }
+
+  function renderSummary(cart) {
+    var budget = getBudget();
+    var lc = getLunchCount();
+    var cInfo = calcContainers(lc);
+    var bestTotal = cart.best.total;
+    var diff = budget - bestTotal;
+
+    document.getElementById('sumBestTotal').textContent = formatWon(bestTotal);
+    document.getElementById('sumBudgetText').textContent = formatWon(budget) + '원';
+
+    var diffEl = document.getElementById('sumDiffText');
+    var bar = document.getElementById('budgetBar');
+    bar.style.width = Math.min(100, budget > 0 ? Math.round((bestTotal / budget) * 100) : 0) + '%';
+
+    if (diff >= 0) {
+      diffEl.textContent = '예산보다 ' + formatWon(diff) + '원 남아요 (' + cart.best.name + ' 기준)';
+      bar.className = 'bar-fill good';
+      document.getElementById('heendungiLine').textContent = lc > 0
+        ? '좋아! 주 ' + lc + '회 도시락까지 챙겨도 예산 안에 쏙 들어와!'
+        : '좋아! 이번 주도 예산 안에 쏙 맞춰 놨어!';
+    } else {
+      diffEl.textContent = '예산보다 ' + formatWon(Math.abs(diff)) + '원 넘어요 · 집에 있는 양념/쌀/용기 해제해 봐!';
+      bar.className = 'bar-fill over';
+      document.getElementById('heendungiLine').textContent = '조금 넘었어! 집에 있는 양념·쌀 체크 빼면 금방 맞춰져!';
+    }
+
+    document.getElementById('saveBadge').textContent = cart.saveVsSingle > 0 ? '비싼 한 곳보다 ' + formatWon(cart.saveVsSingle) + '원 절약' : '최적 조합 적용됨';
+    var lunchBadge = document.getElementById('lunchBadge');
+    lunchBadge.textContent = lc > 0 ? '도시락 주 ' + lc + '회' : '집밥만 (도시락 0회)';
+    lunchBadge.className = lc > 0 ? 'tag blue' : 'tag';
+
+    var doneCount = 0, totalMeals = 0;
+    BASE_DAYS.forEach(function (d) { d.meals.forEach(function (m) { totalMeals += 1; if (isMealDone(m.id)) doneCount += 1; }); });
+    document.getElementById('doneBadge').textContent = '완료 ' + doneCount + ' / ' + totalMeals + '끼';
+
+    // 도시락 그릇 요약 스트립
+    var ct = document.getElementById('containerTitle');
+    var cs = document.getElementById('containerSub');
+    var cb = document.getElementById('containerBadge');
+    if (lc === 0) {
+      ct.textContent = '도시락 그릇 필요 없음';
+      cs.textContent = '예산·도시락 탭에서 도시락 횟수를 고르면 그릇 수를 계산해 드려요';
+      cb.textContent = '0개';
+      cb.className = 'tag';
+    } else {
+      ct.textContent = '필요 도시락 그릇 · 주 ' + lc + '회 기준';
+      cs.textContent = '매일 세척 ' + cInfo.minMain + '개 / 몰아 싸기 ' + cInfo.fullMain + '개 (750mL 기준)' + (cInfo.subCount ? ' + 국물·반찬용 300mL ' + cInfo.subCount + '개' : '');
+      cb.textContent = cInfo.totalLabel;
+      cb.className = 'tag amber';
+    }
+  }
+
+  function renderDays() {
+    var box = document.getElementById('daysContainer');
+    box.innerHTML = '';
+    BASE_DAYS.forEach(function (d) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div class="day-head"><div class="day-name">' + d.day + '요일</div><span class="small">' + d.meals.length + '끼</span></div>';
+
+      d.meals.forEach(function (m) {
+        var em = getEffectiveMeal(m);
+        var done = isMealDone(m.id);
+        var el = document.createElement('div');
+        el.className = 'meal-item' + (done ? ' done' : '');
+
+        var slotHtml = '<span>' + em.slot + '</span>';
+        if (em.isLunch) slotHtml += '<span class="tag blue">도시락 · 메인통</span>';
+        if (em.hasLiquid) slotHtml += '<span class="tag amber">서브통 300mL</span>';
+        if (em.isPrep) slotHtml += '<span class="tag amber">' + em.prepLabel + '</span>';
+        if (em.replaced) slotHtml += '<span class="tag">대체 메뉴</span>';
+
+        var top = document.createElement('div');
+        top.className = 'meal-top';
+        top.innerHTML =
+          '<div class="meal-main">' +
+            '<div class="meal-slot">' + slotHtml + '</div>' +
+            '<div class="meal-title">' + em.title + '</div>' +
+            '<div class="small" style="margin-top:3px;">' + em.time + ' · ' + em.kcal + '</div>' +
+          '</div>';
+
+        var check = document.createElement('button');
+        check.type = 'button';
+        check.className = 'check-btn' + (done ? ' checked' : '');
+        check.setAttribute('aria-label', em.title + ' 완료 체크');
+        check.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          lsSet('ws_done_' + m.id, isMealDone(m.id) ? '0' : '1');
+          renderAll();
+        });
+        top.appendChild(check);
+        top.addEventListener('click', function () { el.classList.toggle('open'); });
+
+        var detail = document.createElement('div');
+        detail.className = 'meal-detail';
+        var stepsHtml = '<ol class="recipe-steps">' + em.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+        var ytHtml = em.yt ? '<a class="yt-link" href="' + em.yt + '">▶ 흰둥이 먹거리정보 쇼츠 보기</a>' : '<span class="small">간단 텍스트 레시피 (쇼츠 추가 예정)</span>';
+        detail.innerHTML = stepsHtml + ytHtml;
+
+        el.appendChild(top);
+        el.appendChild(detail);
+        card.appendChild(el);
+      });
+      box.appendChild(card);
+    });
+  }
+
+  function renderCart(cart) {
+    var cg = document.getElementById('compareGrid');
+    cg.innerHTML = '';
+    cart.plans.forEach(function (p) {
+      var isBest = p.id === cart.best.id;
+      var div = document.createElement('div');
+      div.className = 'plan-box' + (isBest ? ' best' : '');
+      div.innerHTML =
+        '<div class="plan-name"><span>' + p.name + '</span>' + (isBest ? '<span class="tag green">추천</span>' : '') + '</div>' +
+        '<div class="plan-price">' + formatWon(p.total) + '원</div>' +
+        '<div class="plan-sub">' + p.desc + '</div>';
+      cg.appendChild(div);
+    });
+
+    document.getElementById('cartCountText').textContent = cart.selected.length + ' / ' + cart.keys.length + '개 선택됨';
+    var list = document.getElementById('shopList');
+    list.innerHTML = '';
+
+    cart.keys.forEach(function (k) {
+      var it = cart.dynItems[k];
+      var on = isItemChecked(k);
+      var marketName = cart.best.id === 'coupang' ? '쿠팡' :
+                       cart.best.id === 'naver' ? '네이버' :
+                       (it.coupang <= it.naver ? '쿠팡' : '네이버');
+      var price = marketName === '쿠팡' ? it.coupang : it.naver;
+
+      var row = document.createElement('div');
+      row.className = 'shop-row' + (on ? '' : ' off');
+      var cb = document.createElement('button');
+      cb.type = 'button';
+      cb.className = 'check-btn' + (on ? ' checked' : '');
+      cb.setAttribute('aria-label', it.name + ' 장바구니 포함');
+      row.appendChild(cb);
+
+      var info = document.createElement('div');
+      info.className = 'shop-info';
+      info.innerHTML = '<div class="shop-name">' + it.name + '</div><div class="shop-meta">' + it.unit + ' · ' + it.note + '</div>';
+      row.appendChild(info);
+
+      var pcol = document.createElement('div');
+      pcol.className = 'shop-price-col';
+      pcol.innerHTML = '<div class="shop-price">' + formatWon(price) + '원</div><div class="shop-market">' + marketName + ' 기준</div>';
+      row.appendChild(pcol);
+
+      row.addEventListener('click', function () {
+        lsSet('ws_buy_' + k, isItemChecked(k) ? '0' : '1');
+        renderAll();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderSetup() {
+    var lc = getLunchCount();
+    var cInfo = calcContainers(lc);
+
+    document.querySelectorAll('#lunchCountChips .chip').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-count'), 10) === lc);
+    });
+
+    var grid = document.getElementById('containerCalcGrid');
+    grid.innerHTML =
+      '<div class="stat-tile"><div class="stat-val">' + cInfo.minMain + '개</div><div class="stat-lbl">매일 세척 최소<br>(750mL 메인)</div></div>' +
+      '<div class="stat-tile"><div class="stat-val">' + cInfo.fullMain + '개</div><div class="stat-lbl">몰아 싸기 여유<br>(750mL 메인)</div></div>' +
+      '<div class="stat-tile"><div class="stat-val">' + cInfo.subCount + '개</div><div class="stat-lbl">국물·반찬 서브<br>(300mL 소형)</div></div>';
+
+    var bcs = document.getElementById('buyContainerSwitch');
+    var bcOn = isBuyContainers();
+    bcs.classList.toggle('on', bcOn);
+    document.getElementById('buyContainerRow').setAttribute('aria-checked', bcOn ? 'true' : 'false');
+    document.getElementById('buyContainerSub').textContent = lc === 0
+      ? '도시락 횟수를 2회 이상 선택하면 켤 수 있어요'
+      : '예상 약 ' + formatWon(cInfo.estNaver) + '~' + formatWon(cInfo.estCoupang) + '원 (초기 1회 구매)';
+
+    var budget = getBudget();
+    document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
+    });
+    var input = document.getElementById('budgetCustom');
+    if (document.activeElement !== input) input.value = budget;
+
+    var ec = document.getElementById('excludeChips');
+    ec.innerHTML = '';
+    EXCLUDE_OPTIONS.forEach(function (opt) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip excl' + (isExcluded(opt.key) ? ' active' : '');
+      btn.textContent = (isExcluded(opt.key) ? '제외됨 · ' : '') + opt.label;
+      btn.addEventListener('click', function () {
+        lsSet('ws_excl_' + opt.key, isExcluded(opt.key) ? '0' : '1');
+        renderAll();
+      });
+      ec.appendChild(btn);
+    });
+  }
+
+  function buildCopyText(cart) {
+    var lc = getLunchCount();
+    var cInfo = calcContainers(lc);
+    var lines = ['[흰둥이의 일주일 초간단 식단 장바구니 · ' + cart.best.name + ']'];
+    lines.push('예상 총액(배송비 포함): ' + formatWon(cart.best.total) + '원');
+    lines.push('주간 예산: ' + formatWon(getBudget()) + '원 / 도시락: 주 ' + lc + '회 (' + cInfo.totalLabel + ')');
+    lines.push('');
+    if (cart.best.id === 'split') {
+      if (cart.splitListC.length) {
+        lines.push('■ 쿠팡 주문');
+        cart.splitListC.forEach(function (k) { lines.push('- ' + cart.dynItems[k].name + ' (' + formatWon(cart.dynItems[k].coupang) + '원)'); });
+      }
+      if (cart.splitListN.length) {
+        lines.push('');
+        lines.push('■ 네이버 주문');
+        cart.splitListN.forEach(function (k) { lines.push('- ' + cart.dynItems[k].name + ' (' + formatWon(cart.dynItems[k].naver) + '원)'); });
+      }
+    } else {
+      var mName = cart.best.id === 'coupang' ? '쿠팡' : '네이버';
+      lines.push('■ ' + mName + ' 주문');
+      cart.selected.forEach(function (k) {
+        var price = cart.best.id === 'coupang' ? cart.dynItems[k].coupang : cart.dynItems[k].naver;
+        lines.push('- ' + cart.dynItems[k].name + ' (' + formatWon(price) + '원)');
+      });
+    }
+    return lines.join('\n');
+  }
+
+  function renderAll() {
+    var cart = calcCart();
+    renderSummary(cart);
+    renderDays();
+    renderCart(cart);
+    renderSetup();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-tab');
+      sessionStorage.setItem('ws_active_tab', name);
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+    });
+  });
+
+  document.querySelectorAll('#lunchCountChips .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var c = parseInt(btn.getAttribute('data-count'), 10);
+      lsSet('ws_lunch_count', c);
+      if (c === 0) lsSet('ws_buy_containers', '0');
+      renderAll();
+    });
+  });
+
+  document.getElementById('buyContainerRow').addEventListener('click', function () {
+    if (getLunchCount() === 0) return;
+    lsSet('ws_buy_containers', isBuyContainers() ? '0' : '1');
+    renderAll();
+  });
+
+  document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () { lsSet('ws_budget', btn.getAttribute('data-budget')); renderAll(); });
+  });
+
+  document.getElementById('budgetCustom').addEventListener('change', function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 10000) { lsSet('ws_budget', v); renderAll(); }
+  });
+
+  document.getElementById('copyCartBtn').addEventListener('click', function () {
+    var cart = calcCart();
+    var text = buildCopyText(cart);
+    var wrap = document.getElementById('copyBoxWrap');
+    var pre = document.getElementById('copyTextPre');
+    pre.textContent = text;
+    var showing = wrap.style.display === 'block';
+    wrap.style.display = showing ? 'none' : 'block';
+    document.getElementById('copyCartBtn').textContent = showing ? '주문용 텍스트 보기' : '주문용 텍스트 닫기';
+    document.getElementById('copyToast').textContent = showing ? '' : '길게 눌러 전체 선택·복사하실 수 있어요.';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    BASE_DAYS.forEach(function (d) { d.meals.forEach(function (m) { lsDel('ws_done_' + m.id); }); });
+    Object.keys(ITEMS).forEach(function (k) { lsDel('ws_buy_' + k); });
+    lsDel('ws_buy_containers');
+    renderAll();
+  });
+
+  var savedTab = sessionStorage.getItem('ws_active_tab');
+  if (savedTab && document.getElementById('panel-' + savedTab)) {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === savedTab); });
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + savedTab); });
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
