@@ -1,6 +1,6 @@
 # 흰둥이의 일주일 초간단 식단
 
-**라이브 사이트:** https://paboo033-create.github.io/heendungi-weekly-meal/
+**라이브 사이트:** https://paboo033-create.github.io/-heendungi-weekly-meal-/
 
 예산에 맞춰 7일 식단을 짜고, 도시락 용기 개수까지 계산해 주는 무료 웹 페이지입니다.
 쿠팡·네이버 배송비까지 포함한 최저가 구매 조합을 한눈에 비교할 수 있어요.
