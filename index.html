@@ -625,6 +625,7 @@ body {
   font-weight: 600;
   min-height: 18px;
 }
+.copy-toast:empty { display: none; }
 
 .budget-input-row {
   display: flex;
@@ -1003,10 +1004,10 @@ body {
       </div>
       <div class="control-cheer" id="planCheer"></div>
       <div class="medical-note" id="lowcarbNote" style="display:none;">🩺 저당·혈당 관리 (참고) 식단이에요. 일반 식습관 참고용이며 전문의 처방 식단(당뇨식 등)을 대신하지 않아요.</div>
-      <div class="small" id="planHint" style="margin-top:6px;">메뉴를 누르면 3단계 레시피와 흰둥이 먹거리정보 쇼츠가 열려요. 만든 끼니는 오른쪽 네모로 체크!</div>
       <div class="copy-toast" id="rerollToast" style="margin-top:2px;"></div>
     </div>
     <div class="days-grid" id="daysContainer"></div>
+    <div class="small" id="planHint" style="padding:2px 4px 8px;">메뉴를 누르면 3단계 레시피와 흰둥이 먹거리정보 쇼츠가 열려요. 만든 끼니는 오른쪽 네모로 체크!</div>
   </section>
 
   <!-- 예상 최저가 장바구니 (참고용) -->
