@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.4">
+<meta name="app-version" content="v2.5">
 <title>흰둥이의 일주일 초간단 식단</title>
 <meta name="description" content="예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)">
 <meta property="og:type" content="website">
@@ -937,6 +937,15 @@ body {
   font-weight: 700;
   color: var(--text);
 }
+/* v2.5: 예산 현실 안내 카드 (최대한 아껴도 예산을 맞출 수 없을 때만 표시) */
+.budget-reality {
+  border: 1px solid var(--amber);
+  background: var(--amber-bg);
+  grid-column: 1 / -1;
+}
+.reality-title { font-size: 15px; font-weight: 700; color: var(--amber); line-height: 1.35; }
+.reality-line { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--text); }
+.reality-line b { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -972,6 +981,14 @@ body {
     </div>
     <div class="bar-track slim"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
   </header>
+
+  <!-- v2.5 예산 현실 안내: 최대한 아껴도 예산을 맞출 수 없을 때만 보여요 -->
+  <section class="card budget-reality" id="budgetRealityCard" style="display:none;" aria-live="polite">
+    <div class="reality-title" id="budgetRealityTitle"></div>
+    <div class="reality-line" id="budgetRealityLine"></div>
+    <div class="reality-line" id="budgetRealityPack"></div>
+    <button class="btn primary" id="budgetAdjustBtn" type="button" style="width:100%;margin-top:10px;display:none;">예산에 맞춰 끼니 줄이기</button>
+  </section>
 
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="plan" id="planTabBtn" type="button">7일 식단</button>
@@ -1729,11 +1746,38 @@ body {
       }
     }
 
+    // ---- v2.5: 예산 반응형 최적화 ----
+    // 현재 구성의 예상 결제액(팩 단위)이나 사용량 원가가 기간 예산을 넘으면 식단을 다시 고릅니다.
+    var targetBudget = getScopeBudget();
+    var viewUsage = 0;
+    viewCells.forEach(function (c) { viewUsage += c.recipe.cost || 0; });
+    var viewKeys = getActiveItemKeys({ cells: viewCells });
+    if (isBuyContainers()) viewKeys.push('containers');
+    var viewPack = computeCartCore(viewKeys).best.total;
+    var budgetMinUpfront = null;
+    var budgetOptimized = false;
+    if (viewUsage > targetBudget || viewPack > targetBudget) {
+      var opt = optimizePlanForBudget(viewCells, avail, shape, goal, lc, targetBudget, seed);
+      if (opt && opt.applied) {
+        budgetOptimized = true;
+        budgetMinUpfront = opt.minUpfront;
+        viewUsage = 0;
+        var viewTags = {};
+        viewCells.forEach(function (c) {
+          viewUsage += c.recipe.cost || 0;
+          c.recipe.tags.forEach(function (t) { if (ITEMS[t]) viewTags[t] = true; });
+        });
+        weekItemCount = Object.keys(viewTags).length;
+        weekUsageCost = days === 7 ? viewUsage : Math.round(viewUsage / days * 7);
+      }
+    }
+
     return {
       days: viewDays, cells: viewCells, goal: goal, seed: seed, lc: lc,
       shape: shape, todayIdx: todayIdx, dayIdxs: dayIdxs,
       weekUsageCost: weekUsageCost, weekItemCount: weekItemCount, totalCells: shape.meals,
-      empty: false, availCount: avail.length
+      empty: false, availCount: avail.length,
+      budgetTarget: targetBudget, budgetOptimized: budgetOptimized, budgetMinUpfront: budgetMinUpfront
     };
   }
 
@@ -1816,13 +1860,20 @@ body {
     return map;
   }
 
-  function calcCart(plan) {
-    var dynItems = getDynamicItems();
-    var keys = getActiveItemKeys(plan);
-    var ingCount = keys.length;
-    // v2.3: 만들 수 있는 메뉴가 없는 빈 식단이면 용기 세트도 담지 않아요.
-    if (!plan.empty && isBuyContainers()) keys.push('containers');
+  // ---- v2.5: 장바구니 가격 계산 핵심 (예산 최적화에서도 같은 계산을 씁니다) ----
+  var FREE_SHIP_COUPANG = 19800;
+  var FREE_SHIP_NAVER = 30000;
+  var SHIP_FEE_DEFAULT = 3000;
+  function cartBestTotal(cGoods, nGoods, splitC, splitN) {
+    var cShipAll = cGoods === 0 ? 0 : (cGoods >= FREE_SHIP_COUPANG ? 0 : SHIP_FEE_DEFAULT);
+    var nShipAll = nGoods === 0 ? 0 : (nGoods >= FREE_SHIP_NAVER ? 0 : SHIP_FEE_DEFAULT);
+    var cShipSplit = splitC === 0 ? 0 : (splitC >= FREE_SHIP_COUPANG ? 0 : SHIP_FEE_DEFAULT);
+    var nShipSplit = splitN === 0 ? 0 : (splitN >= FREE_SHIP_NAVER ? 0 : SHIP_FEE_DEFAULT);
+    return Math.min(cGoods + cShipAll, nGoods + nShipAll, splitC + cShipSplit + splitN + nShipSplit);
+  }
 
+  function computeCartCore(keys) {
+    var dynItems = getDynamicItems();
     var selected = keys.filter(function (k) { return isItemChecked(k); });
     var cGoods = 0, nGoods = 0, splitC = 0, splitN = 0;
     var splitListC = [], splitListN = [];
@@ -1835,10 +1886,10 @@ body {
       else { splitN += it.naver; splitListN.push(k); }
     });
 
-    var cShipAll = cGoods === 0 ? 0 : (cGoods >= 19800 ? 0 : 3000);
-    var nShipAll = nGoods === 0 ? 0 : (nGoods >= 30000 ? 0 : 3000);
-    var cShipSplit = splitC === 0 ? 0 : (splitC >= 19800 ? 0 : 3000);
-    var nShipSplit = splitN === 0 ? 0 : (splitN >= 30000 ? 0 : 3000);
+    var cShipAll = cGoods === 0 ? 0 : (cGoods >= FREE_SHIP_COUPANG ? 0 : SHIP_FEE_DEFAULT);
+    var nShipAll = nGoods === 0 ? 0 : (nGoods >= FREE_SHIP_NAVER ? 0 : SHIP_FEE_DEFAULT);
+    var cShipSplit = splitC === 0 ? 0 : (splitC >= FREE_SHIP_COUPANG ? 0 : SHIP_FEE_DEFAULT);
+    var nShipSplit = splitN === 0 ? 0 : (splitN >= FREE_SHIP_NAVER ? 0 : SHIP_FEE_DEFAULT);
 
     var totalC = cGoods + cShipAll;
     var totalN = nGoods + nShipAll;
@@ -1853,7 +1904,346 @@ body {
     var best = plans.reduce(function (a, b) { return a.total <= b.total ? a : b; });
     var worstSingle = Math.max(totalC, totalN);
 
-    return { dynItems: dynItems, keys: keys, ingCount: ingCount, selected: selected, plans: plans, best: best, splitListC: splitListC, splitListN: splitListN, saveVsSingle: Math.max(0, worstSingle - best.total) };
+    return { dynItems: dynItems, selected: selected, plans: plans, best: best, splitListC: splitListC, splitListN: splitListN, saveVsSingle: Math.max(0, worstSingle - best.total) };
+  }
+
+  function calcCart(plan) {
+    var keys = getActiveItemKeys(plan);
+    var ingCount = keys.length;
+    // v2.3: 만들 수 있는 메뉴가 없는 빈 식단이면 용기 세트도 담지 않아요.
+    if (!plan.empty && isBuyContainers()) keys.push('containers');
+    var core = computeCartCore(keys);
+    core.keys = keys;
+    core.ingCount = ingCount;
+    return core;
+  }
+
+  // ---- v2.5: 예산 반응형 식단 최적화 ----
+  // 예상 결제액(팩 단위)이나 사용량 원가가 기간 예산을 넘으면, 가능한 재료 조합(부분집합)을 모두 살펴
+  // 예산 안에 들어오는 조합 중 목표 점수(동점 시 목표 우선)와 메뉴 다양성이 가장 좋은 식단을 결정적으로 고릅니다.
+  // 어떤 조합도 예산에 못 맞으면 초과액(결제액 초과 + 사용량 원가 초과)이 가장 작은 조합을 고릅니다.
+  // 제외 재료는 avail에서 이미 빠져 있어 어떤 경우에도 다시 넣지 않습니다.
+  var BUDGET_REPEAT_PEN = 3.2;
+
+  function buildViewGroups(viewCells) {
+    var groups = [], byKey = {};
+    viewCells.forEach(function (cell) {
+      if (cell.isLeftover) return;
+      var g = { slotKey: cell.slotKey, needPrep: Boolean(cell.isPrep), cells: [cell], weight: 1, classIdx: 0 };
+      groups.push(g);
+      byKey[cell.dayIndex + ':' + cell.slotKey] = g;
+    });
+    viewCells.forEach(function (cell) {
+      if (!cell.isLeftover) return;
+      var src = byKey[(cell.dayIndex - 1) + ':d'];
+      if (src) { src.cells.push(cell); src.weight += 1; }
+      else groups.push({ slotKey: 'd', needPrep: false, cells: [cell], weight: 1, classIdx: 0 });
+    });
+    return groups;
+  }
+
+  function viewClassCandidates(slotKey, needPrep, avail) {
+    var list = avail.filter(function (r) {
+      return r.slots.indexOf(slotKey) >= 0 && (!needPrep || r.prep);
+    });
+    if (list.length === 0 && needPrep) list = avail.filter(function (r) { return r.slots.indexOf(slotKey) >= 0; });
+    if (list.length === 0) list = avail.slice();
+    return list;
+  }
+
+  function applyRecipeToViewCell(cell, recipe) {
+    cell.recipe = recipe;
+    if (cell.isLeftover) {
+      cell.title = recipe.title + ' 도시락';
+      cell.hasLiquid = Boolean(recipe.liquid);
+      cell.steps = [
+        recipe.liquid ? '국물이 새지 않도록 서브통(300mL) 밀폐를 확인하세요.' : '전날 저녁에 덜어 냉장 보관한 메인통(750mL)을 꺼내요.',
+        '뚜껑을 살짝 열어 전자레인지 2분 데워 드세요.'
+      ];
+      cell.yt = recipe.yt;
+    } else {
+      cell.title = recipe.title + (cell.isLunch ? ' 도시락' : '') + (cell.isPrep ? ' (2인분 조리)' : '');
+      cell.steps = recipe.steps;
+      cell.yt = recipe.yt;
+    }
+  }
+
+  function optimizePlanForBudget(viewCells, avail, shape, goal, lc, targetBudget, seed) {
+    var groups = buildViewGroups(viewCells);
+    if (!groups.length) return null;
+
+    // 그룹을 같은 후보 메뉴를 쓰는 클래스로 묶습니다 (slotKey | needPrep)
+    var classes = [], classIdxByKey = {};
+    for (var gi = 0; gi < groups.length; gi++) {
+      var g = groups[gi];
+      var key = g.slotKey + '|' + (g.needPrep ? '1' : '0');
+      if (classIdxByKey[key] === undefined) {
+        classIdxByKey[key] = classes.length;
+        classes.push({ key: key, slotKey: g.slotKey, needPrep: g.needPrep, weightSum: 0, groupCount: 0 });
+      }
+      g.classIdx = classIdxByKey[key];
+      classes[g.classIdx].weightSum += g.weight;
+      classes[g.classIdx].groupCount += 1;
+    }
+
+    // 후보 재료(제외 재료는 빼고) 부분집합 마스크
+    var exclMap = {};
+    EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) exclMap[o.key] = true; });
+    var itemKeys = [];
+    Object.keys(ITEMS).forEach(function (k) { if (!exclMap[k]) itemKeys.push(k); });
+    var nItems = itemKeys.length;
+    var totalMasks = 1 << nItems;
+    var allMask = totalMasks - 1;
+
+    var dyn = getDynamicItems();
+    var pcArr = [], pnArr = [], chkArr = [];
+    for (var i = 0; i < nItems; i++) {
+      var it = dyn[itemKeys[i]];
+      pcArr.push(it.coupang);
+      pnArr.push(it.naver);
+      chkArr.push(isItemChecked(itemKeys[i]) ? 1 : 0);
+    }
+    // 용기 세트(장바구니에 포함 중이면 모든 조합에 함께 더해요)
+    var baseC = 0, baseN = 0, baseSC = 0, baseSN = 0;
+    if (isBuyContainers() && dyn['containers']) {
+      baseC = dyn['containers'].coupang;
+      baseN = dyn['containers'].naver;
+      if (baseC <= baseN) baseSC = baseC; else baseSN = baseN;
+    }
+
+    var cG = new Array(totalMasks), nG = new Array(totalMasks), sC = new Array(totalMasks), sN = new Array(totalMasks);
+    var lowBitIdx = {};
+    for (var i2 = 0; i2 < nItems; i2++) lowBitIdx[1 << i2] = i2;
+    cG[0] = baseC; nG[0] = baseN; sC[0] = baseSC; sN[0] = baseSN;
+    for (var m = 1; m < totalMasks; m++) {
+      var lb = m & -m;
+      var bi = lowBitIdx[lb];
+      var prev = m ^ lb;
+      if (chkArr[bi]) {
+        cG[m] = cG[prev] + pcArr[bi];
+        nG[m] = nG[prev] + pnArr[bi];
+        if (pcArr[bi] <= pnArr[bi]) { sC[m] = sC[prev] + pcArr[bi]; sN[m] = sN[prev]; }
+        else { sC[m] = sC[prev]; sN[m] = sN[prev] + pnArr[bi]; }
+      } else {
+        cG[m] = cG[prev]; nG[m] = nG[prev]; sC[m] = sC[prev]; sN[m] = sN[prev];
+      }
+    }
+    var packArr = new Array(totalMasks);
+    for (var m2 = 0; m2 < totalMasks; m2++) packArr[m2] = cartBestTotal(cG[m2], nG[m2], sC[m2], sN[m2]);
+
+    var recipeMask = {};
+    avail.forEach(function (r) {
+      var mm = 0;
+      for (var k = 0; k < nItems; k++) if (r.tags.indexOf(itemKeys[k]) >= 0) mm |= (1 << k);
+      recipeMask[r.id] = mm;
+    });
+
+    for (var ci2 = 0; ci2 < classes.length; ci2++) {
+      var cls = classes[ci2];
+      cls.cands = viewClassCandidates(cls.slotKey, cls.needPrep, avail);
+      cls.cover = new Uint8Array(totalMasks);
+      cls.minCost = new Array(totalMasks);
+      for (var q = 0; q < totalMasks; q++) cls.minCost[q] = Infinity;
+      cls.cands.forEach(function (r) {
+        var mm = recipeMask[r.id];
+        var comp = allMask ^ mm;
+        var sub = comp;
+        while (true) {
+          var s = mm | sub;
+          cls.cover[s] = 1;
+          if (r.cost < cls.minCost[s]) cls.minCost[s] = r.cost;
+          if (sub === 0) break;
+          sub = (sub - 1) & comp;
+        }
+      });
+    }
+
+    var covering = new Uint8Array(totalMasks);
+    var minUsage = new Array(totalMasks);
+    var minUpfront = Infinity;
+    for (var m3 = 0; m3 < totalMasks; m3++) {
+      var ok = 1, u = 0;
+      for (var ci3 = 0; ci3 < classes.length; ci3++) {
+        var c3 = classes[ci3];
+        if (!c3.cover[m3]) { ok = 0; break; }
+        u += c3.weightSum * c3.minCost[m3];
+      }
+      covering[m3] = ok;
+      minUsage[m3] = ok ? u : Infinity;
+      if (ok && packArr[m3] < minUpfront) minUpfront = packArr[m3];
+    }
+    if (!isFinite(minUpfront)) minUpfront = null;
+
+    var B = targetBudget;
+    var feasible = new Uint8Array(totalMasks);
+    var anyFeasible = false;
+    for (var m5 = 0; m5 < totalMasks; m5++) {
+      if (covering[m5] && packArr[m5] <= B && minUsage[m5] <= B) { feasible[m5] = 1; anyFeasible = true; }
+    }
+
+    var candMasks = [];
+    if (anyFeasible) {
+      // 예산 안 조합 중 더 이상 재료를 더해도 예산을 넘는 '최대' 조합만 비교합니다.
+      for (var m6 = 0; m6 < totalMasks; m6++) {
+        if (!feasible[m6]) continue;
+        var maximal = true;
+        for (var b6 = 0; b6 < nItems; b6++) {
+          if (m6 & (1 << b6)) continue;
+          if (feasible[m6 | (1 << b6)]) { maximal = false; break; }
+        }
+        if (maximal) candMasks.push(m6);
+      }
+    } else {
+      // 예산에 맞는 조합이 없으면 초과액이 가장 작은 조합들
+      var bestExcess = Infinity;
+      for (var m7 = 0; m7 < totalMasks; m7++) {
+        if (!covering[m7]) continue;
+        var ex = Math.max(0, packArr[m7] - B) + Math.max(0, minUsage[m7] - B);
+        if (ex < bestExcess - 1e-9) { bestExcess = ex; candMasks = [m7]; }
+        else if (Math.abs(ex - bestExcess) <= 1e-9) candMasks.push(m7);
+      }
+      if (candMasks.length > 24) {
+        candMasks.sort(function (a, b) { return (packArr[a] - packArr[b]) || (minUsage[a] - minUsage[b]); });
+        candMasks = candMasks.slice(0, 24);
+      }
+    }
+    if (!candMasks.length) return null;
+
+    var scoreCache = {};
+    function scoreOf(r) {
+      if (scoreCache[r.id] === undefined) {
+        scoreCache[r.id] = goalScore(r, goal) + ((strHash(String(seed) + '|' + r.id) % 1000) / 1000) * 0.45;
+      }
+      return scoreCache[r.id];
+    }
+
+    function assignForMask(mask, usageCap) {
+      var assign = [], counts = {}, usage = 0;
+      for (var g1 = 0; g1 < groups.length; g1++) {
+        var gg1 = groups[g1];
+        var list = classes[gg1.classIdx].cands;
+        var best = null, bestCost = Infinity, bestScore = -Infinity;
+        for (var i3 = 0; i3 < list.length; i3++) {
+          var r = list[i3];
+          if ((recipeMask[r.id] & ~mask) !== 0) continue;
+          var sc = scoreOf(r);
+          if (r.cost < bestCost || (r.cost === bestCost && sc > bestScore)) { best = r; bestCost = r.cost; bestScore = sc; }
+        }
+        if (!best) return null;
+        assign.push(best);
+        usage += gg1.weight * best.cost;
+        counts[best.id] = (counts[best.id] || 0) + gg1.weight;
+      }
+      if (usage > usageCap + 1e-9) return null;
+
+      // 지역 개선: 사용량 한도 안에서 목표 점수·다양성이 좋아지는 교체를 반복
+      for (var iter = 0; iter < 60; iter++) {
+        var bestDQ = 1e-9, bestGi = -1, bestR = null, bestNewUsage = 0, bestDU = Infinity;
+        for (var g2 = 0; g2 < groups.length; g2++) {
+          var gg = groups[g2];
+          var r0 = assign[g2];
+          var cand = classes[gg.classIdx].cands;
+          var w = gg.weight;
+          var n0 = counts[r0.id] || 0;
+          for (var c = 0; c < cand.length; c++) {
+            var r1 = cand[c];
+            if (r1.id === r0.id) continue;
+            if ((recipeMask[r1.id] & ~mask) !== 0) continue;
+            var dU = w * (r1.cost - r0.cost);
+            if (usage + dU > usageCap + 1e-9) continue;
+            var n1 = counts[r1.id] || 0;
+            var penD = BUDGET_REPEAT_PEN * (
+              ((n0 - w) * (n0 - w - 1) - n0 * (n0 - 1)) / 2 +
+              ((n1 + w) * (n1 + w - 1) - n1 * (n1 - 1)) / 2
+            );
+            var dQ = w * (scoreOf(r1) - scoreOf(r0)) - penD;
+            if (dQ <= 1e-9) continue;
+            if (dQ > bestDQ + 1e-9 || (Math.abs(dQ - bestDQ) <= 1e-9 && dU < bestDU)) {
+              bestDQ = dQ; bestGi = g2; bestR = r1; bestNewUsage = usage + dU; bestDU = dU;
+            }
+          }
+        }
+        if (bestGi < 0) break;
+        var gb = groups[bestGi];
+        var oldR = assign[bestGi];
+        counts[oldR.id] -= gb.weight;
+        if (counts[oldR.id] === 0) delete counts[oldR.id];
+        counts[bestR.id] = (counts[bestR.id] || 0) + gb.weight;
+        assign[bestGi] = bestR;
+        usage = bestNewUsage;
+      }
+
+      var q = 0;
+      for (var g3 = 0; g3 < groups.length; g3++) q += groups[g3].weight * scoreOf(assign[g3]);
+      for (var id in counts) {
+        if (counts.hasOwnProperty(id)) { var cnt = counts[id]; q -= BUDGET_REPEAT_PEN * cnt * (cnt - 1) / 2; }
+      }
+      return { assign: assign, usage: usage, quality: q };
+    }
+
+    var bestResult = null;
+    for (var k2 = 0; k2 < candMasks.length; k2++) {
+      var mask = candMasks[k2];
+      var cap = feasible[mask] ? B : minUsage[mask];
+      var res = assignForMask(mask, cap);
+      if (!res) continue;
+      if (!bestResult || res.quality > bestResult.quality + 1e-9) {
+        bestResult = { mask: mask, assign: res.assign, usage: res.usage, quality: res.quality };
+      }
+    }
+    if (!bestResult) return null;
+
+    for (var g4 = 0; g4 < groups.length; g4++) {
+      var grp = groups[g4];
+      for (var cc = 0; cc < grp.cells.length; cc++) applyRecipeToViewCell(grp.cells[cc], bestResult.assign[g4]);
+    }
+    return { applied: true, mask: bestResult.mask, usage: bestResult.usage, minUpfront: minUpfront, feasible: anyFeasible };
+  }
+
+  // ---- v2.5: 예산 현실 계산 도우미 (가장 싼 재료 기준 최대 끼니 수 · 최소 장바구니 결제액) ----
+  function cheapestSlotCosts(avail) {
+    var m = { b: Infinity, l: Infinity, d: Infinity, dp: Infinity };
+    avail.forEach(function (r) {
+      if (r.slots.indexOf('b') >= 0 && r.cost < m.b) m.b = r.cost;
+      if (r.slots.indexOf('l') >= 0 && r.cost < m.l) m.l = r.cost;
+      if (r.slots.indexOf('d') >= 0) {
+        if (r.cost < m.d) m.d = r.cost;
+        if (r.prep && r.cost < m.dp) m.dp = r.cost;
+      }
+    });
+    if (!isFinite(m.dp)) m.dp = m.d;
+    return m;
+  }
+
+  function getLunchCapFor(days, mpd) {
+    if (days === 1 || mpd === 1) return 0;
+    if (days === 3) return 3;
+    return 5;
+  }
+
+  function minUsageForShape(days, mpd, storedLc, costs) {
+    var lc = Math.min(storedLc, getLunchCapFor(days, mpd));
+    var total = 0;
+    for (var d = 0; d < days; d++) {
+      var dinnerCost = 0;
+      if (mpd >= 2) {
+        dinnerCost = d < lc ? costs.dp : costs.d;
+        if (!isFinite(dinnerCost)) return Infinity;
+        total += dinnerCost;
+      }
+      if (mpd === 3) {
+        if (!isFinite(costs.b)) return Infinity;
+        total += costs.b;
+      }
+      if (mpd >= 2) {
+        if (d >= 1 && d <= lc) total += costs.dp; // 전날 저녁 2인분 중 남은 도시락
+        else { if (!isFinite(costs.l)) return Infinity; total += costs.l; }
+      } else {
+        if (!isFinite(costs.l)) return Infinity;
+        total += costs.l;
+      }
+    }
+    return total;
   }
 
   // ---- v2.0 기간 리포트 데이터 ----
@@ -2853,6 +3243,63 @@ body {
     return lines.join('\n');
   }
 
+  // ---- 렌더: v2.5 예산 현실 안내 카드 (최대한 아께도 예산을 맞출 수 없을 때만) ----
+  function renderBudgetReality(cart, plan, summary) {
+    var card = document.getElementById('budgetRealityCard');
+    if (!card) return;
+    var title = document.getElementById('budgetRealityTitle');
+    var line = document.getElementById('budgetRealityLine');
+    var packLine = document.getElementById('budgetRealityPack');
+    var btn = document.getElementById('budgetAdjustBtn');
+
+    if (plan.empty) { card.style.display = 'none'; btn.style.display = 'none'; return; }
+
+    var shape = plan.shape || getPlanShape();
+    var budget = getBudget();
+    var targetBudget = Math.round(budget * shape.fracNum / shape.fracDen);
+    var usage = Math.round(summary.sum.cost);
+    var pack = cart.best.total;
+    var overUsage = usage > targetBudget;
+    var overPack = pack > targetBudget;
+    if (!overUsage && !overPack) { card.style.display = 'none'; btn.style.display = 'none'; return; }
+
+    var budgetLbl = shape.days === 7 ? '주간 예산 ' : shape.days + '일 예산 (주간의 ' + shape.fracTxt + ') ';
+    var avail = getEligibleRecipes();
+    var costs = cheapestSlotCosts(avail);
+    var storedLc = getStoredLunchCount();
+    var days = shape.days, curMpd = shape.mpd;
+    var feasibleMpd = 0;
+    for (var m = 1; m <= 3; m++) {
+      if (minUsageForShape(days, m, storedLc, costs) <= targetBudget) feasibleMpd = m;
+    }
+
+    title.textContent = '💰 예산 현실 체크 (예상 · 참고용)';
+    if (overUsage) {
+      line.textContent = budgetLbl + formatWon(targetBudget) + '원으로는 지금 구성(예상 결제액 ' + formatWon(pack) + '원 · 사용량 원가 ' + formatWon(usage) + '원)을 맞출 수 없어요.' +
+        (feasibleMpd > 0 && feasibleMpd < curMpd
+          ? ' 기본 재료가 있을 때(사용량 원가 기준)는 약 ' + formatWon(days * feasibleMpd) + '끼(' + days + '일 × ' + feasibleMpd + '끼)까지 가능해요.'
+          : ' 기본 재료가 있어도 이 구성은 사용량 원가가 예산을 넘어요.');
+    } else {
+      line.textContent = budgetLbl + formatWon(targetBudget) + '원 안에서 사용량 원가는 ' + formatWon(usage) + '원으로 맞아요.';
+    }
+    if (overPack) {
+      var minUp = plan.budgetMinUpfront;
+      packLine.textContent = '새로 장 보면 팩 단위라 최소 ' + formatWon(minUp != null ? minUp : pack) + '원(예상 · 참고용)부터 시작할 수 있어요. 남는 재료는 다음 주에 이어서 써요.';
+      packLine.style.display = '';
+    } else {
+      packLine.style.display = 'none';
+    }
+
+    if (overUsage && feasibleMpd > 0 && feasibleMpd < curMpd) {
+      btn.style.display = '';
+      btn.disabled = false;
+      btn.textContent = '예산에 맞춰 끼니 줄이기 (' + days + '일 × ' + feasibleMpd + '끼)';
+    } else {
+      btn.style.display = 'none';
+    }
+    card.style.display = '';
+  }
+
   function renderAll() {
     var plan = buildPlan();
     var summary = summarizePlan(plan);
@@ -2861,10 +3308,32 @@ body {
     state.summary = summary;
     state.cart = cart;
     renderSummary(cart, plan, summary);
+    renderBudgetReality(cart, plan, summary);
     renderPlan(plan, summary);
     renderCart(cart, plan, summary);
     renderSetup();
     renderReport(cart, plan, summary);
+  }
+
+  // v2.5: 예산에 맞춰 끼니 줄이기 — 지금 일수는 그대로 두고, 하루 끼니 수를 예산 안에 들어오는 최대치로 낮춥니다.
+  function adjustShapeForBudget() {
+    var shape = getPlanShape();
+    var avail = getEligibleRecipes();
+    if (avail.length < MIN_ELIGIBLE_RECIPES) return;
+    var costs = cheapestSlotCosts(avail);
+    var targetBudget = getScopeBudget();
+    var storedLc = getStoredLunchCount();
+    var bestMpd = 0;
+    for (var m = 1; m <= 3; m++) {
+      if (minUsageForShape(shape.days, m, storedLc, costs) <= targetBudget) bestMpd = m;
+    }
+    if (!bestMpd || bestMpd >= shape.mpd) return;
+    lsSet('ws_plan_days', shape.days);
+    lsSet('ws_meals_per_day', bestMpd);
+    lsSet('ws_plan_scope', legacyScopeKey(shape.days, bestMpd));
+    clearDoneMarks();
+    state.rerollMsg = '예산에 맞춰 ' + shape.days + '일 × ' + bestMpd + '끼로 줄였어요!';
+    renderAll();
   }
 
   // ---- v2.3: 제외 재료 초기화 / 탭 이동 헬퍼 ----
@@ -2981,6 +3450,10 @@ body {
       mainBudgetInput.blur();
     }
   });
+
+  // v2.5: 예산 현실 카드의 '예산에 맞춰 끼니 줄이기' 버튼
+  var budgetAdjustBtn = document.getElementById('budgetAdjustBtn');
+  if (budgetAdjustBtn) budgetAdjustBtn.addEventListener('click', function () { adjustShapeForBudget(); });
 
   document.getElementById('copyCartBtn').addEventListener('click', function () {
     var cart = calcCart(state.plan);
