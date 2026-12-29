@@ -160,6 +160,7 @@ body {
 }
 .bar-fill.over { background: var(--red); }
 .bar-fill.good { background: var(--green); }
+.bar-fill.warn { background: var(--amber); }
 
 .meta-row {
   display: flex;
@@ -184,7 +185,7 @@ body {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   background: var(--card);
   padding: 5px;
@@ -200,12 +201,19 @@ body {
   background: transparent;
   color: var(--quiet);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   min-height: 44px;
+  padding: 0 2px;
   border-radius: 12px;
   cursor: pointer;
+  word-break: keep-all;
   transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+@media (min-width: 480px) {
+  .tab-btn { font-size: 14px; }
 }
 .tab-btn.active {
   background: var(--key);
@@ -221,6 +229,14 @@ body {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .chip-row {
@@ -252,6 +268,35 @@ body {
   background: var(--red-bg);
   color: var(--red);
 }
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.goal-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 68px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.goal-btn:active { transform: scale(.97); }
+.goal-btn b { font-size: 14px; font-weight: 700; }
+.goal-btn span { font-size: 12px; color: var(--quiet); line-height: 1.3; }
+.goal-btn.active { background: var(--key); color: var(--on-key); }
+.goal-btn.active span { color: var(--on-key); opacity: .82; }
 
 .switch-row {
   display: flex;
@@ -302,6 +347,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .day-name { font-size: 16px; font-weight: 700; }
@@ -525,6 +571,144 @@ body {
   color: var(--quiet);
   margin-top: 3px;
 }
+
+/* ---- v2.0 리포트 ---- */
+.day-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  height: 164px;
+  margin-top: 8px;
+}
+.day-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+.day-val { font-size: 10.5px; color: var(--quiet); white-space: nowrap; letter-spacing: -0.02em; }
+.day-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.day-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--accent);
+  opacity: .5;
+}
+.day-bar.today { opacity: 1; }
+.day-lbl { font-size: 12px; color: var(--quiet); }
+
+.nut-row { margin-bottom: 14px; }
+.nut-row:last-child { margin-bottom: 0; }
+.nut-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.nut-head span:first-child { font-weight: 700; }
+.nut-head span:last-child { color: var(--quiet); text-align: right; }
+
+.diag-card {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.diag-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.diag-title { font-size: 15px; font-weight: 700; }
+.diag-line { margin: 0 0 10px; font-size: 13px; line-height: 1.55; }
+.opt-box {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.opt-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.opt-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.opt-tip { font-size: 12px; color: var(--quiet); margin-top: 6px; line-height: 1.45; }
+.shop-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.disclaimer { font-size: 11.5px; color: var(--quiet); margin-top: 10px; line-height: 1.5; }
+
+.week-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 150px;
+  margin-top: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.week-col {
+  flex: 1 0 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+.week-val { font-size: 10.5px; color: var(--quiet); white-space: nowrap; }
+.week-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.week-bar { width: 100%; max-width: 40px; border-radius: 8px 8px 3px 3px; background: var(--accent); opacity: .45; }
+.week-bar.current { opacity: 1; background: var(--key); }
+.week-lbl { font-size: 12px; color: var(--quiet); }
+
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fill);
+  font-size: 13px;
+}
+.log-row:last-child { border-bottom: 0; }
+.mini-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.mini-btn:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -551,6 +735,7 @@ body {
     </div>
     <div class="bar-track"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
     <div class="meta-row">
+      <span class="tag" id="goalBadge">목표</span>
       <span class="tag green" id="saveBadge">몰아 사기보다 0원 절약</span>
       <span class="tag blue" id="lunchBadge">도시락 주 4회</span>
       <span class="tag" id="doneBadge">완료 0 / 21끼</span>
@@ -566,14 +751,23 @@ body {
 
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="plan" type="button">7일 식단</button>
-    <button class="tab-btn" data-tab="cart" type="button">최저가 장바구니</button>
-    <button class="tab-btn" data-tab="setup" type="button">예산·도시락</button>
+    <button class="tab-btn" data-tab="cart" type="button">최저가<br>장바구니</button>
+    <button class="tab-btn" data-tab="report" type="button">리포트</button>
+    <button class="tab-btn" data-tab="setup" type="button">예산·<br>도시락</button>
   </div>
 
   <!-- 7일 식단 -->
   <section class="panel active" id="panel-plan">
     <div class="card" style="padding:14px 16px;">
-      <div class="muted">메뉴를 누르면 3단계 레시피와 <b>흰둥이 먹거리정보</b> 쇼츠가 열려요. 만든 끼니는 오른쪽 네모를 눌러 체크하세요!</div>
+      <div class="report-head">
+        <div style="min-width:0;">
+          <div class="small">이번 주 식단 · <b id="planGoalText">💰 극한 절약</b> · <span id="planSeedText">식단 #1</span></div>
+          <div class="muted" id="planQuickStats">일평균 계산 중...</div>
+        </div>
+        <button class="btn primary" id="rerollBtn" type="button" style="min-height:44px;padding:0 14px;font-size:13px;white-space:nowrap;">🔄 이번 주 식단 다시 짜기</button>
+      </div>
+      <div class="copy-toast" id="rerollToast" style="margin-top:8px;"></div>
+      <div class="small" style="margin-top:8px;">메뉴를 누르면 3단계 레시피와 <b>흰둥이 먹거리정보</b> 쇼츠가 열려요. 만든 끼니는 오른쪽 네모를 눌러 체크하세요!</div>
     </div>
     <div class="days-grid" id="daysContainer"></div>
   </section>
@@ -610,8 +804,103 @@ body {
     </div>
   </section>
 
+  <!-- 리포트 -->
+  <section class="panel" id="panel-report">
+    <div class="card">
+      <div class="report-head">
+        <h2 class="section-title" style="margin:0;">기간별 리포트</h2>
+        <span class="tag blue" id="reportRangeLabel">현재 주</span>
+      </div>
+      <div class="chip-row" id="periodChips" style="margin-top:10px;">
+        <button class="chip active" data-period="week" type="button">주간</button>
+        <button class="chip" data-period="month" type="button">월간</button>
+        <button class="chip" data-period="quarter" type="button">분기</button>
+        <button class="chip" data-period="year" type="button">연간</button>
+      </div>
+      <div class="small" id="reportScopeNote" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">총 지출 금액 vs 예산</h2>
+      <div class="summary-grid">
+        <div>
+          <div class="big-num"><span id="repSpendTotal">0</span><span class="unit">원</span></div>
+          <div class="muted" id="repSpendSub"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="small" id="repBudgetLbl">기간 예산</div>
+          <div style="font-size:18px;font-weight:700;" id="repBudgetText">0원</div>
+        </div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="repBudgetBar" style="width:0%"></div></div>
+      <div class="meta-row" id="repSpendTags"></div>
+      <div class="note-box" id="repProjNote"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">칼로리</h2>
+      <div class="summary-grid">
+        <div>
+          <div class="small">일평균 칼로리</div>
+          <div class="big-num"><span id="repKcalAvg">0</span><span class="unit">kcal</span></div>
+          <div class="muted" id="repKcalSub"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">성인 1일 기준</div>
+          <div style="font-size:18px;font-weight:700;">2,000kcal</div>
+        </div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="repKcalBar" style="width:0%"></div></div>
+      <div class="small" style="margin-top:14px;">이번 주 7일 칼로리 (오늘은 진한 막대)</div>
+      <div class="day-chart" id="repDayChart"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">핵심 영양소 달성률</h2>
+      <div class="small" style="margin-bottom:10px;">성인 1일 기준량 대비 · 단백질 65g / 탄수화물 300g / 지방 50g / 식이섬유 25g / 비타민D 100%DV / 철분 100%DV / 나트륨 2,000mg 이하</div>
+      <div id="repNutrientList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">흰둥이의 부족 영양소 진단</h2>
+      <div class="small" id="repDiagSub" style="margin-bottom:10px;"></div>
+      <div id="repDiagCards"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">주간 지출 추이</h2>
+      <div class="week-chart" id="repWeekChart"></div>
+      <div class="small" id="repWeekNote" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="report-head">
+        <h2 class="section-title" style="margin:0;">주간 기록</h2>
+        <button class="btn primary" id="saveWeekBtn" type="button" style="min-height:44px;padding:0 14px;font-size:13px;">이번 주 기록 저장하기</button>
+      </div>
+      <div class="small" id="saveWeekNote" style="margin-top:8px;"></div>
+      <div class="copy-toast" id="saveToast"></div>
+      <div id="savedLogList" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
   <!-- 예산·도시락 -->
   <section class="panel" id="panel-setup">
+    <div class="card">
+      <h2 class="section-title">이번 주 식단 목표</h2>
+      <div class="small" style="margin-bottom:10px;">목표를 고르면 7일 식단이 목표에 맞게 바로 다시 짜여요.</div>
+      <div class="goal-grid" id="goalChips">
+        <button class="goal-btn" data-goal="budget" type="button"><b>💰 극한 절약</b><span>원/칼로리 가성비 최우선</span></button>
+        <button class="goal-btn" data-goal="protein" type="button"><b>💪 고단백</b><span>단백질 80g 이상 목표</span></button>
+        <button class="goal-btn" data-goal="light" type="button"><b>🥗 가벼운 다이어트</b><span>1,500kcal · 식이섬유 중심</span></button>
+        <button class="goal-btn" data-goal="lunchbox" type="button"><b>🍱 도시락 집중</b><span>데워 먹기 좋은 메뉴 위주</span></button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="rerollBtn2" type="button">🔄 이번 주 식단 다시 짜기</button>
+      </div>
+      <div class="small" style="margin-top:8px;">다시 짜면 이번 주 완료 체크는 새로 시작돼요. 장바구니 체크는 그대로 남아요.</div>
+    </div>
+
     <div class="card">
       <h2 class="section-title">도시락 몇 번 싸 갈까요? (그릇 자동 계산)</h2>
       <div class="small" style="margin-bottom:10px;">주간 도시락 횟수를 고르면 식단 연동과 필요한 밀폐용기 개수가 바로 계산돼요.</div>
@@ -651,13 +940,13 @@ body {
 
     <div class="card">
       <h2 class="section-title">싫어하는 재료 빼기</h2>
-      <div class="small" style="margin-bottom:10px;">누르면 해당 재료가 들어간 메뉴가 대체 초간단 메뉴로 바뀌어요.</div>
+      <div class="small" style="margin-bottom:10px;">누르면 해당 재료가 들어간 메뉴를 빼고 식단을 자동으로 다시 짜요.</div>
       <div class="chip-row" id="excludeChips"></div>
     </div>
 
     <div class="card">
       <h2 class="section-title">초기화</h2>
-      <div class="small" style="margin-bottom:10px;">체크한 식단·장바구니 선택만 처음 상태로 되돌립니다.</div>
+      <div class="small" style="margin-bottom:10px;">체크한 식단·장바구니 선택만 처음 상태로 되돌립니다. 저장된 주간 기록은 리포트 탭에서 지울 수 있어요.</div>
       <button class="btn" id="resetBtn" type="button">체크 기록 초기화</button>
     </div>
   </section>
@@ -689,6 +978,11 @@ body {
     rice:     { name: '즉석밥 210g×12', unit: '기본주식', coupang: 13700, naver: 13660, note: '집에 쌀 있으면 해제' }
   };
 
+  var SHORT_NAMES = {
+    eggs: '계란', tofu: '두부', enoki: '팽이버섯', onion: '양파', tuna: '참치', seaweed: '김',
+    oats: '오트밀', bread: '식빵', cabbage: '양배추', spam: '런천미트', soysauce: '간장', rice: '밥'
+  };
+
   var EXCLUDE_OPTIONS = [
     { key: 'enoki', label: '팽이버섯' },
     { key: 'tofu', label: '두부' },
@@ -700,99 +994,160 @@ body {
     { key: 'onion', label: '양파' }
   ];
 
-  // prepOrder: 도시락 횟수 N에 따라 순서대로 1..N까지 도시락으로 지정
-  var BASE_DAYS = [
-    {
-      day: '월',
-      meals: [
-        { id: 'd1m1', slot: '아침', title: '전자레인지 3분 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
-          steps: ['그릇에 오트밀 40g, 물 100mL, 계란 2개를 넣고 섞어요.', '소금 1/3작은술을 넣고 랩 씌워 전자레인지 3분 돌려요.', '참기름 한 방울 둘러 바로 드세요.'] },
-        { id: 'd1m2', slot: '점심', title: '간장 계란밥 + 조미김', time: '5분', kcal: '480kcal', tags: ['eggs', 'seaweed', 'rice', 'soysauce'], yt: YT.eggbowl,
-          steps: ['따뜻한 밥에 계란 프라이 2개를 올려요.', '간장 1큰술과 참기름 약간을 넣어 비벼요.', '조미김 부숴 올려 완성해요.'] },
-        { id: 'd1m3', slot: '저녁', title: '굴소스 팽이버섯 계란덮밥', time: '10분', kcal: '520kcal', tags: ['enoki', 'eggs', 'soysauce', 'rice'], yt: YT.enoki, prepOrder: 1, prepLabel: '화 도시락 1인분',
-          steps: ['간장 1 : 굴소스 1 : 물 3큰술을 섞어 소스를 만들어요.', '팽이버섯 1봉지와 소스를 넣고 약불 뚜껑 덮어 3~5분 익혀요.', '도시락 모드면 2인분 만들어 식힌 1인분을 화요일 도시락통에 담아요.'] }
-      ]
-    },
-    {
-      day: '화',
-      meals: [
-        { id: 'd2m1', slot: '아침', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', kcal: '215kcal', tags: ['bread', 'eggs'], yt: YT.eggbread,
-          steps: ['컵이나 작은 그릇에 식빵 1장을 깔고 가운데를 살짝 눌러요.', '계란 1개를 깨뜨려 노른자를 포크로 2~3번 찔러요.', '소금 한 꼬집 넣고 전자레인지 1분 20~30초 돌려요.'] },
-        { id: 'd2m2', slot: '점심', lunchOrder: 1, hasLiquid: false, title: '굴소스 팽이버섯 계란덮밥', time: '데움 2분', kcal: '520kcal', tags: ['enoki', 'eggs', 'soysauce', 'rice'], yt: YT.enoki,
-          steps: ['전날 저녁에 덜어 냉장 보관한 메인통(750mL)을 꺼내요.', '뚜껑을 살짝 열어 전자레인지 2분 데워 드세요.'] },
-        { id: 'd2m3', slot: '저녁', title: '초간단 순두부 계란찜', time: '8분', kcal: '245kcal', tags: ['tofu', 'eggs'], yt: YT.sundubu, prepOrder: 2, prepLabel: '수 도시락 1인분',
-          steps: ['내열 용기에 순두부 1봉과 계란 2~3개, 물 약간을 풀어요.', '국간장/소금으로 간한 뒤 랩에 구멍 내고 5~6분 돌려요.', '도시락 모드면 1인분을 서브통(300mL)에 따로 담아 수요일 도시락으로 챙겨요.'] }
-      ]
-    },
-    {
-      day: '수',
-      meals: [
-        { id: 'd3m1', slot: '아침', title: '계란 토스트 (식빵 + 계란)', time: '5분', kcal: '340kcal', tags: ['bread', 'eggs'], yt: null,
-          steps: ['달군 팬에 계란 1개를 풀거나 프라이로 익혀요.', '식빵을 살짝 구워 계란을 끼워요.', '케첩이나 소금 약간으로 마무리해요.'] },
-        { id: 'd3m2', slot: '점심', lunchOrder: 2, hasLiquid: true, title: '순두부 계란찜 + 밥', time: '데움 2분', kcal: '490kcal', tags: ['tofu', 'eggs', 'rice'], yt: YT.sundubu,
-          steps: ['국물이 새지 않도록 서브통(300mL) 밀폐를 확인하세요.', '전자레인지 2분 충분히 데워 밥과 함께 드세요.'] },
-        { id: 'd3m3', slot: '저녁', title: '참치 양파 볶음밥', time: '10분', kcal: '560kcal', tags: ['tuna', 'onion', 'rice', 'soysauce'], yt: null, prepOrder: 3, prepLabel: '목 도시락 1인분',
-          steps: ['기름 뺀 참치 1캔과 다진 양파를 팬에 볶아요.', '밥과 간장 1.5큰술을 넣고 센 불에 2분 볶아요.', '도시락 모드면 2인분 만들어 식힌 1인분을 목요일 도시락으로 담아요.'] }
-      ]
-    },
-    {
-      day: '목',
-      meals: [
-        { id: 'd4m1', slot: '아침', title: '전자레인지 3분 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
-          steps: ['오트밀 40g + 물 100mL + 계란 2개 + 소금 1/3작은술 섞기.', '랩 씌워 전자레인지 3분 조리.', '따뜻할 때 바로 드세요.'] },
-        { id: 'd4m2', slot: '점심', lunchOrder: 3, hasLiquid: false, title: '참치 양파 볶음밥', time: '데움 2분', kcal: '560kcal', tags: ['tuna', 'onion', 'rice'], yt: null,
-          steps: ['메인통(750mL)에 담은 볶음밥에 김가루를 따로 챙겨 가면 맛있어요.', '전자레인지 2분 데워 드세요.'] },
-        { id: 'd4m3', slot: '저녁', title: '양배추 스팸 간장덮밥', time: '10분', kcal: '580kcal', tags: ['cabbage', 'spam', 'eggs', 'rice', 'soysauce'], yt: YT.soy, prepOrder: 4, prepLabel: '금 도시락 1인분',
-          steps: ['채 썬 양배추와 깍둑 썬 스팸을 함께 볶아요.', '간장·물·올리고당(또는 설탕) 1:1:0.5로 졸여 밥 위에 올려요.', '도시락 모드면 1인분은 식혀 금요일 도시락으로 챙겨요.'] }
-      ]
-    },
-    {
-      day: '금',
-      meals: [
-        { id: 'd5m1', slot: '아침', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', kcal: '215kcal', tags: ['bread', 'eggs'], yt: YT.eggbread,
-          steps: ['식빵 1장 위에 계란 1개 올리고 노른자 콕콕 찔러요.', '전자레인지 1분 20~30초 돌려 간편하게 끝내요.'] },
-        { id: 'd5m2', slot: '점심', lunchOrder: 4, hasLiquid: false, title: '양배추 스팸 덮밥', time: '데움 2분', kcal: '580kcal', tags: ['cabbage', 'spam', 'rice'], yt: YT.soy,
-          steps: ['전자레인지 2분 데워 드세요.', '스팸 기름기가 굳기 전에 키친타월로 한 번 닦아 두면 깔끔해요.'] },
-        { id: 'd5m3', slot: '저녁', title: '양배추 참치 김 주먹밥', time: '8분', kcal: '490kcal', tags: ['tuna', 'cabbage', 'seaweed', 'rice'], yt: null, prepOrder: 5, prepLabel: '토 도시락 1인분',
-          steps: ['잘게 썬 양배추와 기름 뺀 참치에 간장 약간 넣어 버무려요.', '밥과 섞어 동그랗게 뭉친 뒤 조미김에 싸서 먹어요.'] }
-      ]
-    },
-    {
-      day: '토',
-      meals: [
-        { id: 'd6m1', slot: '아침', title: '주말 느긋한 계란 양파 프라이 토스트', time: '6분', kcal: '390kcal', tags: ['bread', 'eggs', 'onion'], yt: null,
-          steps: ['채 썬 양파를 팬에 볶다 계란 1~2개를 풀어 부쳐요.', '구운 식빵에 올려 간편 브런치로 즐겨요.'] },
-        { id: 'd6m2', slot: '점심', lunchOrder: 5, hasLiquid: false, title: '양배추 참치 주먹밥 도시락', time: '간편식', kcal: '490kcal', tags: ['tuna', 'cabbage', 'seaweed', 'rice'], yt: null,
-          steps: ['전날 만든 주먹밥은 김을 따로 싸서 챙겨야 눅눅하지 않아요.'] },
-        { id: 'd6m3', slot: '저녁', title: '순두부 양파 계란국밥', time: '8분', kcal: '430kcal', tags: ['tofu', 'onion', 'eggs', 'rice'], yt: YT.sundubu,
-          steps: ['물 250mL에 양파와 간장 1큰술 넣고 끓여요.', '순두부와 계란을 풀어 2분 더 끓인 뒤 밥을 말아 드세요.'] }
-      ]
-    },
-    {
-      day: '일',
-      meals: [
-        { id: 'd7m1', slot: '아침', title: '냉장고 털이 오트밀 계란죽', time: '3분', kcal: '319kcal', tags: ['oats', 'eggs'], yt: YT.oatmeal,
-          steps: ['오트밀 40g, 물 100mL, 계란 2개, 남은 채소 약간 넣고 섞어요.', '전자레인지 3분이면 일요일 아침도 끝!'] },
-        { id: 'd7m2', slot: '점심', title: '만능 간장소스 계란김밥(사각)', time: '7분', kcal: '470kcal', tags: ['eggs', 'seaweed', 'rice', 'soysauce'], yt: YT.soy,
-          steps: ['조미김에 밥을 얇게 펴고 간장 살짝 바른 계란지단 올려요.', '접어 먹거나 말아 먹으면 설거지도 최소예요.'] },
-        { id: 'd7m3', slot: '저녁', title: '참치 두부 짜글이 (남은 재료 총정리)', time: '10분', kcal: '460kcal', tags: ['tuna', 'tofu', 'onion', 'rice', 'soysauce'], yt: null,
-          steps: ['양파·남은 두부·참치 1캔을 냄비에 담아요.', '물 반 컵, 간장 1.5큰술, 고춧가루(있으면) 넣고 5분 끓여요.'] }
-      ]
-    }
+  // ---- v2.0 목표 프리셋 ----
+  var GOALS = {
+    budget:   { key: 'budget',   emoji: '💰', label: '극한 절약',     line: '💰 극한 절약 식단으로 짰어! 원 단위까지 아껴 보자!' },
+    protein:  { key: 'protein',  emoji: '💪', label: '고단백',        line: '💪 고단백 식단이야! 계란·두부·참치로 힘차게 채워 보자!' },
+    light:    { key: 'light',    emoji: '🥗', label: '가벼운 다이어트', line: '🥗 가볍게 먹는 식단이야! 배부르면서 칼로리는 착하게!' },
+    lunchbox: { key: 'lunchbox', emoji: '🍱', label: '도시락 집중',   line: '🍱 도시락 싸기 좋은 메뉴로만 골랐어! 데워 먹으면 딱이야!' }
+  };
+  var GOAL_ORDER = ['budget', 'protein', 'light', 'lunchbox'];
+
+  // 성인 1일 기준량 (2,000kcal 기준)
+  var RDA = { kcal: 2000, protein: 65, carbs: 300, fat: 50, fiber: 25, vitD: 100, iron: 100, sodium: 2000 };
+  var NUTRIENTS = [
+    { key: 'protein', name: '단백질',    unit: 'g',    rda: 65,   dir: 'min' },
+    { key: 'carbs',   name: '탄수화물',  unit: 'g',    rda: 300,  dir: 'min' },
+    { key: 'fat',     name: '지방',      unit: 'g',    rda: 50,   dir: 'min' },
+    { key: 'fiber',   name: '식이섬유',  unit: 'g',    rda: 25,   dir: 'min' },
+    { key: 'vitD',    name: '비타민D',   unit: '%DV',  rda: 100,  dir: 'min' },
+    { key: 'iron',    name: '철분',      unit: '%DV',  rda: 100,  dir: 'min' },
+    { key: 'sodium',  name: '나트륨',    unit: 'mg',   rda: 2000, dir: 'max' }
+  ];
+  var NUTRIENT_MAP = {};
+  NUTRIENTS.forEach(function (n) { NUTRIENT_MAP[n.key] = n; });
+
+  // ---- 초간단 레시피 풀 (21종) · 영양은 1인분 기준 일반 식품영양성분표 기반 추정치 ----
+  var RECIPES = [
+    { id: 'oatmeal', title: '전자레인지 3분 오트밀 계란죽', time: '3분', slots: ['b'], tags: ['oats', 'eggs'],
+      kcal: 330, protein: 20, carbs: 34, fat: 13, fiber: 4.5, vitD: 12, iron: 28, sodium: 480, cost: 950, yt: 'oatmeal', prep: false, lunchBox: false, liquid: false,
+      steps: ['그릇에 오트밀 40g, 물 100mL, 계란 2개를 넣고 섞어요.', '소금 1/3작은술을 넣고 랩 씌워 전자레인지 3분 돌려요.', '참기름 한 방울 둘러 바로 드세요.'] },
+    { id: 'eggbread', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', slots: ['b'], tags: ['bread', 'eggs'],
+      kcal: 220, protein: 10, carbs: 26, fat: 8, fiber: 1, vitD: 8, iron: 14, sodium: 420, cost: 550, yt: 'eggbread', prep: false, lunchBox: false, liquid: false,
+      steps: ['컵이나 작은 그릇에 식빵 1장을 깔고 가운데를 살짝 눌러요.', '계란 1개를 깨뜨려 노른자를 포크로 2~3번 찔러요.', '소금 한 꼬집 넣고 전자레인지 1분 20~30초 돌려요.'] },
+    { id: 'toast_egg', title: '계란 토스트 (식빵 + 계란)', time: '5분', slots: ['b'], tags: ['bread', 'eggs'],
+      kcal: 380, protein: 14, carbs: 26, fat: 18, fiber: 1, vitD: 9, iron: 19, sodium: 560, cost: 580, yt: null, prep: false, lunchBox: false, liquid: false,
+      steps: ['달군 팬에 계란 1개를 풀거나 프라이로 익혀요.', '식빵을 살짝 구워 계란을 끼워요.', '케첩이나 소금 약간으로 마무리해요.'] },
+    { id: 'spam_toast', title: '스팸 계란 토스트', time: '6분', slots: ['b'], tags: ['bread', 'spam', 'eggs'],
+      kcal: 450, protein: 18, carbs: 26, fat: 24, fiber: 1, vitD: 9, iron: 17, sodium: 1150, cost: 1400, yt: null, prep: false, lunchBox: false, liquid: false,
+      steps: ['식빵을 구워 두고, 스팸 60g을 얇게 썰어 팬에 노릇하게 구워요.', '계란 1개를 스팸 옆에 함께 부쳐요.', '식빵 위에 스팸과 계란을 올리고 케첩·후추 약간으로 마무리해요.'] },
+    { id: 'sundubu_egg', title: '초간단 순두부 계란찜 + 밥', time: '8분', slots: ['b', 'l', 'd'], tags: ['tofu', 'eggs', 'rice'],
+      kcal: 450, protein: 24, carbs: 50, fat: 16, fiber: 2.5, vitD: 18, iron: 30, sodium: 820, cost: 1300, yt: 'sundubu', prep: true, lunchBox: false, liquid: true,
+      steps: ['내열 용기에 순두부 1봉과 계란 2개, 물 2큰술을 풀어요.', '국간장/소금으로 간한 뒤 랩에 구멍 내고 전자레인지 5~6분 돌려요.', '따뜻한 밥과 함께 드세요. 도시락이면 서브통(300mL)에 따로 담아요.'] },
+    { id: 'eggbowl', title: '간장 계란밥 + 조미김', time: '5분', slots: ['l', 'd'], tags: ['eggs', 'seaweed', 'rice', 'soysauce'],
+      kcal: 520, protein: 20, carbs: 68, fat: 18, fiber: 1.3, vitD: 12, iron: 22, sodium: 980, cost: 1800, yt: 'eggbowl', prep: false, lunchBox: true, liquid: false,
+      steps: ['따뜻한 밥에 계란 프라이 2개를 올려요.', '간장 1큰술과 참기름 약간을 넣어 비벼요.', '조미김 부숴 올려 완성해요.'] },
+    { id: 'simple_egg_rice', title: '간장 계란밥 (김 없이)', time: '4분', slots: ['l', 'd'], tags: ['eggs', 'rice', 'soysauce'],
+      kcal: 480, protein: 17, carbs: 66, fat: 16, fiber: 1, vitD: 10, iron: 18, sodium: 900, cost: 1600, yt: 'eggbowl', prep: false, lunchBox: true, liquid: false,
+      steps: ['따뜻한 밥에 계란 1~2개를 올려요.', '간장 1큰술과 참기름 약간으로 비벼요.', '후추 한 꼬집 올리면 간단히 끝!'] },
+    { id: 'enoki_bowl', title: '굴소스 팽이버섯 계란덮밥', time: '10분', slots: ['l', 'd'], tags: ['enoki', 'eggs', 'soysauce', 'rice'],
+      kcal: 540, protein: 21, carbs: 68, fat: 18, fiber: 2.5, vitD: 12, iron: 22, sodium: 1050, cost: 1900, yt: 'enoki', prep: true, lunchBox: true, liquid: false,
+      steps: ['간장 1 : 굴소스 1 : 물 3큰술을 섞어 소스를 만들어요.', '팽이버섯 1봉지와 소스를 넣고 약불 뚜껑 덮어 3~5분 익혀요.', '계란을 풀어 넣고 반쯤 익으면 밥 위에 올려요. 도시락이면 2인분으로 만들어요.'] },
+    { id: 'tuna_fried', title: '참치 양파 볶음밥', time: '10분', slots: ['l', 'd'], tags: ['tuna', 'onion', 'rice', 'soysauce'],
+      kcal: 700, protein: 28, carbs: 74, fat: 24, fiber: 1.6, vitD: 12, iron: 22, sodium: 980, cost: 2500, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['기름 뺀 참치 1캔과 다진 양파를 팬에 볶아요.', '밥 1공기와 간장 1.5큰술을 넣고 센 불에 2분 볶아요.', '도시락 모드면 2인분 만들어 식힌 1인분을 메인통에 담아요.'] },
+    { id: 'cabbage_spam', title: '양배추 스팸 간장덮밥', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'spam', 'eggs', 'rice', 'soysauce'],
+      kcal: 720, protein: 25, carbs: 76, fat: 28, fiber: 2.5, vitD: 8, iron: 22, sodium: 1250, cost: 2150, yt: 'soy', prep: true, lunchBox: true, liquid: false,
+      steps: ['채 썬 양배추와 깍둑 썬 스팸을 함께 볶아요.', '간장·물·올리고당(또는 설탕) 1:1:0.5로 졸여 밥 위에 올려요.', '계란 프라이를 올리면 든든해요. 도시락이면 1인분은 식혀 담아요.'] },
+    { id: 'tuna_riceball', title: '양배추 참치 김 주먹밥', time: '8분', slots: ['l'], tags: ['tuna', 'cabbage', 'seaweed', 'rice'],
+      kcal: 480, protein: 24, carbs: 62, fat: 16, fiber: 2.8, vitD: 8, iron: 24, sodium: 780, cost: 2000, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['잘게 썬 양배추와 기름 뺀 참치에 간장 약간 넣어 버무려요.', '밥과 섞어 동그랗게 뭉친 뒤 조미김에 싸서 먹어요.', '도시락이면 김을 따로 챙겨야 눅눅하지 않아요.'] },
+    { id: 'sundubu_gukbap', title: '순두부 양파 계란국밥', time: '8분', slots: ['l', 'd'], tags: ['tofu', 'onion', 'eggs', 'rice'],
+      kcal: 500, protein: 24, carbs: 60, fat: 15, fiber: 3.1, vitD: 16, iron: 26, sodium: 1050, cost: 1700, yt: 'sundubu', prep: false, lunchBox: false, liquid: true,
+      steps: ['물 250mL에 양파와 간장 1큰술 넣고 끓여요.', '순두부 1봉과 계란 2개를 풀어 2분 더 끓여요.', '밥을 말아 드세요. 국물이 있어 서브통(300mL)에 담아요.'] },
+    { id: 'egg_kimbap', title: '만능 간장소스 계란김밥(사각)', time: '7분', slots: ['l'], tags: ['eggs', 'seaweed', 'rice', 'soysauce'],
+      kcal: 500, protein: 18, carbs: 68, fat: 15, fiber: 1.3, vitD: 12, iron: 24, sodium: 900, cost: 1700, yt: 'soy', prep: false, lunchBox: true, liquid: false,
+      steps: ['조미김에 밥을 얇게 펴고 간장 살짝 바른 계란지단을 올려요.', '접어 먹거나 말아 먹으면 설거지도 최소예요.', '도시락이면 한입 크기로 썰어 담아요.'] },
+    { id: 'tuna_tofu_jjaguli', title: '참치 두부 짜글이', time: '10분', slots: ['l', 'd'], tags: ['tuna', 'tofu', 'onion', 'rice', 'soysauce'],
+      kcal: 600, protein: 30, carbs: 56, fat: 20, fiber: 3.1, vitD: 14, iron: 32, sodium: 1150, cost: 2600, yt: null, prep: true, lunchBox: false, liquid: true,
+      steps: ['양파·한입 두부·기름 뺀 참치 1캔을 냄비에 담아요.', '물 반 컵, 간장 1.5큰술, 고춧가루(있으면) 넣고 5분 끓여요.', '밥과 함께 드세요. 도시락이면 국물을 적게 담아요.'] },
+    { id: 'cabbage_egg_fried', title: '양배추 계란 굴소스 볶음밥', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'eggs', 'rice', 'soysauce'],
+      kcal: 600, protein: 20, carbs: 66, fat: 20, fiber: 3, vitD: 12, iron: 24, sodium: 980, cost: 1500, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['채 썬 양배추를 기름에 1분 볶아요.', '계란 2개를 풀어 넣고 밥 1공기와 함께 센 불에 볶아요.', '굴소스(또는 간장) 1큰술로 간해요. 도시락이면 2인분으로 만들어요.'] },
+    { id: 'tofu_egg_bowl', title: '부드러운 두부 계란덮밥', time: '8분', slots: ['l', 'd'], tags: ['tofu', 'eggs', 'rice', 'soysauce'],
+      kcal: 600, protein: 26, carbs: 62, fat: 18, fiber: 2.5, vitD: 16, iron: 30, sodium: 880, cost: 1600, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['팬에 두부 1/2봉을 으깨 넣고 수분을 날려요.', '계란 2개를 풀어 넣고 살살 저어 스크램블처럼 만들어요.', '밥 위에 올리고 간장 1큰술·참기름 약간으로 마무리해요. 도시락이면 2인분!'] },
+    { id: 'enoki_egg_rice_soup', title: '팽이버섯 계란국밥', time: '8분', slots: ['l', 'd'], tags: ['enoki', 'eggs', 'rice', 'soysauce'],
+      kcal: 470, protein: 19, carbs: 58, fat: 12, fiber: 2.5, vitD: 13, iron: 20, sodium: 880, cost: 1400, yt: 'enoki', prep: false, lunchBox: false, liquid: true,
+      steps: ['물 300mL에 간장 1큰술 넣고 팽이버섯 1봉을 넣어 끓여요.', '계란 1~2개를 풀어 넣고 1분 더 끓여요.', '밥 1공기를 말아 드세요. 국물은 서브통(300mL)에 담아요.'] },
+    { id: 'tuna_onion_riceball', title: '참치 양파 김 주먹밥', time: '8분', slots: ['l'], tags: ['tuna', 'onion', 'seaweed', 'rice'],
+      kcal: 480, protein: 24, carbs: 62, fat: 14, fiber: 1.9, vitD: 8, iron: 24, sodium: 760, cost: 2150, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['기름 뺀 참치 1캔과 잘게 썬 양파 1/4개를 간장 약간에 버무려요.', '밥 1공기와 섞어 동그랗게 뭉쳐요.', '조미김에 싸서 도시락통에 담아요.'] },
+    { id: 'cabbage_tofu_soup', title: '양배추 두부 계란국', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'tofu', 'eggs', 'rice'],
+      kcal: 480, protein: 24, carbs: 46, fat: 15, fiber: 4, vitD: 12, iron: 28, sodium: 1000, cost: 1750, yt: null, prep: false, lunchBox: false, liquid: true,
+      steps: ['물 300mL에 양배추와 간장 1큰술을 넣고 끓여요.', '두부 1/2봉과 계란 2개를 풀어 2분 더 끓여요.', '밥과 함께 국물 위주로 드세요. 서브통(300mL)에 담아요.'] },
+    { id: 'enoki_tofu_stew', title: '팽이버섯 두부 계란 순두부찌개', time: '10분', slots: ['l', 'd'], tags: ['enoki', 'tofu', 'eggs', 'onion', 'rice'],
+      kcal: 580, protein: 30, carbs: 56, fat: 20, fiber: 4, vitD: 20, iron: 34, sodium: 1180, cost: 2600, yt: 'sundubu', prep: true, lunchBox: false, liquid: true,
+      steps: ['물 250mL에 간장 1큰술·고춧가루 약간을 넣고 끓여요.', '순두부 1봉, 팽이버섯 1봉, 양파를 넣고 3분 끓여요.', '계란을 풀어 마무리하고 밥과 드세요. 도시락이면 서브통에 담아요.'] },
+    { id: 'egg_fried_rice', title: '계란 양파 간장 볶음밥', time: '8분', slots: ['l', 'd'], tags: ['eggs', 'onion', 'rice', 'soysauce'],
+      kcal: 580, protein: 18, carbs: 68, fat: 20, fiber: 1.5, vitD: 12, iron: 20, sodium: 900, cost: 1500, yt: null, prep: true, lunchBox: true, liquid: false,
+      steps: ['다진 양파를 기름에 볶다가 계란 2개를 풀어 넣어요.', '밥 1공기를 넣고 간장 1큰술로 간하며 센 불에 볶아요.', '참기름 한 방울로 마무리해요. 도시락이면 2인분으로 만들어요.'] }
   ];
 
-  var ALT_MEALS = {
-    general: { title: '간장 계란밥 (초간단 대체)', time: '5분', kcal: '480kcal', tags: ['eggs', 'rice', 'soysauce'], yt: YT.eggbowl,
-      steps: ['따뜻한 밥에 계란 1~2개를 올려요.', '간장 1큰술과 참기름 약간으로 비벼 간단히 드세요.'] },
-    lunch: { title: '간장 계란주먹밥 (대체)', time: '5분', kcal: '450kcal', tags: ['eggs', 'rice', 'soysauce'], yt: YT.eggbowl,
-      steps: ['완숙 계란을 으깨 밥·간장과 섞어 주먹밥으로 뭉쳐요.', '식힌 뒤 메인 밀폐용기에 담아 챙기세요.'] }
+  // ---- 부족 영양소별 흰둥이 조언 ----
+  var ADVICE = {
+    protein: {
+      emoji: '🥚', line: '단백질이 하루 기준의 {pct}%예요. 조금만 보태면 근육·포만감이 확 좋아져요!',
+      foods: ['삶은 계란 1~2개 (+6~12g)', '두부 1/2봉 (+7g)', '참치 1캔 (+20g)', '팽이버섯 계란볶음 (+10g)'],
+      tip: '식사 때 계란 1개만 추가해도 하루 6g이 채워져요. 아침 오트밀에 계란을 1개 더 넣어 보세요.',
+      supp: '유청 단백질(웨이), 종합비타민·미네랄', suppTip: '식사로 먼저 채우고, 부족할 때만 1스쿱(약 20g) 정도 보충하세요.'
+    },
+    carbs: {
+      emoji: '🍚', line: '탄수화물이 기준의 {pct}%로 적어요. 밥·빵을 조금 더 챙기면 에너지가 안정돼요.',
+      foods: ['즉석밥 1공기 (+60g)', '식빵 1장 (+25g)', '오트밀 40g (+27g)'],
+      tip: '밥 한 공기나 식빵 한 장만 더해도 금방 채워져요.',
+      supp: '복합 탄수화물(말토덱스트린) — 식사로 채우는 게 우선', suppTip: '탄수화물은 영양제보다 밥·빵·감자로 채우는 게 좋아요.'
+    },
+    fat: {
+      emoji: '🥜', line: '지방이 기준의 {pct}%예요. 지방은 너무 적어도 호르몬·피부가 힘들어요.',
+      foods: ['계란 노른자', '참기름·들기름 1작은술', '참치 캔', '견과류 한 줌(장 볼 때)'],
+      tip: '밥에 참기름 한 작은술, 계란 노른자를 빼지 않는 것만으로도 채워져요.',
+      supp: '오메가3 (EPA/DHA)', suppTip: '오메가3는 불포화지방 보충용이에요. 1일 1~2캡슐 기준을 확인하세요.'
+    },
+    fiber: {
+      emoji: '🥬', line: '식이섬유가 기준의 {pct}%예요. 배변이랑 혈당에 제일 먼저 영향 있어요!',
+      foods: ['양배추 1/4통 (+1.5g)', '오트밀 40g (+4g)', '팽이버섯 1봉 (+1.5g)', '시금치·깻잎(장 볼 때 추가)'],
+      tip: '양배추를 덮밥·볶음밥에 한 줌 더 넣고, 아침 오트밀을 하루라도 더 챙겨 보세요. 물도 한 잔 더!',
+      supp: '식이섬유 보충제(차전자피·프락토올리고당)', suppTip: '차전자피는 물을 충분히(한 컵 이상) 마셔야 해요.'
+    },
+    vitD: {
+      emoji: '☀️', line: '비타민D가 기준의 {pct}%밖에 안 돼요. 실내 생활이면 거의 다 부족해요!',
+      foods: ['계란 노른자 1~2개', '참치 캔 1개', '팽이버섯 (햇빛에 말린 것이 더 좋아요)', '햇빛 10~20분 쬐기'],
+      tip: '낮에 10~20분만 햇빛을 쬐어도 도움이 돼요. 참치·계란 노른자를 골고루 챙기세요.',
+      supp: '비타민D3 (하루 800~1,000IU)', suppTip: '지용성이라 밥 먹은 직후에 먹으면 흡수가 좋아요.'
+    },
+    iron: {
+      emoji: '🩸', line: '철분이 기준의 {pct}%예요. 어지럼·피로가 있으면 더 신경 써 주세요!',
+      foods: ['계란 노른자', '두부', '조미김', '시금치·깻잎(장 볼 때 추가)', '참치'],
+      tip: '비타민C(오렌지·파프리카)와 같이 먹으면 흡수가 올라가고, 커피·녹차는 식후 1시간 뒤에 마시면 좋아요.',
+      supp: '철분제(헴철·킬레이트), 종합비타민', suppTip: '공복에 먹으면 속이 불편할 수 있어 식후에 드세요.'
+    },
+    sodium: {
+      emoji: '🧂', line: '나트륨이 기준(2,000mg)의 {pct}%로 많아요. 국물은 절반만, 간장은 살짝 덜!',
+      foods: ['간장·굴소스 1/2로 줄이기', '국물 건더기 위주로 먹기', '양배추·오이 등 생채소로 칼륨 보충'],
+      tip: '덮밥·국밥 국물을 다 마시지 않는 것만으로 하루 300~500mg을 줄일 수 있어요.',
+      supp: '칼륨 보충제 — 전문가 상담 후 (신장 질환자는 주의)', suppTip: '나트륨은 영양제보다 소금·간장을 줄이는 게 먼저예요.'
+    }
   };
 
+  var DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
+  var PERIOD_META = {
+    week:    { name: '주간', weeks: 1,   label: '이번 주' },
+    month:   { name: '월간', weeks: 4.3, label: '이번 달' },
+    quarter: { name: '분기', weeks: 13,  label: '이번 분기' },
+    year:    { name: '연간', weeks: 52,  label: '올해' }
+  };
+
+  // ---- 저장소 ----
   function lsGet(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
   }
   function lsSet(key, val) { try { localStorage.setItem(key, String(val)); } catch (e) {} }
   function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+  function ssGet(key, fallback) {
+    try { var v = sessionStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function ssSet(key, val) { try { sessionStorage.setItem(key, String(val)); } catch (e) {} }
 
   function getBudget() {
     var n = parseInt(lsGet('ws_budget', '30000'), 10);
@@ -808,15 +1163,185 @@ body {
   function isExcluded(key) { return lsGet('ws_excl_' + key, '0') === '1'; }
   function isMealDone(id) { return lsGet('ws_done_' + id, '0') === '1'; }
   function isItemChecked(key) { return lsGet('ws_buy_' + key, '1') === '1'; }
+  function getGoal() {
+    var g = lsGet('ws_goal', 'budget');
+    return GOALS[g] ? g : 'budget';
+  }
+  function getSeed() {
+    var n = parseInt(lsGet('ws_plan_seed', '1'), 10);
+    return isNaN(n) || n < 1 ? 1 : n;
+  }
+  function getReportPeriod() {
+    var p = ssGet('ws_report_period', 'week');
+    return PERIOD_META[p] ? p : 'week';
+  }
+  function clearDoneMarks() {
+    for (var d = 1; d <= 7; d++) {
+      for (var m = 1; m <= 3; m++) lsDel('ws_done_d' + d + 'm' + m);
+    }
+  }
+
+  // ---- 랜덤 (시드 고정) ----
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function strHash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  // ---- v2.0 동적 식단 생성기 ----
+  function goalScore(r, goal) {
+    var value = r.cost / r.kcal; // 원/kcal
+    if (goal === 'protein') return r.protein / 4 + (2.8 - value) * 0.5;
+    if (goal === 'light') return r.fiber * 0.9 + r.protein * 0.12 - Math.abs(r.kcal - 480) / 55 - (r.sodium > 1100 ? 1.4 : 0) - (r.fat > 22 ? 0.8 : 0);
+    if (goal === 'lunchbox') return (r.prep ? 2.4 : 0) + (r.lunchBox ? 1.2 : 0) + (r.liquid ? -0.7 : 0) + r.protein * 0.06 - value * 0.5;
+    return -value * 2.2; // budget: 원/칼로리 가성비
+  }
+
+  function makeCell(dIdx, slotIdx, slotKey, slotLabel, recipe, isLunch, isPrep) {
+    var title = recipe.title;
+    if (isLunch) title = title + ' 도시락';
+    if (isPrep) title = title + ' (2인분 조리)';
+    return {
+      id: 'd' + (dIdx + 1) + 'm' + (slotIdx + 1),
+      dayIndex: dIdx, slotKey: slotKey, slotLabel: slotLabel,
+      recipe: recipe, title: title,
+      isLunch: isLunch, isPrep: isPrep, isLeftover: false,
+      prepLabel: '', hasLiquid: false,
+      steps: recipe.steps, yt: recipe.yt
+    };
+  }
+
+  function buildPlan() {
+    var lc = getLunchCount();
+    var goal = getGoal();
+    var seed = getSeed();
+    var excl = {};
+    EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) excl[o.key] = true; });
+
+    var rand = mulberry32((strHash(goal + '|' + lc + '|' + seed) ^ Math.imul(seed, 2654435761)) >>> 0);
+
+    var avail = RECIPES.filter(function (r) {
+      return !r.tags.some(function (t) { return excl[t]; });
+    });
+    if (avail.length === 0) avail = RECIPES.slice();
+
+    function cands(slot, needPrep) {
+      var list = avail.filter(function (r) { return r.slots.indexOf(slot) >= 0 && (!needPrep || r.prep); });
+      if (list.length === 0 && needPrep) list = avail.filter(function (r) { return r.slots.indexOf(slot) >= 0; });
+      if (list.length === 0) list = avail.filter(function (r) { return !needPrep || r.prep; });
+      if (list.length === 0) list = avail;
+      return list;
+    }
+
+    var used = {};
+    function sharedTags(a, b) {
+      var n = 0;
+      for (var i = 0; i < a.tags.length; i++) {
+        if (b.tags.indexOf(a.tags[i]) >= 0) n++;
+      }
+      return n;
+    }
+    function pick(list, pen, avoid) {
+      var best = null, bestScore = -1e9;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        var s = rand() * 2.6 + goalScore(r, goal) - (used[r.id] || 0) * 3.2;
+        if (pen && pen[r.id]) s -= pen[r.id];
+        if (avoid) {
+          for (var j = 0; j < avoid.length; j++) {
+            if (avoid[j] && avoid[j].recipe) s -= sharedTags(r, avoid[j].recipe) * avoid[j].w;
+          }
+        }
+        if (s > bestScore) { bestScore = s; best = r; }
+      }
+      used[best.id] = (used[best.id] || 0) + 1;
+      return best;
+    }
+    function addPen(p, recipe, w) {
+      if (!recipe) return p;
+      p[recipe.id] = (p[recipe.id] || 0) + w;
+      return p;
+    }
+
+    var days = [], cells = [];
+    for (var d = 0; d < 7; d++) {
+      var day = [];
+      var prevDay = d > 0 ? days[d - 1] : null;
+
+      // 1) 아침
+      var bPen = {};
+      if (prevDay) addPen(bPen, prevDay[0].recipe, 3.0);
+      var bRec = pick(cands('b', false), bPen);
+      day[0] = makeCell(d, 0, 'b', '아침', bRec, false, false);
+
+      // 2) 저녁 (도시락 N회면 월~N요일 저녁은 2인분 조리)
+      var isPrep = d < lc;
+      var dPen = {};
+      addPen(dPen, bRec, 5.0);
+      if (prevDay) addPen(dPen, prevDay[2].recipe, 2.5);
+      var dRec = pick(cands('d', isPrep), dPen, [{ recipe: bRec, w: 1.1 }]);
+      day[2] = makeCell(d, 2, 'd', '저녁', dRec, false, isPrep);
+      if (isPrep) day[2].prepLabel = DAY_NAMES[d + 1] + ' 도시락 1인분';
+
+      // 3) 점심
+      if (d >= 1 && d <= lc) {
+        var prevRec = prevDay[2].recipe;
+        used[prevRec.id] = (used[prevRec.id] || 0) + 1;
+        var lcCell = makeCell(d, 1, 'l', '점심', prevRec, true, false);
+        lcCell.isLeftover = true;
+        lcCell.hasLiquid = Boolean(prevRec.liquid);
+        lcCell.steps = [
+          prevRec.liquid ? '국물이 새지 않도록 서브통(300mL) 밀폐를 확인하세요.' : '전날 저녁에 덜어 냉장 보관한 메인통(750mL)을 꺼내요.',
+          '뚜껑을 살짝 열어 전자레인지 2분 데워 드세요.'
+        ];
+        lcCell.yt = prevRec.yt;
+        day[1] = lcCell;
+      } else {
+        var lPen = {};
+        addPen(lPen, bRec, 5.0);
+        addPen(lPen, dRec, 4.0);
+        if (prevDay) addPen(lPen, prevDay[1].recipe, 2.5);
+        var lRec = pick(cands('l', false), lPen, [{ recipe: bRec, w: 1.0 }, { recipe: dRec, w: 1.2 }]);
+        day[1] = makeCell(d, 1, 'l', '점심', lRec, false, false);
+      }
+      days.push(day);
+      cells.push(day[0], day[1], day[2]);
+    }
+    return { days: days, cells: cells, goal: goal, seed: seed, lc: lc };
+  }
+
+  function summarizePlan(plan) {
+    var keys = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'vitD', 'iron', 'sodium', 'cost'];
+    var sum = {}, dayTotals = [];
+    keys.forEach(function (k) { sum[k] = 0; });
+    plan.days.forEach(function (day) {
+      var dt = {};
+      keys.forEach(function (k) { dt[k] = 0; });
+      day.forEach(function (cell) {
+        keys.forEach(function (k) { dt[k] += cell.recipe[k] || 0; sum[k] += cell.recipe[k] || 0; });
+      });
+      dayTotals.push(dt);
+    });
+    var avg = {};
+    keys.forEach(function (k) { avg[k] = sum[k] / 7; });
+    return { sum: sum, avg: avg, dayTotals: dayTotals };
+  }
 
   function calcContainers(count) {
     if (count <= 0) return { minMain: 0, fullMain: 0, subCount: 0, totalLabel: '필요 없음', estCoupang: 0, estNaver: 0 };
     // 매일 설거지 기준 최소 = 2개(교대용), 한 번에 싸두기 기준 = N개
     var minMain = Math.min(count, 2);
     var fullMain = count;
-    // 국물/반찬 분리용 서브통(300mL): 수요일(2번째 도시락) 순두부 계란찜 등
+    // 국물/반찬 분리용 서브통(300mL)
     var subCount = count >= 2 ? 1 : 0;
-    // 1회성 밀폐용기 세트 예시 가격 (전자레인지용 내열유리/BPA-free 750mL 기준)
     var totalNeeded = fullMain + subCount;
     var estCoupang = totalNeeded <= 3 ? 7980 : (totalNeeded <= 5 ? 12900 : 15900);
     var estNaver = totalNeeded <= 3 ? 9800 : (totalNeeded <= 5 ? 12400 : 14900);
@@ -831,57 +1356,18 @@ body {
     };
   }
 
-  function getEffectiveMeal(meal) {
-    var lc = getLunchCount();
-    var isLunch = Boolean(meal.lunchOrder && meal.lunchOrder <= lc);
-    var isPrep = Boolean(meal.prepOrder && meal.prepOrder <= lc);
-
-    var blocked = meal.tags.some(function (t) { return isExcluded(t); });
-    if (!blocked) {
-      return {
-        id: meal.id,
-        slot: meal.slot,
-        title: meal.title + (isLunch ? ' 도시락' : '') + (isPrep ? ' (2인분 조리)' : ''),
-        time: meal.time,
-        kcal: meal.kcal,
-        tags: meal.tags,
-        yt: meal.yt,
-        isLunch: isLunch,
-        isPrep: isPrep,
-        prepLabel: isPrep ? meal.prepLabel : '',
-        hasLiquid: Boolean(isLunch && meal.hasLiquid),
-        steps: meal.steps
-      };
-    }
-    var alt = isLunch ? ALT_MEALS.lunch : ALT_MEALS.general;
-    return {
-      id: meal.id,
-      slot: meal.slot,
-      title: alt.title + (isPrep ? ' (2인분 조리)' : ''),
-      time: alt.time,
-      kcal: alt.kcal,
-      tags: alt.tags,
-      yt: alt.yt,
-      isLunch: isLunch,
-      isPrep: isPrep,
-      prepLabel: isPrep ? meal.prepLabel : '',
-      hasLiquid: false,
-      replaced: true,
-      steps: alt.steps
-    };
+  function formatWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function shortWon(n) {
+    if (n >= 10000) return (Math.round(n / 1000) / 10) + '만';
+    return formatWon(n);
   }
 
-  function formatWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
-
-  function getActiveItemKeys() {
+  function getActiveItemKeys(plan) {
     var set = {};
-    BASE_DAYS.forEach(function (d) {
-      d.meals.forEach(function (m) {
-        var em = getEffectiveMeal(m);
-        em.tags.forEach(function (t) {
-          if (ITEMS[t] && !isExcluded(t)) set[t] = true;
-        });
-      });
+    plan.cells.forEach(function (cell) {
+      cell.recipe.tags.forEach(function (t) { if (ITEMS[t]) set[t] = true; });
     });
     return Object.keys(ITEMS).filter(function (k) { return set[k]; });
   }
@@ -903,9 +1389,9 @@ body {
     return map;
   }
 
-  function calcCart() {
+  function calcCart(plan) {
     var dynItems = getDynamicItems();
-    var keys = getActiveItemKeys();
+    var keys = getActiveItemKeys(plan);
     if (isBuyContainers()) keys.push('containers');
 
     var selected = keys.filter(function (k) { return isItemChecked(k); });
@@ -941,15 +1427,125 @@ body {
     return { dynItems: dynItems, keys: keys, selected: selected, plans: plans, best: best, splitListC: splitListC, splitListN: splitListN, saveVsSingle: Math.max(0, worstSingle - best.total) };
   }
 
-  function renderSummary(cart) {
+  // ---- v2.0 기간 리포트 데이터 ----
+  function startOfWeek(date) {
+    var x = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var dow = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - dow);
+    return x;
+  }
+  function isoWeekOf(date) {
+    var t = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var w = Math.ceil((((t - y0) / 86400000) + 1) / 7);
+    return { year: t.getUTCFullYear(), week: w };
+  }
+  function getWeekInfo(date) {
+    var mon = startOfWeek(date);
+    var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    var iw = isoWeekOf(mon);
+    return {
+      key: iw.year + '-W' + pad2(iw.week),
+      year: iw.year,
+      week: iw.week,
+      start: mon,
+      end: sun,
+      startISO: mon.getFullYear() + '-' + pad2(mon.getMonth() + 1) + '-' + pad2(mon.getDate()),
+      label: (mon.getMonth() + 1) + '/' + mon.getDate() + '~' + (sun.getMonth() + 1) + '/' + sun.getDate(),
+      monthKey: mon.getFullYear() + '-' + pad2(mon.getMonth() + 1),
+      quarter: mon.getFullYear() + '-Q' + (Math.floor(mon.getMonth() / 3) + 1)
+    };
+  }
+
+  function countDone(plan) {
+    var n = 0;
+    plan.cells.forEach(function (c) { if (isMealDone(c.id)) n++; });
+    return n;
+  }
+
+  function buildCurrentSnapshot(cart, plan, summary) {
+    var info = getWeekInfo(new Date());
+    return {
+      week: info.key, weekStart: info.startISO, monthKey: info.monthKey, quarter: info.quarter, year: info.year,
+      label: info.label,
+      goal: plan.goal, seed: plan.seed, lunchCount: plan.lc,
+      budget: getBudget(),
+      spend: cart.best.total,
+      cartPlan: cart.best.name,
+      usageCost: Math.round(summary.sum.cost),
+      doneCount: countDone(plan), mealCount: 21,
+      kcalTotal: Math.round(summary.sum.kcal),
+      daily: {
+        kcal: Math.round(summary.avg.kcal),
+        protein: round1(summary.avg.protein),
+        carbs: round1(summary.avg.carbs),
+        fat: round1(summary.avg.fat),
+        fiber: round1(summary.avg.fiber),
+        vitD: Math.round(summary.avg.vitD),
+        iron: Math.round(summary.avg.iron),
+        sodium: Math.round(summary.avg.sodium)
+      },
+      days: summary.dayTotals.map(function (dt) { return Math.round(dt.kcal); })
+    };
+  }
+
+  function getAllLogs() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('ws_log_') === 0) {
+          try {
+            var obj = JSON.parse(localStorage.getItem(k));
+            if (obj && obj.week) { obj._key = k; out.push(obj); }
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    out.sort(function (a, b) { return a.week < b.week ? -1 : (a.week > b.week ? 1 : 0); });
+    return out;
+  }
+
+  function getPeriodPool(period, liveSnap, logs, info) {
+    var others = logs.filter(function (l) { return l.week !== liveSnap.week; });
+    var matched;
+    if (period === 'week') matched = [];
+    else if (period === 'month') matched = others.filter(function (l) { return l.monthKey === info.monthKey; });
+    else if (period === 'quarter') matched = others.filter(function (l) { return l.quarter === info.quarter; });
+    else matched = others.filter(function (l) { return String(l.year) === String(info.year); });
+    var pool = matched.map(function (l) { return { snap: l, isCurrent: false }; });
+    pool.push({ snap: liveSnap, isCurrent: true });
+    pool.sort(function (a, b) { return a.snap.week < b.snap.week ? -1 : (a.snap.week > b.snap.week ? 1 : 0); });
+    return pool;
+  }
+
+  function fmtSavedAt(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '-';
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtNutVal(key, v) {
+    if (key === 'fiber') return String(round1(v));
+    return formatWon(Math.round(v));
+  }
+
+  var state = { cart: null, plan: null, summary: null, saveMsg: '', rerollMsg: '' };
+
+  // ---- 렌더: 상단 요약 ----
+  function renderSummary(cart, plan, summary) {
     var budget = getBudget();
     var lc = getLunchCount();
     var cInfo = calcContainers(lc);
     var bestTotal = cart.best.total;
     var diff = budget - bestTotal;
+    var goal = GOALS[plan.goal];
 
     document.getElementById('sumBestTotal').textContent = formatWon(bestTotal);
     document.getElementById('sumBudgetText').textContent = formatWon(budget) + '원';
+    document.getElementById('goalBadge').textContent = goal.emoji + ' ' + goal.label + ' · 식단 #' + plan.seed;
 
     var diffEl = document.getElementById('sumDiffText');
     var bar = document.getElementById('budgetBar');
@@ -958,13 +1554,11 @@ body {
     if (diff >= 0) {
       diffEl.textContent = '예산보다 ' + formatWon(diff) + '원 남아요 (' + cart.best.name + ' 기준)';
       bar.className = 'bar-fill good';
-      document.getElementById('heendungiLine').textContent = lc > 0
-        ? '좋아! 주 ' + lc + '회 도시락까지 챙겨도 예산 안에 쏙 들어와!'
-        : '좋아! 이번 주도 예산 안에 쏙 맞춰 놨어!';
+      document.getElementById('heendungiLine').textContent = goal.line;
     } else {
       diffEl.textContent = '예산보다 ' + formatWon(Math.abs(diff)) + '원 넘어요 · 집에 있는 양념/쌀/용기 해제해 봐!';
       bar.className = 'bar-fill over';
-      document.getElementById('heendungiLine').textContent = '조금 넘었어! 집에 있는 양념·쌀 체크 빼면 금방 맞춰져!';
+      document.getElementById('heendungiLine').textContent = '조금 넘었어! 집에 있는 양념·쌀·용기 체크 빼면 금방 맞춰져!';
     }
 
     document.getElementById('saveBadge').textContent = cart.saveVsSingle > 0 ? '비싼 한 곳보다 ' + formatWon(cart.saveVsSingle) + '원 절약' : '최적 조합 적용됨';
@@ -972,11 +1566,8 @@ body {
     lunchBadge.textContent = lc > 0 ? '도시락 주 ' + lc + '회' : '집밥만 (도시락 0회)';
     lunchBadge.className = lc > 0 ? 'tag blue' : 'tag';
 
-    var doneCount = 0, totalMeals = 0;
-    BASE_DAYS.forEach(function (d) { d.meals.forEach(function (m) { totalMeals += 1; if (isMealDone(m.id)) doneCount += 1; }); });
-    document.getElementById('doneBadge').textContent = '완료 ' + doneCount + ' / ' + totalMeals + '끼';
+    document.getElementById('doneBadge').textContent = '완료 ' + countDone(plan) + ' / 21끼';
 
-    // 도시락 그릇 요약 스트립
     var ct = document.getElementById('containerTitle');
     var cs = document.getElementById('containerSub');
     var cb = document.getElementById('containerBadge');
@@ -993,42 +1584,51 @@ body {
     }
   }
 
-  function renderDays() {
+  // ---- 렌더: 7일 식단 ----
+  function renderPlan(plan, summary) {
+    var goal = GOALS[plan.goal];
+    document.getElementById('planGoalText').textContent = goal.emoji + ' ' + goal.label;
+    document.getElementById('planSeedText').textContent = '식단 #' + plan.seed;
+    document.getElementById('planQuickStats').textContent =
+      '일평균 ' + formatWon(Math.round(summary.avg.kcal)) + 'kcal · 단백질 ' + round1(summary.avg.protein) + 'g · 식이섬유 ' + round1(summary.avg.fiber) + 'g';
+    document.getElementById('rerollToast').textContent = state.rerollMsg || '';
+
     var box = document.getElementById('daysContainer');
     box.innerHTML = '';
-    BASE_DAYS.forEach(function (d) {
+    plan.days.forEach(function (day, dIdx) {
+      var tot = summary.dayTotals[dIdx];
       var card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = '<div class="day-head"><div class="day-name">' + d.day + '요일</div><span class="small">' + d.meals.length + '끼</span></div>';
+      card.innerHTML = '<div class="day-head"><div class="day-name">' + DAY_NAMES[dIdx] + '요일</div>' +
+        '<span class="small">' + formatWon(Math.round(tot.kcal)) + 'kcal · 단백질 ' + Math.round(tot.protein) + 'g</span></div>';
 
-      d.meals.forEach(function (m) {
-        var em = getEffectiveMeal(m);
-        var done = isMealDone(m.id);
+      day.forEach(function (cell) {
+        var r = cell.recipe;
+        var done = isMealDone(cell.id);
         var el = document.createElement('div');
         el.className = 'meal-item' + (done ? ' done' : '');
 
-        var slotHtml = '<span>' + em.slot + '</span>';
-        if (em.isLunch) slotHtml += '<span class="tag blue">도시락 · 메인통</span>';
-        if (em.hasLiquid) slotHtml += '<span class="tag amber">서브통 300mL</span>';
-        if (em.isPrep) slotHtml += '<span class="tag amber">' + em.prepLabel + '</span>';
-        if (em.replaced) slotHtml += '<span class="tag">대체 메뉴</span>';
+        var slotHtml = '<span>' + cell.slotLabel + '</span>';
+        if (cell.isLunch) slotHtml += '<span class="tag blue">도시락 · 메인통</span>';
+        if (cell.hasLiquid) slotHtml += '<span class="tag amber">서브통 300mL</span>';
+        if (cell.isPrep) slotHtml += '<span class="tag amber">' + cell.prepLabel + '</span>';
 
         var top = document.createElement('div');
         top.className = 'meal-top';
         top.innerHTML =
           '<div class="meal-main">' +
             '<div class="meal-slot">' + slotHtml + '</div>' +
-            '<div class="meal-title">' + em.title + '</div>' +
-            '<div class="small" style="margin-top:3px;">' + em.time + ' · ' + em.kcal + '</div>' +
+            '<div class="meal-title">' + cell.title + '</div>' +
+            '<div class="small" style="margin-top:3px;">' + r.time + ' · ' + formatWon(r.kcal) + 'kcal · 단백질 ' + r.protein + 'g</div>' +
           '</div>';
 
         var check = document.createElement('button');
         check.type = 'button';
         check.className = 'check-btn' + (done ? ' checked' : '');
-        check.setAttribute('aria-label', em.title + ' 완료 체크');
+        check.setAttribute('aria-label', cell.title + ' 완료 체크');
         check.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          lsSet('ws_done_' + m.id, isMealDone(m.id) ? '0' : '1');
+          lsSet('ws_done_' + cell.id, isMealDone(cell.id) ? '0' : '1');
           renderAll();
         });
         top.appendChild(check);
@@ -1036,9 +1636,17 @@ body {
 
         var detail = document.createElement('div');
         detail.className = 'meal-detail';
-        var stepsHtml = '<ol class="recipe-steps">' + em.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
-        var ytHtml = em.yt ? '<a class="yt-link" href="' + em.yt + '">▶ 흰둥이 먹거리정보 쇼츠 보기</a>' : '<span class="small">간단 텍스트 레시피 (쇼츠 추가 예정)</span>';
-        detail.innerHTML = stepsHtml + ytHtml;
+        var steps = cell.steps.slice();
+        if (cell.isPrep) {
+          steps.push(r.liquid ? '2인분으로 만들어 식힌 1인분은 내일 서브통(300mL)에 담아 챙겨요.' : '2인분으로 만들어 식힌 1인분은 내일 메인통(750mL)에 담아 챙겨요.');
+        }
+        var ingNames = r.tags.map(function (t) { return SHORT_NAMES[t] || t; }).join(', ');
+        var stepsHtml = '<ol class="recipe-steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+        var ytUrl = cell.yt ? YT[cell.yt] : null;
+        var ytHtml = ytUrl
+          ? '<a class="yt-link" href="' + ytUrl + '">▶ 흰둥이 먹거리정보 쇼츠 보기</a>'
+          : '<span class="small">간단 텍스트 레시피 (쇼츠 추가 예정)</span>';
+        detail.innerHTML = '<div class="small" style="margin-bottom:4px;">주재료: ' + ingNames + '</div>' + stepsHtml + ytHtml;
 
         el.appendChild(top);
         el.appendChild(detail);
@@ -1048,6 +1656,7 @@ body {
     });
   }
 
+  // ---- 렌더: 장바구니 ----
   function renderCart(cart) {
     var cg = document.getElementById('compareGrid');
     cg.innerHTML = '';
@@ -1100,9 +1709,15 @@ body {
     });
   }
 
+  // ---- 렌더: 예산·도시락 ----
   function renderSetup() {
     var lc = getLunchCount();
     var cInfo = calcContainers(lc);
+    var goal = getGoal();
+
+    document.querySelectorAll('#goalChips .goal-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-goal') === goal);
+    });
 
     document.querySelectorAll('#lunchCountChips .chip').forEach(function (btn) {
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-count'), 10) === lc);
@@ -1138,10 +1753,258 @@ body {
       btn.textContent = (isExcluded(opt.key) ? '제외됨 · ' : '') + opt.label;
       btn.addEventListener('click', function () {
         lsSet('ws_excl_' + opt.key, isExcluded(opt.key) ? '0' : '1');
+        clearDoneMarks();
         renderAll();
       });
       ec.appendChild(btn);
     });
+  }
+
+  // ---- 렌더: 리포트 ----
+  function buildDiagCard(key, pct) {
+    var adv = ADVICE[key];
+    var n = NUTRIENT_MAP[key];
+    var isMax = n.dir === 'max';
+    var title = isMax ? ('⚠️ 나트륨 주의 · 기준의 ' + pct + '%') : (adv.emoji + ' ' + n.name + ' 부족 · 달성률 ' + pct + '%');
+    var badgeCls = isMax ? (pct > 120 ? 'red' : 'amber') : (pct < 50 ? 'red' : 'amber');
+    var badgeTxt = isMax ? (pct > 120 ? '많이 초과' : '조금 초과') : (pct < 50 ? '많이 부족' : '조금 부족');
+
+    return '<div class="diag-card">' +
+      '<div class="diag-head"><div class="diag-title">' + title + '</div><span class="tag ' + badgeCls + '">' + badgeTxt + '</span></div>' +
+      '<p class="diag-line">' + adv.line.replace('{pct}', pct) + '</p>' +
+      '<div class="opt-box"><div class="opt-title">🥗 식재료로 채우기</div>' +
+        '<ul class="opt-list">' + adv.foods.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
+        '<div class="opt-tip">' + adv.tip + '</div></div>' +
+      '<div class="opt-box"><div class="opt-title">💊 영양제로 채우기 (참고)</div>' +
+        '<div style="font-size:13px;font-weight:600;">' + adv.supp + '</div>' +
+        '<div class="opt-tip">' + adv.suppTip + '</div>' +
+        '<a class="shop-link" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin에서 찾아보기 →</a></div>' +
+      '</div>';
+  }
+
+  function renderReport(cart, plan, summary) {
+    var period = getReportPeriod();
+    document.querySelectorAll('#periodChips .chip').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-period') === period);
+    });
+
+    var now = new Date();
+    var info = getWeekInfo(now);
+    var liveSnap = buildCurrentSnapshot(cart, plan, summary);
+    var logs = getAllLogs();
+    var pool = getPeriodPool(period, liveSnap, logs, info);
+    var meta = PERIOD_META[period];
+    var recordedWeeks = pool.length;
+    var savedCount = recordedWeeks - 1;
+
+    var rangeLabel;
+    if (period === 'week') rangeLabel = '현재 주 · ' + info.key + ' (' + info.label + ')';
+    else if (period === 'month') rangeLabel = info.monthKey.replace('-', '년 ') + '월 · 기록 ' + recordedWeeks + '주';
+    else if (period === 'quarter') rangeLabel = info.quarter.replace('-Q', '년 ') + '분기 · 기록 ' + recordedWeeks + '주';
+    else rangeLabel = info.year + '년 · 기록 ' + recordedWeeks + '주';
+    document.getElementById('reportRangeLabel').textContent = rangeLabel;
+
+    document.getElementById('reportScopeNote').textContent = period === 'week'
+      ? '현재 주 7일 식단을 실시간으로 계산한 값이에요. 주간 기록을 저장하면 지난주 기록이 누적돼요.'
+      : '누적 기록 ' + savedCount + '주 + 현재 주 1주 = 실측 ' + recordedWeeks + '주 기준이에요. 기록이 없는 기간은 같은 페이스가 이어졌다고 가정한 예상치로만 표시하고, 지어낸 기록은 넣지 않아요.';
+
+    // ---- 지출 ----
+    var sumSpend = 0, spendCurrent = liveSnap.spend, spendSaved = 0;
+    pool.forEach(function (e) {
+      sumSpend += e.snap.spend || 0;
+      if (e.isCurrent) spendCurrent = e.snap.spend || 0; else spendSaved += e.snap.spend || 0;
+    });
+    var avgWeekSpend = sumSpend / recordedWeeks;
+    var projSpend = avgWeekSpend * meta.weeks;
+    var periodBudget = liveSnap.budget * meta.weeks;
+    var recordedBudget = liveSnap.budget * recordedWeeks;
+
+    document.getElementById('repSpendTotal').textContent = formatWon(sumSpend);
+    document.getElementById('repBudgetText').textContent = formatWon(periodBudget) + '원';
+    document.getElementById('repBudgetLbl').textContent = period === 'week' ? '주간 예산' : ('기간 예산 (주간×' + meta.weeks + '주)');
+
+    var spendBar = document.getElementById('repBudgetBar');
+    var sdiff = recordedBudget - sumSpend;
+    if (period === 'week') {
+      spendBar.style.width = Math.min(100, Math.round(recordedBudget > 0 ? (sumSpend / recordedBudget) * 100 : 0)) + '%';
+      spendBar.className = 'bar-fill ' + (sumSpend <= recordedBudget ? 'good' : 'over');
+      document.getElementById('repSpendSub').textContent =
+        (sdiff >= 0 ? '예산보다 ' + formatWon(sdiff) + '원 남아요' : '예산보다 ' + formatWon(Math.abs(sdiff)) + '원 넘어요') +
+        ' · 주간 예산 ' + formatWon(liveSnap.budget) + '원';
+    } else {
+      var projRatio = periodBudget > 0 ? projSpend / periodBudget : 0;
+      spendBar.style.width = Math.min(100, Math.round(projRatio * 100)) + '%';
+      spendBar.className = 'bar-fill ' + (projSpend <= periodBudget ? 'good' : 'over');
+      document.getElementById('repSpendSub').textContent =
+        '실측 ' + recordedWeeks + '주 기준: 기록 주수 예산 ' + formatWon(recordedBudget) + '원보다 ' +
+        (sdiff >= 0 ? formatWon(sdiff) + '원 남아요' : formatWon(Math.abs(sdiff)) + '원 넘어요') +
+        ' · 막대는 같은 페이스 예상치 ' + formatWon(Math.round(projSpend)) + '원 vs 기간 예산';
+    }
+
+    document.getElementById('repSpendTags').innerHTML =
+      '<span class="tag blue">현재 주 ' + formatWon(spendCurrent) + '원</span>' +
+      (savedCount > 0
+        ? '<span class="tag">누적 기록 ' + savedCount + '주 ' + formatWon(spendSaved) + '원</span>'
+        : '<span class="tag">저장된 지난주 기록 없음</span>') +
+      '<span class="tag">이번 주 사용량 기준 원가 ' + formatWon(liveSnap.usageCost) + '원</span>';
+
+    var projNote;
+    if (period === 'week') {
+      projNote = '총 지출은 이번 주 장바구니 최적 조합의 예상 결제액(팩 단위 · 여러 주 나눠 먹는 양 포함)이에요. 7일 21끼 분량만 계산한 사용량 기준 원가는 ' + formatWon(liveSnap.usageCost) + '원이에요.';
+    } else {
+      var remaining = Math.max(0, meta.weeks - recordedWeeks);
+      if (remaining > 0.05) {
+        projNote = '남은 ' + round1(remaining) + '주는 기록이 없어요. 같은 페이스(' + formatWon(Math.round(avgWeekSpend)) + '원/주)가 이어진다고 가정한 ' + meta.name + ' 예상 지출은 약 ' + formatWon(Math.round(projSpend)) + '원이에요. (예상치 · 실제 지출 아님)';
+      } else {
+        projNote = meta.name + ' 기록이 모두 모였어요! (실측 ' + recordedWeeks + '주 합계 ' + formatWon(sumSpend) + '원)';
+      }
+    }
+    document.getElementById('repProjNote').textContent = projNote;
+
+    // ---- 칼로리 ----
+    var kcalAvg = 0, totalKcal = 0;
+    pool.forEach(function (e) {
+      kcalAvg += (e.snap.daily && e.snap.daily.kcal) || 0;
+      totalKcal += e.snap.kcalTotal || 0;
+    });
+    kcalAvg = Math.round(kcalAvg / recordedWeeks);
+    var kcalPct = Math.round((kcalAvg / RDA.kcal) * 100);
+    document.getElementById('repKcalAvg').textContent = formatWon(kcalAvg);
+    document.getElementById('repKcalSub').textContent =
+      '기준 2,000kcal의 ' + kcalPct + '% · 누적 ' + (recordedWeeks * 7) + '일 합계 ' + formatWon(totalKcal) + 'kcal';
+    var kcalBar = document.getElementById('repKcalBar');
+    kcalBar.style.width = Math.min(100, kcalPct) + '%';
+    kcalBar.className = 'bar-fill ' + (kcalPct >= 90 ? 'good' : (kcalPct >= 70 ? 'warn' : 'over'));
+
+    var dayKcals = liveSnap.days || [0, 0, 0, 0, 0, 0, 0];
+    var maxK = RDA.kcal;
+    dayKcals.forEach(function (v) { if (v > maxK) maxK = v; });
+    var todayIdx = (now.getDay() + 6) % 7;
+    var chart = document.getElementById('repDayChart');
+    chart.innerHTML = '';
+    dayKcals.forEach(function (v, i) {
+      var col = document.createElement('div');
+      col.className = 'day-col';
+      col.innerHTML = '<div class="day-val">' + formatWon(v) + '</div>' +
+        '<div class="day-bar-wrap"><div class="day-bar' + (i === todayIdx ? ' today' : '') + '" style="height:' + Math.max(3, Math.round((v / maxK) * 100)) + '%"></div></div>' +
+        '<div class="day-lbl">' + DAY_NAMES[i] + '</div>';
+      chart.appendChild(col);
+    });
+
+    // ---- 영양소 달성률 ----
+    var daily = {};
+    NUTRIENTS.forEach(function (n) { daily[n.key] = 0; });
+    pool.forEach(function (e) {
+      var dd = e.snap.daily || {};
+      NUTRIENTS.forEach(function (n) { daily[n.key] += dd[n.key] || 0; });
+    });
+    NUTRIENTS.forEach(function (n) { daily[n.key] = daily[n.key] / recordedWeeks; });
+
+    var nutHtml = NUTRIENTS.map(function (n) {
+      var val = daily[n.key];
+      var pct = Math.round((val / n.rda) * 100);
+      var cls, right;
+      if (n.dir === 'max') {
+        cls = pct <= 100 ? 'good' : (pct <= 120 ? 'warn' : 'over');
+        right = fmtNutVal(n.key, val) + n.unit + ' / ' + formatWon(n.rda) + n.unit + ' 이하 · ' + pct + '%';
+      } else {
+        cls = pct >= 90 ? 'good' : (pct >= 70 ? 'warn' : 'over');
+        right = fmtNutVal(n.key, val) + n.unit + ' / ' + formatWon(n.rda) + n.unit + ' · ' + pct + '%';
+      }
+      return '<div class="nut-row">' +
+        '<div class="nut-head"><span>' + n.name + '</span><span>' + right + '</span></div>' +
+        '<div class="bar-track" style="margin-top:4px;"><div class="bar-fill ' + cls + '" style="width:' + Math.min(100, pct) + '%"></div></div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('repNutrientList').innerHTML = nutHtml;
+
+    // ---- 부족 영양소 진단 ----
+    var lacking = ['protein', 'fiber', 'vitD', 'iron', 'carbs', 'fat'].map(function (k) {
+      var p = Math.round((daily[k] / NUTRIENT_MAP[k].rda) * 100);
+      return { key: k, pct: p, rank: p + ((k === 'carbs' || k === 'fat') ? 25 : 0) };
+    }).filter(function (x) { return x.pct < 80; })
+      .sort(function (a, b) { return a.rank - b.rank; });
+    var top = lacking.slice(0, 3);
+    var sodiumPct = Math.round((daily.sodium / RDA.sodium) * 100);
+
+    document.getElementById('repDiagSub').textContent =
+      '이번 기간 일평균 기준으로 기준량의 80%에 못 미치는 영양소를 부족한 순서대로 최대 3개 골랐어요.' +
+      (period === 'week' ? '' : ' (실측 ' + recordedWeeks + '주 평균)');
+
+    var diagHtml = '';
+    if (top.length === 0) {
+      diagHtml += '<div class="diag-card"><div class="diag-title">🎉 이번 기간은 부족한 영양소가 없어요!</div>' +
+        '<p class="diag-line">단백질·식이섬유·비타민D·철분까지 기준의 80% 이상을 채웠어요. 지금 식단 그대로 좋아요!</p></div>';
+    } else {
+      diagHtml += top.map(function (x) { return buildDiagCard(x.key, x.pct); }).join('');
+    }
+    if (sodiumPct > 110) diagHtml += buildDiagCard('sodium', sodiumPct);
+    diagHtml += '<div class="disclaimer">※ 영양소 수치는 1인분 기준 일반 식품영양성분표를 바탕으로 한 추정치예요. 건강기능식품은 질병 치료 목적이 아니며, 개인 상태에 따라 전문가와 상담하세요.</div>';
+    document.getElementById('repDiagCards').innerHTML = diagHtml;
+
+    // ---- 주간 지출 추이 ----
+    var wc = document.getElementById('repWeekChart');
+    wc.innerHTML = '';
+    var maxW = liveSnap.budget;
+    pool.forEach(function (e) { if ((e.snap.spend || 0) > maxW) maxW = e.snap.spend; });
+    pool.forEach(function (e) {
+      var v = e.snap.spend || 0;
+      var col = document.createElement('div');
+      col.className = 'week-col';
+      var wkShort = String(e.snap.week || '').split('-')[1] || '';
+      col.innerHTML = '<div class="week-val">' + shortWon(v) + '</div>' +
+        '<div class="week-bar-wrap"><div class="week-bar' + (e.isCurrent ? ' current' : '') + '" style="height:' + Math.max(4, Math.round((v / maxW) * 100)) + '%"></div></div>' +
+        '<div class="week-lbl">' + wkShort + (e.isCurrent ? ' 현재' : '') + '</div>';
+      wc.appendChild(col);
+    });
+    document.getElementById('repWeekNote').textContent = pool.length <= 1
+      ? '아직 저장된 지난주 기록이 없어 현재 주 막대 1개만 있어요. 아래 「이번 주 기록 저장하기」를 누르면 매주 여기에 쌓여요.'
+      : '막대는 주별 장바구니 예상 지출이에요. 진한 막대가 현재 주예요.';
+
+    // ---- 주간 기록 ----
+    var savedCur = null;
+    logs.forEach(function (l) { if (l.week === liveSnap.week) savedCur = l; });
+    document.getElementById('saveWeekNote').textContent = savedCur
+      ? '이번 주 기록이 저장돼 있어요 (' + fmtSavedAt(savedCur.savedAt) + ' 저장). 다시 누르면 최신 식단·영양·지출로 덮어써요.'
+      : '누르면 이번 주 식단·영양·지출 요약이 저장돼 다음 주부터 월간·분기·연간 통계에 쌓여요.';
+    document.getElementById('saveToast').textContent = state.saveMsg || '';
+
+    var listEl = document.getElementById('savedLogList');
+    listEl.innerHTML = '';
+    if (logs.length === 0) {
+      listEl.innerHTML = '<div class="small" style="margin-top:8px;">아직 저장된 주간 기록이 없어요.</div>';
+    } else {
+      logs.slice().reverse().forEach(function (l) {
+        var row = document.createElement('div');
+        row.className = 'log-row';
+        var isCur = l.week === liveSnap.week;
+        var goalInfo = l.goal && GOALS[l.goal] ? GOALS[l.goal].emoji + ' ' + GOALS[l.goal].label : '';
+        var kcalDay = l.daily && l.daily.kcal ? formatWon(l.daily.kcal) + 'kcal/일' : '-';
+        row.innerHTML = '<div style="min-width:0;">' +
+          '<div style="font-weight:600;">' + l.week + ' (' + (l.label || '') + ')' + (isCur ? ' <span class="tag blue">현재 주</span>' : '') + '</div>' +
+          '<div class="small">지출 ' + formatWon(l.spend || 0) + '원 · ' + kcalDay + (goalInfo ? ' · ' + goalInfo : '') + ' · 저장 ' + fmtSavedAt(l.savedAt) + '</div>' +
+          '</div>';
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini-btn';
+        del.textContent = '삭제';
+        del.addEventListener('click', function () {
+          if (!del.getAttribute('data-armed')) {
+            del.setAttribute('data-armed', '1');
+            del.textContent = '한 번 더 누르면 삭제';
+            setTimeout(function () {
+              if (del.getAttribute('data-armed')) { del.removeAttribute('data-armed'); del.textContent = '삭제'; }
+            }, 3000);
+            return;
+          }
+          lsDel(l._key);
+          state.saveMsg = '기록을 삭제했어요.';
+          renderAll();
+        });
+        row.appendChild(del);
+        listEl.appendChild(row);
+      });
+    }
   }
 
   function buildCopyText(cart) {
@@ -1173,19 +2036,46 @@ body {
   }
 
   function renderAll() {
-    var cart = calcCart();
-    renderSummary(cart);
-    renderDays();
+    var plan = buildPlan();
+    var summary = summarizePlan(plan);
+    var cart = calcCart(plan);
+    state.plan = plan;
+    state.summary = summary;
+    state.cart = cart;
+    renderSummary(cart, plan, summary);
+    renderPlan(plan, summary);
     renderCart(cart);
     renderSetup();
+    renderReport(cart, plan, summary);
   }
 
+  // ---- 이벤트 ----
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var name = btn.getAttribute('data-tab');
-      sessionStorage.setItem('ws_active_tab', name);
+      ssSet('ws_active_tab', name);
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+    });
+  });
+
+  function reRollPlan() {
+    lsSet('ws_plan_seed', getSeed() + 1);
+    clearDoneMarks();
+    state.rerollMsg = '새 식단으로 짰어요! (식단 #' + getSeed() + ')';
+    renderAll();
+  }
+  document.getElementById('rerollBtn').addEventListener('click', reRollPlan);
+  document.getElementById('rerollBtn2').addEventListener('click', reRollPlan);
+
+  document.querySelectorAll('#goalChips .goal-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var g = btn.getAttribute('data-goal');
+      if (!GOALS[g] || g === getGoal()) return;
+      lsSet('ws_goal', g);
+      clearDoneMarks();
+      state.rerollMsg = '';
+      renderAll();
     });
   });
 
@@ -1194,6 +2084,7 @@ body {
       var c = parseInt(btn.getAttribute('data-count'), 10);
       lsSet('ws_lunch_count', c);
       if (c === 0) lsSet('ws_buy_containers', '0');
+      clearDoneMarks();
       renderAll();
     });
   });
@@ -1214,7 +2105,7 @@ body {
   });
 
   document.getElementById('copyCartBtn').addEventListener('click', function () {
-    var cart = calcCart();
+    var cart = calcCart(state.plan);
     var text = buildCopyText(cart);
     var wrap = document.getElementById('copyBoxWrap');
     var pre = document.getElementById('copyTextPre');
@@ -1226,13 +2117,31 @@ body {
   });
 
   document.getElementById('resetBtn').addEventListener('click', function () {
-    BASE_DAYS.forEach(function (d) { d.meals.forEach(function (m) { lsDel('ws_done_' + m.id); }); });
+    clearDoneMarks();
     Object.keys(ITEMS).forEach(function (k) { lsDel('ws_buy_' + k); });
     lsDel('ws_buy_containers');
     renderAll();
   });
 
-  var savedTab = sessionStorage.getItem('ws_active_tab');
+  document.querySelectorAll('#periodChips .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = btn.getAttribute('data-period');
+      if (!PERIOD_META[p]) return;
+      ssSet('ws_report_period', p);
+      state.saveMsg = '';
+      renderReport(state.cart, state.plan, state.summary);
+    });
+  });
+
+  document.getElementById('saveWeekBtn').addEventListener('click', function () {
+    var snap = buildCurrentSnapshot(state.cart, state.plan, state.summary);
+    snap.savedAt = new Date().toISOString();
+    lsSet('ws_log_' + snap.week, JSON.stringify(snap));
+    state.saveMsg = '이번 주 기록을 저장했어요! (누적 ' + getAllLogs().length + '주)';
+    renderAll();
+  });
+
+  var savedTab = ssGet('ws_active_tab', '');
   if (savedTab && document.getElementById('panel-' + savedTab)) {
     document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === savedTab); });
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + savedTab); });
