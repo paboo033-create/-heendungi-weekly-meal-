@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.3">
+<meta name="app-version" content="v2.4">
 <title>흰둥이의 일주일 초간단 식단</title>
 <style>
 :root {
@@ -67,14 +67,18 @@ body {
   padding: 16px 16px 24px;
 }
 
-.hero {
+/* v2.4 통합 히어로 카드 (흰둥이 1명 · 예산 입력 · 실시간 결과) */
+.hero-card {
+  background: linear-gradient(180deg, var(--accent-bg) 0%, var(--card) 52%);
+  border: 2px solid var(--accent);
+  border-radius: 22px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.hero-top {
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: var(--card);
-  border-radius: 22px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  gap: 12px;
 }
 .hero-avatar {
   width: 56px;
@@ -82,24 +86,138 @@ body {
   object-fit: contain;
   flex: 0 0 auto;
 }
-.hero-body {
+.hero-copy {
   flex: 1;
   min-width: 0;
 }
 .hero-title {
   margin: 0;
   font-family: Jua, Pretendard, system-ui, sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.22;
   letter-spacing: -0.01em;
 }
-.hero-speech {
-  margin: 5px 0 0;
-  font-size: 13px;
+.hero-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
   color: var(--quiet);
-  line-height: 1.4;
+  line-height: 1.35;
 }
+.hero-budget-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hero-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  min-height: 48px;
+}
+.hero-field:focus-within { box-shadow: 0 0 0 3px var(--accent-bg); }
+.hero-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 30px 0 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hero-input::-webkit-outer-spin-button,
+.hero-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hero-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.hero-unit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.hero-apply {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  min-height: 48px;
+  min-width: 56px;
+  padding: 0 12px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: transform 120ms ease-out;
+}
+.hero-apply:active { transform: scale(.96); }
+.hero-quick {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.hero-quick .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hero-live {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+}
+.hero-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+.hero-diff {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--green);
+}
+.hero-diff.over { color: var(--red); }
+.hero-diff.warn { color: var(--amber); }
+.hero-lunch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.bar-track.slim { height: 5px; margin-top: 6px; }
 
 .tag {
   display: inline-flex;
@@ -168,20 +286,6 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-}
-
-.container-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--fill);
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-top: 12px;
-}
-.container-strip b {
-  font-size: 14px;
 }
 
 .tabs {
@@ -272,158 +376,6 @@ body {
 .chip:disabled { opacity: .38; cursor: default; }
 .chip.active:disabled { opacity: .72; }
 .chip:disabled:active { transform: none; }
-
-/* v2.1 식단 기간(1끼~7일) 선택 스트립 */
-.scope-strip-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.scope-strip {
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.scope-strip .chip {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 4px;
-  font-size: 14px;
-}
-.scope-chip { font-weight: 600; }
-
-/* v2.2 메인 탭 예산 입력 히어로 카드 */
-.budget-hero {
-  border: 2px solid var(--accent);
-  background: linear-gradient(180deg, var(--accent-bg) 0%, var(--card) 58%);
-  padding: 14px 16px 12px;
-}
-.budget-hero-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.budget-hero-avatar {
-  width: 62px;
-  height: 62px;
-  object-fit: contain;
-  flex: 0 0 auto;
-}
-.budget-hero-copy { flex: 1; min-width: 0; }
-.budget-hero-title {
-  font-family: Jua, Pretendard, system-ui, sans-serif;
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-.budget-hero-sub {
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--quiet);
-}
-.budget-hero-lbl {
-  display: block;
-  margin: 12px 0 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-.budget-hero-inputrow {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-.budget-hero-field {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  background: var(--card);
-  border: 2px solid var(--accent);
-  border-radius: 16px;
-  min-height: 56px;
-}
-.budget-hero-field:focus-within { box-shadow: 0 0 0 3px var(--accent-bg); }
-.budget-hero-input {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  width: 100%;
-  min-width: 0;
-  height: 52px;
-  padding: 0 34px 0 12px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.budget-hero-input::-webkit-outer-spin-button,
-.budget-hero-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.budget-hero-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
-.budget-hero-unit {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--quiet);
-  pointer-events: none;
-}
-.budget-hero-apply {
-  appearance: none;
-  border: 0;
-  border-radius: 16px;
-  min-height: 56px;
-  min-width: 60px;
-  padding: 0 14px;
-  background: var(--key);
-  color: var(--on-key);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  flex: 0 0 auto;
-  transition: transform 120ms ease-out, opacity 140ms ease-out;
-}
-.budget-hero-apply:active { transform: scale(.96); }
-.budget-hero-quick {
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.budget-hero-quick .chip {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 4px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.budget-hero-live {
-  margin-top: 10px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--accent-bg);
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-.budget-hero-divider {
-  height: 1px;
-  background: var(--fill);
-  margin: 12px 0 10px;
-}
 
 .goal-grid {
   display: grid;
@@ -875,46 +827,143 @@ body {
   white-space: nowrap;
 }
 .mini-btn:active { transform: scale(.97); }
+
+/* ---- v2.4 식단 컨트롤 스트립 (일수 × 하루 끼니) ---- */
+.control-card { padding: 12px 14px; }
+.control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.control-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  min-width: 0;
+}
+.reroll-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.control-lbl {
+  flex: 0 0 50px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.seg {
+  display: flex;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.seg-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.control-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.control-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.control-cheer {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.control-cheer:empty { display: none; }
+.medical-note {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.goal-btn.goal-wide { grid-column: 1 / -1; }
+.pointer-line {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.pointer-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+.setup-sub-lbl {
+  margin: 10px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <img class="hero-avatar" src="heendungi.png" alt="흰둥이">
-    <div class="hero-body">
-      <h1 class="hero-title">흰둥이의 일주일 초간단 식단</h1>
-      <p class="hero-speech" id="heendungiLine">흰둥이가 이번 주 식비랑 도시락 그릇까지 계산해 줄게! 결제액은 예상 최저가(참고용)야.</p>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="summary-grid">
-      <div>
-        <div class="small" id="sumBestLbl">예상 최저가 결제액 (참고용 · 배송비 포함)</div>
-        <div class="big-num"><span id="sumBestTotal">0</span><span class="unit">원</span></div>
-        <div class="muted" id="sumDiffText">계산 중...</div>
-      </div>
-      <div style="text-align:right">
-        <div class="small" id="sumBudgetLbl">주간 예산</div>
-        <div style="font-size:18px;font-weight:700;" id="sumBudgetText">30,000원</div>
+  <!-- v2.4 통합 히어로 카드: 흰둥이 1명 · 예산 입력 · 실시간 결과 한 줄 -->
+  <header class="card hero-card" id="heroCard">
+    <div class="hero-top">
+      <img class="hero-avatar" src="heendungi.png" alt="흰둥이">
+      <div class="hero-copy">
+        <h1 class="hero-title">흰둥이의 일주일 초간단 식단</h1>
+        <p class="hero-sub">예산만 입력하면 다 계산해 줘요!</p>
       </div>
     </div>
-    <div class="bar-track"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
-    <div class="meta-row">
-      <span class="tag" id="goalBadge">목표</span>
-      <span class="tag blue" id="scopeBadge">7일 풀코스 · 21끼</span>
-      <span class="tag green" id="saveBadge">몰아 사기보다 0원 절약</span>
-      <span class="tag blue" id="lunchBadge">도시락 주 4회</span>
-      <span class="tag" id="doneBadge">완료 0 / 21끼</span>
-    </div>
-    <div class="container-strip" id="containerStrip">
-      <div>
-        <b id="containerTitle">도시락 그릇 계산</b>
-        <div class="small" id="containerSub">주 4회 기준</div>
+    <div class="hero-budget-row">
+      <div class="hero-field">
+        <input class="hero-input" id="budgetMain" type="number" min="10000" max="300000" step="1000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="주간 식비 예산 (원)">
+        <span class="hero-unit">원</span>
       </div>
-      <span class="tag amber" id="containerBadge">메인 2~4개</span>
+      <button class="hero-apply" id="budgetMainApply" type="button">적용</button>
     </div>
-  </div>
+    <div class="hero-quick" id="budgetMainChips" role="group" aria-label="예산 빠른 선택">
+      <button class="chip" data-budget="10000" type="button">1만</button>
+      <button class="chip" data-budget="20000" type="button">2만</button>
+      <button class="chip" data-budget="30000" type="button">3만</button>
+      <button class="chip" data-budget="50000" type="button">5만</button>
+      <button class="chip" data-budget="70000" type="button">7만</button>
+    </div>
+    <div class="hero-live" id="mainBudgetLive">예상 결제액 계산 중...</div>
+    <div class="hero-status">
+      <span class="hero-diff" id="mainBudgetSub"></span>
+      <span class="hero-lunch" id="lunchChip" style="display:none;"></span>
+    </div>
+    <div class="bar-track slim"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+  </header>
 
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="plan" id="planTabBtn" type="button">7일 식단</button>
@@ -925,62 +974,39 @@ body {
 
   <!-- 식단 -->
   <section class="panel active" id="panel-plan">
-    <div class="card budget-hero" id="budgetHeroCard">
-      <div class="budget-hero-top">
-        <img class="budget-hero-avatar" src="heendungi.png" alt="흰둥이">
-        <div class="budget-hero-copy">
-          <div class="budget-hero-title">💰 예산만 입력하면 다 계산해 줘요!</div>
-          <div class="budget-hero-sub">원하는 주간 식비만 넣으면 식단·장바구니·도시락·영양까지 자동 계산</div>
+    <div class="card control-card" id="planControlCard">
+      <div class="control-head">
+        <div class="control-title"><span id="planScopeLbl">이번 주 식단</span> · <span id="planGoalText">💰 극한 절약</span> · <span id="planSeedText">식단 #1</span></div>
+        <button class="btn primary reroll-btn" id="rerollBtn" type="button">🔄 다시 짜기</button>
+      </div>
+      <div class="control-row">
+        <span class="control-lbl">일수</span>
+        <div class="seg" id="dayChips" role="group" aria-label="식단 일수">
+          <button class="chip seg-chip" data-days="1" type="button">1일</button>
+          <button class="chip seg-chip" data-days="3" type="button">3일</button>
+          <button class="chip seg-chip" data-days="5" type="button">5일</button>
+          <button class="chip seg-chip" data-days="7" type="button">7일</button>
         </div>
       </div>
-      <label class="budget-hero-lbl" for="budgetMain" id="mainBudgetLbl">주간 예산 (7일 기준)</label>
-      <div class="budget-hero-inputrow">
-        <div class="budget-hero-field">
-          <input class="budget-hero-input" id="budgetMain" type="number" min="10000" max="300000" step="1000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="주간 식비 예산 (원)">
-          <span class="budget-hero-unit">원</span>
+      <div class="control-row">
+        <span class="control-lbl">하루 끼니</span>
+        <div class="seg" id="mealChips" role="group" aria-label="하루 끼니 수">
+          <button class="chip seg-chip" data-mpd="1" type="button">1끼</button>
+          <button class="chip seg-chip" data-mpd="2" type="button">2끼</button>
+          <button class="chip seg-chip" data-mpd="3" type="button">3끼</button>
         </div>
-        <button class="budget-hero-apply" id="budgetMainApply" type="button">적용</button>
+        <span class="control-count" id="scopeBadge">총 21끼</span>
       </div>
-      <div class="chip-row budget-hero-quick" id="budgetMainChips" role="group" aria-label="예산 빠른 선택">
-        <button class="chip" data-budget="10000" type="button">1만</button>
-        <button class="chip" data-budget="20000" type="button">2만</button>
-        <button class="chip" data-budget="30000" type="button">3만</button>
-        <button class="chip" data-budget="50000" type="button">5만</button>
-        <button class="chip" data-budget="70000" type="button">7만</button>
+      <div class="control-foot">
+        <span id="planQuickStats">일평균 계산 중...</span>
+        <span id="doneBadge">완료 0 / 21끼</span>
       </div>
-      <div class="budget-hero-live" id="mainBudgetLive"></div>
-      <div class="budget-hero-divider"></div>
-      <div class="scope-strip-head">
-        <span class="small" style="font-weight:700;color:var(--text);">식단 기간</span>
-        <span class="tag blue" id="scopeTopBadge">7일 풀코스 · 21끼</span>
-      </div>
-      <div class="chip-row scope-strip" id="scopeChipsTop" role="group" aria-label="식단 기간 바꾸기">
-        <button class="chip scope-chip" data-scope="1meal" type="button">1끼</button>
-        <button class="chip scope-chip" data-scope="1day" type="button">1일</button>
-        <button class="chip scope-chip" data-scope="3days" type="button">3일</button>
-        <button class="chip scope-chip" data-scope="5days" type="button">5일</button>
-        <button class="chip scope-chip" data-scope="7days" type="button">7일</button>
-      </div>
-      <div class="small" id="scopeTopDesc" style="margin-top:6px;"></div>
-    </div>
-
-    <div class="card" style="padding:14px 16px;">
-      <div class="report-head">
-        <div style="min-width:0;">
-          <div class="small"><span id="planScopeLbl">이번 주 식단</span> · <b id="planGoalText">💰 극한 절약</b> · <span id="planSeedText">식단 #1</span></div>
-          <div class="muted" id="planQuickStats">일평균 계산 중...</div>
-        </div>
-        <button class="btn primary" id="rerollBtn" type="button" style="min-height:44px;padding:0 14px;font-size:13px;white-space:nowrap;">🔄 식단 다시 짜기</button>
-      </div>
-      <div class="copy-toast" id="rerollToast" style="margin-top:8px;"></div>
-      <div class="small" style="margin-top:8px;">메뉴를 누르면 3단계 레시피와 <b>흰둥이 먹거리정보</b> 쇼츠가 열려요. 만든 끼니는 오른쪽 네모를 눌러 체크하세요!</div>
+      <div class="control-cheer" id="planCheer"></div>
+      <div class="medical-note" id="lowcarbNote" style="display:none;">🩺 저당·혈당 관리 (참고) 식단이에요. 일반 식습관 참고용이며 전문의 처방 식단(당뇨식 등)을 대신하지 않아요.</div>
+      <div class="small" id="planHint" style="margin-top:6px;">메뉴를 누르면 3단계 레시피와 흰둥이 먹거리정보 쇼츠가 열려요. 만든 끼니는 오른쪽 네모로 체크!</div>
+      <div class="copy-toast" id="rerollToast" style="margin-top:2px;"></div>
     </div>
     <div class="days-grid" id="daysContainer"></div>
-    <div class="card" id="scopeCtaCard" style="display:none;">
-      <div style="font-size:14px;font-weight:700;" id="scopeCtaTitle"></div>
-      <div class="small" id="scopeCtaSub" style="margin-top:3px;"></div>
-      <div class="chip-row" id="scopeCtaChips" style="margin-top:10px;"></div>
-    </div>
   </section>
 
   <!-- 예상 최저가 장바구니 (참고용) -->
@@ -988,7 +1014,7 @@ body {
     <div class="card" id="cartScopeCard">
       <div class="report-head">
         <h2 class="section-title" style="margin:0;" id="cartScopeTitle">이번 식단에 쓰는 재료만 골라 담았어요</h2>
-        <span class="tag blue" id="cartScopeBadge">7일 · 재료 12가지</span>
+        <span class="tag blue" id="cartScopeBadge">7일 × 3끼 · 재료 12가지</span>
       </div>
       <div class="summary-grid" style="margin-top:10px;">
         <div>
@@ -1118,15 +1144,27 @@ body {
 
   <!-- 예산·도시락 -->
   <section class="panel" id="panel-setup">
+    <div class="card" id="budgetPointerCard">
+      <div class="pointer-line">💰 예산은 맨 위 카드에서 바로 바꿀 수 있어요.</div>
+      <div class="pointer-sub" id="budgetPointerNow">지금 주간 예산 20,000원</div>
+      <button class="btn" id="goBudgetBtn" type="button" style="width:100%;margin-top:8px;">맨 위 예산 카드로 가기</button>
+    </div>
+
     <div class="card">
-      <h2 class="section-title">식단 기간 (1끼부터 시작)</h2>
-      <div class="small" style="margin-bottom:10px;">오늘 딱 한 끼만 맛보고 싶을 때는 <b>1끼</b>부터! 기간을 바꾸면 식단·장바구니·리포트가 모두 그 기간에 맞춰 다시 계산돼요.</div>
-      <div class="chip-row" id="scopeChipsSetup" role="group" aria-label="식단 기간 선택">
-        <button class="chip scope-chip" data-scope="1meal" type="button">1끼</button>
-        <button class="chip scope-chip" data-scope="1day" type="button">1일</button>
-        <button class="chip scope-chip" data-scope="3days" type="button">3일</button>
-        <button class="chip scope-chip" data-scope="5days" type="button">5일</button>
-        <button class="chip scope-chip" data-scope="7days" type="button">7일</button>
+      <h2 class="section-title">식단 일수 · 하루 끼니</h2>
+      <div class="small" style="margin-bottom:4px;">원하는 일수와 하루 끼니 수를 고르면 식단·장바구니·리포트가 모두 그 기준으로 다시 계산돼요. <b>1일 × 1끼</b>가 오늘 한 끼 맛보기!<br>1끼 = 점심 · 2끼 = 점심·저녁 · 3끼 = 아침·점심·저녁</div>
+      <div class="setup-sub-lbl">일수</div>
+      <div class="chip-row" id="dayChipsSetup" role="group" aria-label="식단 일수 선택">
+        <button class="chip seg-chip" data-days="1" type="button">1일</button>
+        <button class="chip seg-chip" data-days="3" type="button">3일</button>
+        <button class="chip seg-chip" data-days="5" type="button">5일</button>
+        <button class="chip seg-chip" data-days="7" type="button">7일</button>
+      </div>
+      <div class="setup-sub-lbl">하루 끼니</div>
+      <div class="chip-row" id="mealChipsSetup" role="group" aria-label="하루 끼니 선택">
+        <button class="chip seg-chip" data-mpd="1" type="button">1끼</button>
+        <button class="chip seg-chip" data-mpd="2" type="button">2끼</button>
+        <button class="chip seg-chip" data-mpd="3" type="button">3끼</button>
       </div>
       <div class="small" id="scopeSetupHint" style="margin-top:8px;"></div>
     </div>
@@ -1136,17 +1174,19 @@ body {
       <div class="small" style="margin-bottom:10px;">목표를 고르면 선택한 기간의 식단이 목표에 맞게 바로 다시 짜여요.</div>
       <div class="goal-grid" id="goalChips">
         <button class="goal-btn" data-goal="budget" type="button"><b>💰 극한 절약</b><span>원/칼로리 가성비 최우선</span></button>
+        <button class="goal-btn" data-goal="normal" type="button"><b>🍚 일반식</b><span>골고루 균형 잡힌 집밥 스타일</span></button>
+        <button class="goal-btn" data-goal="diet" type="button"><b>🥗 다이어트</b><span>낮은 칼로리 · 단백질·식이섬유 중심</span></button>
         <button class="goal-btn" data-goal="protein" type="button"><b>💪 고단백</b><span>단백질 듬뿍 메뉴 위주</span></button>
-        <button class="goal-btn" data-goal="light" type="button"><b>🥗 가벼운 다이어트</b><span>1,500kcal · 식이섬유 중심</span></button>
-        <button class="goal-btn" data-goal="lunchbox" type="button"><b>🍱 도시락 집중</b><span>데워 먹기 좋은 메뉴 위주</span></button>
+        <button class="goal-btn goal-wide" data-goal="lowcarb" type="button"><b>🩺 저당·혈당 관리 (참고)</b><span>탄수화물은 낮추고 식이섬유·단백질 위주</span></button>
       </div>
+      <div class="medical-note" id="lowcarbNoteSetup" style="display:none;">🩺 저당·혈당 관리는 일반 식습관 참고용이며 전문의 처방 식단(당뇨식 등)을 대신하지 않아요.</div>
       <button class="btn" id="rerollBtn2" type="button" style="width:100%;margin-top:12px;">🔄 식단 다시 짜기</button>
       <div class="small" style="margin-top:8px;">다시 짜면 지금 기간의 완료 체크는 새로 시작돼요. 장바구니 체크는 그대로 남아요.</div>
     </div>
 
     <div class="card">
       <h2 class="section-title">도시락 몇 번 싸 갈까요? (그릇 자동 계산)</h2>
-      <div class="small" style="margin-bottom:10px;">주간 도시락 횟수를 고르면 식단 연동과 필요한 밀폐용기 개수가 바로 계산돼요.</div>
+      <div class="small" style="margin-bottom:10px;">도시락 횟수를 고르면 식단 연동과 필요한 밀폐용기 개수가 바로 계산돼요. 하루 2끼면 저녁을 2인분으로 만들어 다음 날 점심 도시락으로 챙겨요.</div>
       <div class="chip-row" id="lunchCountChips">
         <button class="chip" data-count="0" type="button">안 쌈 (0회)</button>
         <button class="chip" data-count="2" type="button">주 2회</button>
@@ -1166,21 +1206,6 @@ body {
       <div class="note-box">
         도시락은 조리 후 충분히 식혀 밀폐용기에 담고, 계란·두부·참치 요리는 냉장 보관 후 드시기 전 충분히 데우세요. 국물/반찬이 있는 메뉴(순두부 계란찜 등)는 소형 서브통(300mL)을 따로 쓰면 훨씬 깔끔해요.
       </div>
-    </div>
-
-    <div class="card">
-      <h2 class="section-title">주간 식비 예산</h2>
-      <div class="chip-row" id="budgetChips">
-        <button class="chip" data-budget="25000" type="button">25,000원</button>
-        <button class="chip" data-budget="30000" type="button">30,000원</button>
-        <button class="chip" data-budget="35000" type="button">35,000원</button>
-        <button class="chip" data-budget="50000" type="button">50,000원</button>
-      </div>
-      <div class="budget-input-row">
-        <input class="budget-input" id="budgetCustom" type="number" min="10000" max="300000" step="1000" inputmode="numeric" aria-label="직접 입력 예산">
-        <span class="muted">원 직접 입력 (한 달 예산은 ÷4)</span>
-      </div>
-      <div class="small" style="margin-top:8px;">예산은 7일 기준이에요. 1끼·1일·3일·5일을 고르면 그 기간 몫(1끼 = 1/21, 3일 = 3/7)으로 나눠서 비교해요.</div>
     </div>
 
     <div class="card">
@@ -1240,40 +1265,24 @@ body {
     { key: 'onion', label: '양파' }
   ];
 
-  // ---- v2.0 목표 프리셋 ----
+  // ---- v2.4 목표 프리셋 (5종: 극한 절약 · 일반식 · 다이어트 · 고단백 · 저당·혈당 관리(참고)) ----
   var GOALS = {
-    budget:   { key: 'budget',   emoji: '💰', label: '극한 절약',     line: '💰 극한 절약 식단으로 짰어! 원 단위까지 아껴 보자!' },
-    protein:  { key: 'protein',  emoji: '💪', label: '고단백',        line: '💪 고단백 식단이야! 계란·두부·참치로 힘차게 채워 보자!' },
-    light:    { key: 'light',    emoji: '🥗', label: '가벼운 다이어트', line: '🥗 가볍게 먹는 식단이야! 배부르면서 칼로리는 착하게!' },
-    lunchbox: { key: 'lunchbox', emoji: '🍱', label: '도시락 집중',   line: '🍱 도시락 싸기 좋은 메뉴로만 골랐어! 데워 먹으면 딱이야!' }
+    budget:  { key: 'budget',  emoji: '💰', label: '극한 절약',           line: '💰 극한 절약 식단으로 짰어! 원 단위까지 아껴 보자!' },
+    normal:  { key: 'normal',  emoji: '🍚', label: '일반식',              line: '🍚 골고루 균형 잡힌 일반식으로 짰어! 집밥처럼 든든하게 먹자!' },
+    diet:    { key: 'diet',    emoji: '🥗', label: '다이어트',            line: '🥗 가볍게 먹는 다이어트 식단이야! 배부르면서 칼로리는 착하게!' },
+    protein: { key: 'protein', emoji: '💪', label: '고단백',              line: '💪 고단백 식단이야! 계란·두부·참치로 힘차게 채워 보자!' },
+    lowcarb: { key: 'lowcarb', emoji: '🩺', label: '저당·혈당 관리 (참고)', line: '🩺 탄수화물은 낮추고 식이섬유·단백질 위주로 골랐어! 일반 식습관 참고용이야.' }
   };
-  var GOAL_ORDER = ['budget', 'protein', 'light', 'lunchbox'];
+  var GOAL_ORDER = ['budget', 'normal', 'diet', 'protein', 'lowcarb'];
+  // v2.4: 저당·혈당 관리(참고) 선택 시 반드시 보여 주는 안내 문구
+  var LOWCARB_NOTE = '일반 식습관 참고용이며 전문의 처방 식단(당뇨식 등)을 대신하지 않아요.';
 
-  // ---- v2.1 식단 기간(스코프): 1끼부터 7일까지 ----
-  // fracNum/fracDen = 주간(7일) 예산·식단에서 차지하는 몫 (1끼 = 1/21, 1일 = 1/7, 3일 = 3/7, 5일 = 5/7, 7일 = 1)
-  var SCOPES = {
-    '1meal': { key: '1meal', label: '1끼', meals: 1,  days: 1, fracNum: 1, fracDen: 21, fracTxt: '1/21',
-               tabLabel: '1끼 식단', badge: '1끼 맛보기', short: '1끼',
-               desc: '오늘 한 끼 맛보기',
-               line: '오늘 딱 한 끼부터 가볍게 시작해 볼까요?' },
-    '1day':  { key: '1day',  label: '1일', meals: 3,  days: 1, fracNum: 1, fracDen: 7,  fracTxt: '1/7',
-               tabLabel: '1일 식단', badge: '1일 · 3끼', short: '1일',
-               desc: '오늘 하루 3끼 (아침·점심·저녁)',
-               line: '오늘 하루 3끼만 딱 골라 봤어요!' },
-    '3days': { key: '3days', label: '3일', meals: 9,  days: 3, fracNum: 3, fracDen: 7,  fracTxt: '3/7',
-               tabLabel: '3일 식단', badge: '3일 코스 · 9끼', short: '3일 코스',
-               desc: '월~수 3일 코스 (9끼)',
-               line: '3일 코스로 가볍게 시작해 볼까요?' },
-    '5days': { key: '5days', label: '5일', meals: 15, days: 5, fracNum: 5, fracDen: 7,  fracTxt: '5/7',
-               tabLabel: '5일 식단', badge: '평일 5일 · 15끼', short: '평일 5일 코스',
-               desc: '평일 월~금 5일 코스 (15끼)',
-               line: '평일 5일 코스만 딱 챙겨 봤어요!' },
-    '7days': { key: '7days', label: '7일', meals: 21, days: 7, fracNum: 1, fracDen: 1,  fracTxt: '1',
-               tabLabel: '7일 식단', badge: '7일 풀코스 · 21끼', short: '7일 풀코스',
-               desc: '월~일 일주일 풀코스 (21끼)',
-               line: '' }
-  };
-  var SCOPE_ORDER = ['1meal', '1day', '3days', '5days', '7days'];
+  // ---- v2.4 일수(1·3·5·7일) × 하루 끼니(1·2·3끼) ----
+  // 예산 몫 = 주간 예산 × 일수/7 (하루 끼니 수와 무관하게 그 날의 예산)
+  var DAY_OPTIONS = [1, 3, 5, 7];
+  var MPD_OPTIONS = [1, 2, 3];
+  var MPD_SLOT_LABELS = { 1: '점심', 2: '점심·저녁', 3: '아침·점심·저녁' };
+  var LEGACY_SCOPE_LABEL = { '1meal': '1끼 맛보기', '1day': '1일', '3days': '3일 코스', '5days': '5일 코스', '7days': '7일 풀코스' };
 
   // 성인 1일 기준량 (2,000kcal 기준)
   var RDA = { kcal: 2000, protein: 65, carbs: 300, fat: 50, fiber: 25, vitD: 100, iron: 100, sodium: 2000 };
@@ -1419,7 +1428,7 @@ body {
     return isNaN(n) || n < 10000 ? 30000 : n;
   }
   function getLunchCount() {
-    // 기간(스코프)에 맞춰 자동으로 상한을 적용: 1끼·1일=0회, 3일=최대 3회, 5일·7일=최대 5회
+    // v2.4: 일수·하루 끼니 수에 맞춰 자동으로 상한을 적용 — 1일 또는 하루 1끼 = 0회, 3일 = 최대 3회, 5일·7일 = 최대 5회
     var n = getStoredLunchCount();
     return Math.min(n, getLunchCap());
   }
@@ -1428,19 +1437,58 @@ body {
     return isNaN(n) || n < 0 ? 4 : Math.min(5, n);
   }
   function getLunchCap() {
-    var s = getScopeKey();
-    if (s === '1meal' || s === '1day') return 0;
-    if (s === '3days') return 3;
+    var sh = getPlanShape();
+    if (sh.days === 1 || sh.mpd === 1) return 0;
+    if (sh.days === 3) return 3;
     return 5;
   }
-  function getScopeKey() {
+  // v2.4: 일수·하루 끼니 저장값 (예전 ws_plan_scope는 그대로 읽어서 이전 사용자 설정을 이어 받아요)
+  function getPlanDays() {
+    var d = parseInt(lsGet('ws_plan_days', ''), 10);
+    if (d === 1 || d === 3 || d === 5 || d === 7) return d;
     var s = lsGet('ws_plan_scope', '7days');
-    return SCOPES[s] ? s : '7days';
+    if (s === '1meal' || s === '1day') return 1; // 1meal = 1일 × 1끼, 1day = 1일 × 3끼
+    if (s === '3days') return 3;
+    if (s === '5days') return 5;
+    return 7;
   }
-  function getScope() { return SCOPES[getScopeKey()]; }
+  function getMealsPerDay() {
+    var m = parseInt(lsGet('ws_meals_per_day', ''), 10);
+    if (m === 1 || m === 2 || m === 3) return m;
+    // 예전 1끼 맛보기(ws_plan_scope=1meal)는 1일 × 1끼로 이어 받아요
+    if (lsGet('ws_plan_days', '') === '' && lsGet('ws_plan_scope', '7days') === '1meal') return 1;
+    return 3;
+  }
+  function legacyScopeKey(days, mpd) {
+    if (days === 1 && mpd === 1) return '1meal';
+    if (days === 1) return '1day';
+    if (days === 3) return '3days';
+    if (days === 5) return '5days';
+    return '7days';
+  }
+  function getPlanShape() {
+    var days = getPlanDays();
+    var mpd = getMealsPerDay();
+    var meals = days * mpd;
+    var isOneMeal = days === 1 && mpd === 1;
+    var isFullWeek = days === 7 && mpd === 3;
+    var fracTxt = days === 7 ? '1' : days + '/7';
+    return {
+      days: days, mpd: mpd, meals: meals,
+      fracNum: days, fracDen: 7, fracTxt: fracTxt,
+      isOneMeal: isOneMeal, isFullWeek: isFullWeek,
+      key: legacyScopeKey(days, mpd),
+      short: isOneMeal ? '1끼' : (days + '일 × ' + mpd + '끼'),
+      label: days + '일',
+      budgetLbl: days === 7 ? '주간 예산' : days + '일 예산 (주간의 ' + fracTxt + ')',
+      badge: (days + '일 × ' + mpd + '끼 · ' + meals + '끼'),
+      tabLabel: isOneMeal ? '1끼 식단' : (days === 7 ? '7일 식단' : days + '일 식단'),
+      desc: days + '일 · 하루 ' + mpd + '끼 (' + MPD_SLOT_LABELS[mpd] + ') = ' + meals + '끼'
+    };
+  }
   function getScopeBudget() {
-    var s = getScope();
-    return Math.round(getBudget() * s.fracNum / s.fracDen);
+    var sh = getPlanShape();
+    return Math.round(getBudget() * sh.fracNum / sh.fracDen);
   }
   function isBuyContainers() {
     return lsGet('ws_buy_containers', '0') === '1' && getLunchCount() > 0;
@@ -1450,6 +1498,9 @@ body {
   function isItemChecked(key) { return lsGet('ws_buy_' + key, '1') === '1'; }
   function getGoal() {
     var g = lsGet('ws_goal', 'budget');
+    // v2.4: 예전 목표 키를 새 5종에 이어 붙임 (light → diet, lunchbox → normal)
+    if (g === 'light') g = 'diet';
+    if (g === 'lunchbox') g = 'normal';
     return GOALS[g] ? g : 'budget';
   }
   function getSeed() {
@@ -1481,13 +1532,19 @@ body {
     return h >>> 0;
   }
 
-  // ---- v2.0 동적 식단 생성기 ----
+  // ---- v2.0 동적 식단 생성기 · v2.4 목표 5종 가중치 ----
+  //   budget  = 원/칼로리 가성비 최우선
+  //   normal  = 칼로리·단백질·식이섬유가 고루 균형 잡힌 집밥 (나트륨·지방 과한 메뉴 감점)
+  //   diet    = 낮은 칼로리 + 높은 식이섬유·단백질
+  //   protein = 단백질 최우선
+  //   lowcarb = 낮은 탄수화물 + 높은 식이섬유·단백질
   function goalScore(r, goal) {
     var value = r.cost / r.kcal; // 원/kcal
-    if (goal === 'protein') return r.protein / 4 + (2.8 - value) * 0.5;
-    if (goal === 'light') return r.fiber * 0.9 + r.protein * 0.12 - Math.abs(r.kcal - 480) / 55 - (r.sodium > 1100 ? 1.4 : 0) - (r.fat > 22 ? 0.8 : 0);
-    if (goal === 'lunchbox') return (r.prep ? 2.4 : 0) + (r.lunchBox ? 1.2 : 0) + (r.liquid ? -0.7 : 0) + r.protein * 0.06 - value * 0.5;
-    return -value * 2.2; // budget: 원/칼로리 가성비
+    if (goal === 'protein') return r.protein * 0.7 + (2.8 - value) * 0.5;
+    if (goal === 'diet') return r.fiber * 1.1 + r.protein * 0.20 - r.kcal * 0.028 - (r.sodium > 1100 ? 1.2 : 0) - (r.fat > 22 ? 0.8 : 0);
+    if (goal === 'lowcarb') return r.protein * 0.30 + r.fiber * 1.4 - r.carbs * 0.35 - (r.sodium > 1150 ? 0.8 : 0);
+    if (goal === 'normal') return r.protein * 0.16 + r.fiber * 0.35 - Math.abs(r.kcal - 520) * 0.008 - (r.sodium > 1000 ? 0.8 : 0) - (r.fat > 22 ? 0.5 : 0) - value * 0.3;
+    return -value * 4.5; // budget: 원/칼로리 가성비
   }
 
   function makeCell(dIdx, slotIdx, slotKey, slotLabel, recipe, isLunch, isPrep) {
@@ -1517,10 +1574,11 @@ body {
   }
 
   function buildPlan() {
+    var shape = getPlanShape();
+    var days = shape.days, mpd = shape.mpd;
     var lc = getLunchCount();
     var goal = getGoal();
     var seed = getSeed();
-    var scopeKey = getScopeKey();
     var todayIdx = (new Date().getDay() + 6) % 7; // 0=월 … 6=일
     var excl = {};
     EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) excl[o.key] = true; });
@@ -1534,12 +1592,12 @@ body {
     if (avail.length < MIN_ELIGIBLE_RECIPES) {
       return {
         empty: true, availCount: avail.length, goal: goal, seed: seed, lc: lc,
-        scope: scopeKey, todayIdx: todayIdx, days: [], cells: [], dayIdxs: [],
-        weekUsageCost: 0, weekItemCount: 0, totalCells: 21
+        shape: shape, todayIdx: todayIdx, days: [], cells: [], dayIdxs: [],
+        weekUsageCost: 0, weekItemCount: 0, totalCells: shape.meals
       };
     }
 
-    var rand = mulberry32((strHash(goal + '|' + lc + '|' + seed) ^ Math.imul(seed, 2654435761)) >>> 0);
+    var rand = mulberry32((strHash(goal + '|' + lc + '|' + mpd + '|' + seed) ^ Math.imul(seed, 2654435761)) >>> 0);
 
     function cands(slot, needPrep) {
       // v2.3: 모든 후보는 항상 avail(제외 재료가 없는 메뉴) 안에서만 고릅니다.
@@ -1580,54 +1638,68 @@ body {
       return p;
     }
 
-    var days = [], cells = [];
+    // v2.4: 하루 끼니 수에 따라 하루 칸이 달라져요.
+    //   3끼 = 아침(m1) · 점심(m2) · 저녁(m3) / 2끼 = 점심(m2) · 저녁(m3) / 1끼 = 점심(m2)
+    //   칸 id(dXm1/m2/m3)는 예전과 같아서 완료 체크 키가 그대로 이어집니다.
+    var daysArr = [], cells = [];
     for (var d = 0; d < 7; d++) {
-      var day = [];
-      var prevDay = d > 0 ? days[d - 1] : null;
+      var prevDay = d > 0 ? daysArr[d - 1] : null;
+      var prevLunch = prevDay ? prevDay[mpd === 3 ? 1 : 0] : null;
+      var prevDinner = prevDay ? prevDay[prevDay.length - 1] : null;
 
-      // 1) 아침
-      var bPen = {};
-      if (prevDay) addPen(bPen, prevDay[0].recipe, 3.0);
-      var bRec = pick(cands('b', false), bPen);
-      day[0] = makeCell(d, 0, 'b', '아침', bRec, false, false);
+      var bRec = null, dRec = null, bCell = null, dCell = null, lCell = null;
 
-      // 2) 저녁 (도시락 N회면 월~N요일 저녁은 2인분 조리)
-      var isPrep = d < lc;
-      var dPen = {};
-      addPen(dPen, bRec, 5.0);
-      if (prevDay) addPen(dPen, prevDay[2].recipe, 2.5);
-      var dRec = pick(cands('d', isPrep), dPen, [{ recipe: bRec, w: 1.1 }]);
-      day[2] = makeCell(d, 2, 'd', '저녁', dRec, false, isPrep);
-      if (isPrep) day[2].prepLabel = DAY_NAMES[d + 1] + ' 도시락 1인분';
+      // 1) 아침 (3끼일 때만)
+      if (mpd === 3) {
+        var bPen = {};
+        if (prevDay) addPen(bPen, prevDay[0].recipe, 3.0);
+        bRec = pick(cands('b', false), bPen);
+        bCell = makeCell(d, 0, 'b', '아침', bRec, false, false);
+      }
 
-      // 3) 점심
-      if (d >= 1 && d <= lc) {
-        var prevRec = prevDay[2].recipe;
+      // 2) 저녁 (2끼·3끼) — 도시락 N회면 월~N요일 저녁은 2인분 조리
+      var isPrep = mpd >= 2 && d < lc;
+      if (mpd >= 2) {
+        var dPen = {};
+        if (bRec) addPen(dPen, bRec, 5.0);
+        if (prevDinner) addPen(dPen, prevDinner.recipe, 2.5);
+        dRec = pick(cands('d', isPrep), dPen, bRec ? [{ recipe: bRec, w: 1.1 }] : null);
+        dCell = makeCell(d, 2, 'd', '저녁', dRec, false, isPrep);
+        if (isPrep) dCell.prepLabel = DAY_NAMES[d + 1] + ' 도시락 1인분';
+      }
+
+      // 3) 점심 — 도시락 N회면 화~N+1요일 점심은 전날 저녁 2인분의 남은 1인분
+      if (mpd >= 2 && d >= 1 && d <= lc) {
+        var prevRec = prevDinner.recipe;
         used[prevRec.id] = (used[prevRec.id] || 0) + 1;
-        var lcCell = makeCell(d, 1, 'l', '점심', prevRec, true, false);
-        lcCell.isLeftover = true;
-        lcCell.hasLiquid = Boolean(prevRec.liquid);
-        lcCell.steps = [
+        lCell = makeCell(d, 1, 'l', '점심', prevRec, true, false);
+        lCell.isLeftover = true;
+        lCell.hasLiquid = Boolean(prevRec.liquid);
+        lCell.steps = [
           prevRec.liquid ? '국물이 새지 않도록 서브통(300mL) 밀폐를 확인하세요.' : '전날 저녁에 덜어 냉장 보관한 메인통(750mL)을 꺼내요.',
           '뚜껑을 살짝 열어 전자레인지 2분 데워 드세요.'
         ];
-        lcCell.yt = prevRec.yt;
-        day[1] = lcCell;
+        lCell.yt = prevRec.yt;
       } else {
         var lPen = {};
-        addPen(lPen, bRec, 5.0);
-        addPen(lPen, dRec, 4.0);
-        if (prevDay) addPen(lPen, prevDay[1].recipe, 2.5);
+        if (bRec) addPen(lPen, bRec, 5.0);
+        if (dRec) addPen(lPen, dRec, 4.0);
+        if (prevLunch) addPen(lPen, prevLunch.recipe, 2.5);
         var lRec = pick(cands('l', false), lPen, [{ recipe: bRec, w: 1.0 }, { recipe: dRec, w: 1.2 }]);
-        day[1] = makeCell(d, 1, 'l', '점심', lRec, false, false);
+        lCell = makeCell(d, 1, 'l', '점심', lRec, false, false);
       }
-      days.push(day);
-      cells.push(day[0], day[1], day[2]);
+
+      var day;
+      if (mpd === 3) day = [bCell, lCell, dCell];
+      else if (mpd === 2) day = [lCell, dCell];
+      else day = [lCell];
+      daysArr.push(day);
+      for (var ci = 0; ci < day.length; ci++) cells.push(day[ci]);
     }
 
-    // ---- v2.1: 만든 7일 식단을 고른 기간(스코프)만큼만 보여 주기 ----
+    // ---- 7일 전체 사용량 (장바구니 비교 기준) ----
     var weekUsageCost = 0, weekTagSet = {};
-    days.forEach(function (dd) {
+    daysArr.forEach(function (dd) {
       dd.forEach(function (c) {
         weekUsageCost += c.recipe.cost || 0;
         c.recipe.tags.forEach(function (t) { if (ITEMS[t]) weekTagSet[t] = true; });
@@ -1635,31 +1707,24 @@ body {
     });
     var weekItemCount = Object.keys(weekTagSet).length;
 
+    // ---- v2.4: 고른 일수만 보여 주기 (1일이면 오늘 기준, 3·5·7일은 월요일부터) ----
     var viewDays = [], dayIdxs = [], viewCells = [];
-    if (scopeKey === '1meal') {
-      // 오늘의 한 끼: 오늘 점심(전날 도시락 남은 음식이 아니면) 또는 오늘 저녁
-      var mealCell = days[todayIdx][1];
-      if (mealCell.isLeftover) mealCell = days[todayIdx][2];
-      viewDays = [[mealCell]];
+    if (days === 1) {
+      viewDays = [daysArr[todayIdx]];
       dayIdxs = [todayIdx];
-      viewCells = [mealCell];
-    } else if (scopeKey === '1day') {
-      viewDays = [days[todayIdx]];
-      dayIdxs = [todayIdx];
-      viewCells = days[todayIdx].slice();
+      viewCells = daysArr[todayIdx].slice();
     } else {
-      var nDays = SCOPES[scopeKey].days;
-      viewDays = days.slice(0, nDays);
-      for (var di = 0; di < nDays; di++) {
+      viewDays = daysArr.slice(0, days);
+      for (var di = 0; di < days; di++) {
         dayIdxs.push(di);
-        viewCells = viewCells.concat(days[di]);
+        viewCells = viewCells.concat(daysArr[di]);
       }
     }
 
     return {
       days: viewDays, cells: viewCells, goal: goal, seed: seed, lc: lc,
-      scope: scopeKey, todayIdx: todayIdx, dayIdxs: dayIdxs,
-      weekUsageCost: weekUsageCost, weekItemCount: weekItemCount, totalCells: 21,
+      shape: shape, todayIdx: todayIdx, dayIdxs: dayIdxs,
+      weekUsageCost: weekUsageCost, weekItemCount: weekItemCount, totalCells: shape.meals,
       empty: false, availCount: avail.length
     };
   }
@@ -1823,30 +1888,34 @@ body {
 
   function buildCurrentSnapshot(cart, plan, summary) {
     var info = getWeekInfo(new Date());
-    var dayEquivRaw = plan.cells.length / 3; // 1meal=0.33, 1day=1, 3days=3, 5days=5, 7days=7
+    var shape = plan.shape || getPlanShape();
+    // v2.4: dayEquiv = 활성 일수 (1일×1끼=1, 3일×2끼=3, 7일×3끼=7)
+    var dayEquivRaw = plan.cells.length / shape.mpd;
     var dayEquiv = dayEquivRaw > 0 ? dayEquivRaw : 1; // v2.3: 빈 식단(0끼)일 때 0으로 나누지 않도록 1로 계산하고 아래 값은 0으로 둡니다
     var hasMeals = dayEquivRaw > 0;
+    // daily는 3끼 기준 하루 페이스로 환산 (하루 1끼·2끼 식단도 월간·분기·연간에서 1일 기준량과 공평하게 비교)
+    var norm = 3 / shape.mpd;
+    function perDay(v) { return hasMeals ? (v / dayEquiv) * norm : 0; }
     return {
       week: info.key, weekStart: info.startISO, monthKey: info.monthKey, quarter: info.quarter, year: info.year,
       label: info.label,
       goal: plan.goal, seed: plan.seed, lunchCount: plan.lc,
-      scope: plan.scope, meals: plan.cells.length, dayEquiv: round2(dayEquivRaw),
+      scope: shape.key, planDays: shape.days, mealsPerDay: shape.mpd, meals: plan.cells.length, dayEquiv: round2(dayEquivRaw),
       budget: getBudget(),
       spend: cart.best.total,
       cartPlan: cart.best.name,
       usageCost: Math.round(summary.sum.cost),
       doneCount: countDone(plan), mealCount: plan.cells.length,
       kcalTotal: Math.round(summary.sum.kcal),
-      // daily는 하루 환산 값(식단 기간과 무관하게 1일 기준량과 비교할 수 있는 페이스)
       daily: {
-        kcal: hasMeals ? Math.round(summary.sum.kcal / dayEquiv) : 0,
-        protein: hasMeals ? round1(summary.sum.protein / dayEquiv) : 0,
-        carbs: hasMeals ? round1(summary.sum.carbs / dayEquiv) : 0,
-        fat: hasMeals ? round1(summary.sum.fat / dayEquiv) : 0,
-        fiber: hasMeals ? round1(summary.sum.fiber / dayEquiv) : 0,
-        vitD: hasMeals ? Math.round(summary.sum.vitD / dayEquiv) : 0,
-        iron: hasMeals ? Math.round(summary.sum.iron / dayEquiv) : 0,
-        sodium: hasMeals ? Math.round(summary.sum.sodium / dayEquiv) : 0
+        kcal: hasMeals ? Math.round(perDay(summary.sum.kcal)) : 0,
+        protein: hasMeals ? round1(perDay(summary.sum.protein)) : 0,
+        carbs: hasMeals ? round1(perDay(summary.sum.carbs)) : 0,
+        fat: hasMeals ? round1(perDay(summary.sum.fat)) : 0,
+        fiber: hasMeals ? round1(perDay(summary.sum.fiber)) : 0,
+        vitD: hasMeals ? Math.round(perDay(summary.sum.vitD)) : 0,
+        iron: hasMeals ? Math.round(perDay(summary.sum.iron)) : 0,
+        sodium: hasMeals ? Math.round(perDay(summary.sum.sodium)) : 0
       },
       days: summary.dayTotals.map(function (dt) { return Math.round(dt.kcal); })
     };
@@ -1895,113 +1964,93 @@ body {
 
   var state = { cart: null, plan: null, summary: null, saveMsg: '', rerollMsg: '' };
 
-  // ---- 렌더: 상단 요약 ----
+  // ---- 렌더: 상단 통합 히어로 카드 (예산 + 실시간 결과 한 줄 + 진행 막대) ----
   function renderSummary(cart, plan, summary) {
-    var scope = SCOPES[plan.scope] || SCOPES['7days'];
-    var isWeek = scope.key === '7days';
+    var shape = plan.shape || getPlanShape();
     var budget = getBudget();
-    var scopeBudget = getScopeBudget();
-    var lc = getLunchCount();
-    var cInfo = calcContainers(lc);
+    var scopeBudget = Math.round(budget * shape.fracNum / shape.fracDen);
     var bestTotal = cart.best.total;
     var usageCost = Math.round(summary.sum.cost);
-    var goal = GOALS[plan.goal];
-
-    document.getElementById('sumBestTotal').textContent = formatWon(bestTotal);
-    document.getElementById('sumBestLbl').textContent = plan.empty
-      ? '예상 최저가 (참고용)'
-      : (isWeek ? '예상 최저가 결제액 (참고용 · 배송비 포함)'
-        : scope.label + ' 예상 결제액 (참고용 · 배송비 포함)');
-    document.getElementById('sumBudgetLbl').textContent = isWeek ? '주간 예산' : scope.label + ' 예산 (주간의 ' + scope.fracTxt + ')';
-    document.getElementById('sumBudgetText').textContent = formatWon(isWeek ? budget : scopeBudget) + '원';
-    document.getElementById('goalBadge').textContent = goal.emoji + ' ' + goal.label + ' · 식단 #' + plan.seed;
-    document.getElementById('scopeBadge').textContent = scope.badge;
-
-    var diffEl = document.getElementById('sumDiffText');
+    var live = document.getElementById('mainBudgetLive');
+    var sub = document.getElementById('mainBudgetSub');
     var bar = document.getElementById('budgetBar');
-    var lineEl = document.getElementById('heendungiLine');
+    var lunchChip = document.getElementById('lunchChip');
 
     if (plan.empty) {
-      // v2.3: 제외 재료 때문에 만들 수 있는 메뉴가 없는 안전 안내 상태
+      live.textContent = '예상 결제액 0원 (참고) · 사용량 원가 0원';
+      sub.textContent = '⚠️ 선택한 제외 재료 때문에 만들 수 있는 메뉴가 없어요. 제외 조건을 하나 이상 풀어 주세요!';
+      sub.className = 'hero-diff warn';
       bar.style.width = '0%';
-      bar.className = 'bar-fill good';
-      diffEl.textContent = '제외 조건 때문에 만들 수 있는 메뉴가 없어 계산할 금액이 없어요';
-      lineEl.textContent = '⚠️ 선택한 제외 재료 때문에 만들 수 있는 메뉴가 없어요. 제외 조건을 하나 이상 풀어 주세요!';
-    } else if (isWeek) {
+      bar.className = 'bar-fill';
+      lunchChip.style.display = 'none';
+      return;
+    }
+
+    live.textContent = '예상 결제액 ' + formatWon(bestTotal) + '원 (참고) · 사용량 원가 ' + formatWon(usageCost) + '원';
+
+    // v2.4: 히어로 한 줄 비교 — 7일 × 3끼는 예상 결제액 vs 주간 예산, 그 밖에는 그 기간 몫 예산 vs 사용량 원가
+    if (shape.isFullWeek) {
       var diff = budget - bestTotal;
       bar.style.width = Math.min(100, budget > 0 ? Math.round((bestTotal / budget) * 100) : 0) + '%';
       if (diff >= 0) {
-        diffEl.textContent = '예산보다 ' + formatWon(diff) + '원 남아요 (' + cart.best.name + ' 기준)';
+        sub.textContent = '주간 예산 ' + formatWon(budget) + '원보다 ' + formatWon(diff) + '원 남아요';
+        sub.className = 'hero-diff';
         bar.className = 'bar-fill good';
-        lineEl.textContent = goal.line;
       } else {
-        diffEl.textContent = '예산보다 ' + formatWon(Math.abs(diff)) + '원 넘어요 · 집에 있는 양념/쌀/용기 해제해 봐!';
+        sub.textContent = '주간 예산 ' + formatWon(budget) + '원보다 ' + formatWon(Math.abs(diff)) + '원 넘어요';
+        sub.className = 'hero-diff over';
         bar.className = 'bar-fill over';
-        lineEl.textContent = '조금 넘었어! 집에 있는 양념·쌀·용기 체크 빼면 금방 맞춰져!';
       }
     } else {
       var sdiff = scopeBudget - usageCost;
+      var bShort = shape.days === 7 ? '주간 예산' : shape.days + '일 예산';
       bar.style.width = Math.min(100, scopeBudget > 0 ? Math.round((usageCost / scopeBudget) * 100) : 0) + '%';
       bar.className = 'bar-fill ' + (sdiff >= 0 ? 'good' : 'over');
-      diffEl.textContent = '사용량 원가 ' + formatWon(usageCost) + '원 · ' + scope.label + ' 예산보다 ' +
-        (sdiff >= 0 ? formatWon(sdiff) + '원 남아요' : formatWon(Math.abs(sdiff)) + '원 넘어요') +
-        ' (결제액은 팩 단위 ' + formatWon(bestTotal) + '원)';
-      lineEl.textContent = scope.line;
+      sub.textContent = bShort + ' ' + formatWon(scopeBudget) + '원보다 ' +
+        (sdiff >= 0 ? formatWon(sdiff) + '원 남아요' : formatWon(Math.abs(sdiff)) + '원 넘어요');
+      sub.className = 'hero-diff' + (sdiff >= 0 ? '' : ' over');
     }
 
-    document.getElementById('saveBadge').textContent = plan.empty
-      ? '장바구니 비어 있음'
-      : (cart.saveVsSingle > 0 ? '비싼 한 곳보다 ' + formatWon(cart.saveVsSingle) + '원 절약(예상)' : '예상 최저가 조합 (참고)');
-    var lunchBadge = document.getElementById('lunchBadge');
-    lunchBadge.textContent = lc > 0 ? '도시락 주 ' + lc + '회' : '집밥만 (도시락 0회)';
-    lunchBadge.className = lc > 0 ? 'tag blue' : 'tag';
-
-    document.getElementById('doneBadge').textContent = '완료 ' + countDone(plan) + ' / ' + plan.cells.length + '끼';
-
-    var ct = document.getElementById('containerTitle');
-    var cs = document.getElementById('containerSub');
-    var cb = document.getElementById('containerBadge');
-    if (lc === 0) {
-      ct.textContent = '도시락 그릇 필요 없음';
-      cs.textContent = (getLunchCap() === 0)
-        ? scope.label + ' 식단은 도시락 0회로 계산돼요 · 3일 이상 기간을 고르면 도시락 횟수를 정할 수 있어요'
-        : '예산·도시락 탭에서 도시락 횟수를 고르면 그릇 수를 계산해 드려요';
-      cb.textContent = '0개';
-      cb.className = 'tag';
+    var lc = getLunchCount();
+    if (lc > 0) {
+      var cInfo = calcContainers(lc);
+      lunchChip.textContent = '🍱 도시락 주 ' + lc + '회 · 그릇 ' + cInfo.totalLabel;
+      lunchChip.style.display = '';
     } else {
-      ct.textContent = '필요 도시락 그릇 · 주 ' + lc + '회 기준';
-      cs.textContent = '매일 세척 ' + cInfo.minMain + '개 / 몰아 싸기 ' + cInfo.fullMain + '개 (750mL 기준)' + (cInfo.subCount ? ' + 국물·반찬용 300mL ' + cInfo.subCount + '개' : '');
-      cb.textContent = cInfo.totalLabel;
-      cb.className = 'tag amber';
+      lunchChip.style.display = 'none';
     }
   }
 
-  // ---- 렌더: 식단 (기간별로 1끼·1일·3일·5일·7일) ----
+  // ---- 렌더: 식단 (일수 × 하루 끼니) ----
   function renderPlan(plan, summary) {
-    var scope = SCOPES[plan.scope] || SCOPES['7days'];
-    var goal = GOALS[plan.goal];
-    document.getElementById('planScopeLbl').textContent = scope.key === '7days' ? '이번 주 식단'
-      : (scope.key === '1meal' ? '오늘의 한 끼' : (scope.key === '1day' ? '오늘 하루 3끼' : scope.short));
+    var shape = plan.shape || getPlanShape();
+    var goal = GOALS[plan.goal] || GOALS.budget;
+
+    document.getElementById('planScopeLbl').textContent = shape.isFullWeek ? '이번 주 식단'
+      : (shape.isOneMeal ? '오늘의 한 끼' : (shape.days === 1 ? '오늘 하루 ' + shape.mpd + '끼' : shape.days + '일 × ' + shape.mpd + '끼'));
     document.getElementById('planGoalText').textContent = goal.emoji + ' ' + goal.label;
     document.getElementById('planSeedText').textContent = '식단 #' + plan.seed;
-    var qsLbl = scope.key === '1meal' ? '이 한 끼' : (scope.key === '1day' ? '오늘 합계' : '일평균');
-    document.getElementById('planQuickStats').textContent =
-      qsLbl + ' ' + formatWon(Math.round(summary.avg.kcal)) + 'kcal · 단백질 ' + round1(summary.avg.protein) + 'g · 식이섬유 ' + round1(summary.avg.fiber) + 'g';
+    document.getElementById('planTabBtn').textContent = shape.tabLabel;
+    document.getElementById('scopeBadge').textContent = '총 ' + shape.meals + '끼';
+    document.getElementById('doneBadge').textContent = '완료 ' + countDone(plan) + ' / ' + plan.cells.length + '끼';
+    document.getElementById('planCheer').textContent = plan.empty
+      ? '⚠️ 선택한 제외 재료 때문에 만들 수 있는 메뉴가 없어요. 제외 조건을 하나 이상 풀어 주세요!'
+      : goal.line;
+    document.getElementById('lowcarbNote').style.display = plan.goal === 'lowcarb' ? '' : 'none';
+    document.getElementById('lowcarbNoteSetup').style.display = plan.goal === 'lowcarb' ? '' : 'none';
     document.getElementById('rerollToast').textContent = state.rerollMsg || '';
+    document.getElementById('planHint').style.display = plan.empty ? 'none' : '';
 
-    // 상단 기간 스트립
-    document.getElementById('scopeTopBadge').textContent = scope.badge;
-    document.getElementById('scopeTopDesc').textContent = (scope.key === '7days')
-      ? scope.desc + ' · 1끼·1일·3일·5일로 줄여 볼 수도 있어요'
-      : scope.desc + ' · 장바구니·리포트도 ' + (scope.key === '1meal' ? '1끼로' : scope.label + ' 기준으로') + ' 바뀌어요';
-    document.getElementById('planTabBtn').textContent = scope.tabLabel;
+    var qsLbl = shape.isOneMeal ? '이 한 끼' : (shape.days === 1 ? '오늘 합계' : '일평균');
+    document.getElementById('planQuickStats').textContent = plan.empty
+      ? '만들 수 있는 메뉴가 없어요'
+      : qsLbl + ' ' + formatWon(Math.round(summary.avg.kcal)) + 'kcal · 단백질 ' + round1(summary.avg.protein) + 'g';
 
     var box = document.getElementById('daysContainer');
     box.innerHTML = '';
 
     // v2.3: 제외 재료 때문에 만들 수 있는 메뉴가 없을 때의 안전 안내 상태
     if (plan.empty) {
-      document.getElementById('planQuickStats').textContent = '만들 수 있는 메뉴가 없어요';
       var emptyCard = document.createElement('div');
       emptyCard.className = 'card safety-card';
       emptyCard.setAttribute('id', 'emptySafetyCard');
@@ -2036,7 +2085,6 @@ body {
       emptyCard.appendChild(exList);
       emptyCard.appendChild(eBtns);
       box.appendChild(emptyCard);
-      document.getElementById('scopeCtaCard').style.display = 'none';
       return;
     }
 
@@ -2046,9 +2094,9 @@ body {
       var card = document.createElement('div');
       card.className = 'card';
       var dayTitle;
-      if (scope.key === '1meal') dayTitle = '오늘의 한 끼 · ' + DAY_NAMES[dayIdx] + '요일 ' + day[0].slotLabel;
-      else if (scope.key === '1day') dayTitle = '오늘 · ' + DAY_NAMES[dayIdx] + '요일 (아침·점심·저녁)';
-      else if (scope.key !== '7days' && dayIdx === plan.todayIdx) dayTitle = DAY_NAMES[dayIdx] + '요일 <span class="tag blue">오늘</span>';
+      if (shape.isOneMeal) dayTitle = '오늘의 한 끼 · ' + DAY_NAMES[dayIdx] + '요일 ' + day[0].slotLabel;
+      else if (shape.days === 1) dayTitle = '오늘 · ' + DAY_NAMES[dayIdx] + '요일 (' + MPD_SLOT_LABELS[shape.mpd] + ')';
+      else if (dayIdx === plan.todayIdx) dayTitle = DAY_NAMES[dayIdx] + '요일 <span class="tag blue">오늘</span>';
       else dayTitle = DAY_NAMES[dayIdx] + '요일';
       card.innerHTML = '<div class="day-head"><div class="day-name">' + dayTitle + '</div>' +
         '<span class="small">' + formatWon(Math.round(tot.kcal)) + 'kcal · 단백질 ' + Math.round(tot.protein) + 'g</span></div>';
@@ -2057,7 +2105,7 @@ body {
         var r = cell.recipe;
         var done = isMealDone(cell.id);
         var el = document.createElement('div');
-        el.className = 'meal-item' + (done ? ' done' : '') + (scope.key === '1meal' ? ' open' : '');
+        el.className = 'meal-item' + (done ? ' done' : '') + (shape.isOneMeal ? ' open' : '');
 
         var slotHtml = '<span>' + cell.slotLabel + '</span>';
         if (cell.isLunch) slotHtml += '<span class="tag blue">도시락 · 메인통</span>';
@@ -2114,40 +2162,11 @@ body {
       poolNote.innerHTML = '<div class="small">제외 조건 때문에 고를 수 있는 메뉴가 ' + plan.availCount + '개뿐이라 같은 메뉴가 반복돼요. 더 다양한 메뉴를 원하면 제외 재료를 조금 풀어 보세요.</div>';
       box.appendChild(poolNote);
     }
-
-    // ---- 기간 늘리기 CTA (1끼 → 1일·3일·7일 등) ----
-    var ctaCard = document.getElementById('scopeCtaCard');
-    var ctaChips = document.getElementById('scopeCtaChips');
-    ctaChips.innerHTML = '';
-    var curIdx = SCOPE_ORDER.indexOf(scope.key);
-    if (curIdx >= 0 && curIdx < SCOPE_ORDER.length - 1) {
-      ctaCard.style.display = '';
-      document.getElementById('scopeCtaTitle').textContent =
-        scope.key === '1meal' ? '오늘 한 끼 맛보기 중이에요!' :
-        (scope.key === '1day' ? '오늘 하루 3끼를 골랐어요!' : scope.short + ' · ' + scope.meals + '끼를 보고 있어요!');
-      document.getElementById('scopeCtaSub').textContent =
-        scope.key === '1meal' ? '마음에 들면 더 길게 짜 볼까요? 기간을 늘려도 식단 목표·예산 설정은 그대로예요.'
-          : '더 길게 짜고 싶으면 아래에서 기간을 늘려 보세요.';
-      for (var ci = curIdx + 1; ci < SCOPE_ORDER.length; ci++) {
-        (function (k) {
-          var sc = SCOPES[k];
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'chip scope-chip';
-          btn.setAttribute('data-scope', k);
-          btn.textContent = sc.label + ' (' + sc.meals + '끼)';
-          btn.addEventListener('click', function () { setScope(k); });
-          ctaChips.appendChild(btn);
-        })(SCOPE_ORDER[ci]);
-      }
-    } else {
-      ctaCard.style.display = 'none';
-    }
   }
 
   // ---- 렌더: 장바구니 ----
   function renderCart(cart, plan, summary) {
-    var scope = SCOPES[plan.scope] || SCOPES['7days'];
+    var shape = plan.shape || getPlanShape();
     var ingCount = cart.ingCount;
     var usage = Math.round(summary.sum.cost);
     var weekUsage = Math.round(plan.weekUsageCost);
@@ -2157,7 +2176,7 @@ body {
     // v2.3: 만들 수 있는 메뉴가 없으면(빈 식단) 장바구니도 안전하게 빈 상태로 보여 줍니다.
     if (plan.empty) {
       document.getElementById('cartScopeTitle').textContent = '제외 조건 때문에 담을 재료가 없어요';
-      document.getElementById('cartScopeBadge').textContent = scope.label + ' · 재료 0가지';
+      document.getElementById('cartScopeBadge').textContent = shape.short + ' · 재료 0가지';
       document.getElementById('cartUsageLbl').textContent = '사용량 원가 (실제 먹는 양)';
       document.getElementById('cartUsageCost').textContent = '0';
       document.getElementById('cartUsageSub').textContent = '만들 수 있는 메뉴가 없어 계산할 재료가 없어요';
@@ -2171,21 +2190,21 @@ body {
     }
 
     document.getElementById('cartScopeTitle').textContent =
-      scope.key === '1meal' ? '오늘 한 끼에 쓰는 재료만 골라 담았어요' :
-      scope.key === '1day' ? '오늘 하루 3끼에 쓰는 재료만 골라 담았어요' :
-      scope.key === '7days' ? '7일 풀코스 21끼에 쓰는 재료예요' :
-      scope.label + ' 코스 ' + scope.meals + '끼에 쓰는 재료만 골라 담았어요';
-    document.getElementById('cartScopeBadge').textContent = scope.label + ' · 재료 ' + ingCount + '가지';
-    document.getElementById('cartUsageLbl').textContent = scope.key === '1meal' ? '한 끼 사용량 원가 (실제 먹는 양)' : scope.label + ' 사용량 원가 (실제 먹는 양)';
+      shape.isOneMeal ? '오늘 한 끼에 쓰는 재료만 골라 담았어요' :
+      shape.days === 1 ? '오늘 하루 ' + shape.mpd + '끼에 쓰는 재료만 골라 담았어요' :
+      shape.isFullWeek ? '7일 풀코스 21끼에 쓰는 재료예요' :
+      shape.days + '일 · 하루 ' + shape.mpd + '끼(' + shape.meals + '끼)에 쓰는 재료만 골라 담았어요';
+    document.getElementById('cartScopeBadge').textContent = shape.short + ' · 재료 ' + ingCount + '가지';
+    document.getElementById('cartUsageLbl').textContent = shape.isOneMeal ? '한 끼 사용량 원가 (실제 먹는 양)' : shape.short + ' 사용량 원가 (실제 먹는 양)';
     document.getElementById('cartUsageCost').textContent = formatWon(usage);
-    document.getElementById('cartUsageSub').textContent = scope.key === '7days'
-      ? '21끼 합계 · 1끼 평균 ' + formatWon(usage / 21) + '원'
-      : '7일 풀코스(21끼) ' + formatWon(weekUsage) + '원의 약 ' + ratio + '%';
+    document.getElementById('cartUsageSub').textContent = shape.days === 7
+      ? shape.meals + '끼 합계 · 1끼 평균 ' + formatWon(usage / shape.meals) + '원'
+      : '7일 코스(' + (7 * shape.mpd) + '끼) ' + formatWon(weekUsage) + '원의 약 ' + ratio + '%';
     document.getElementById('cartCheckoutText').textContent = formatWon(cart.best.total) + '원';
     document.getElementById('cartCheckoutSub').textContent = cart.best.name + ' · 선택 ' + cart.selected.length + '개';
-    document.getElementById('cartScopeNote').textContent = scope.key === '7days'
+    document.getElementById('cartScopeNote').textContent = shape.days === 7
       ? '재료 ' + ingCount + '가지 · 사용량 원가 ' + formatWon(usage) + '원이에요. 장바구니 결제액은 팩 단위(예: 계란 30구, 즉석밥 12개)라 남는 양은 다음 주에 이어서 써요.'
-      : '7일 풀코스라면 재료 ' + weekItems + '가지 · 사용량 원가 ' + formatWon(weekUsage) + '원인데, 지금은 ' + scope.label + '이라 재료 ' + ingCount + '가지 · 원가 ' + formatWon(usage) + '원만 필요해요. 장바구니 결제액은 팩 단위(예: 계란 30구, 즉석밥 12개)라 커 보여도 남는 재료는 다음 끼니에 계속 쓰고, 집에 있는 재료는 체크를 해제하면 바로 줄어요.';
+      : '7일 코스(하루 ' + shape.mpd + '끼 · ' + (7 * shape.mpd) + '끼)라면 재료 ' + weekItems + '가지 · 사용량 원가 ' + formatWon(weekUsage) + '원인데, 지금은 ' + shape.days + '일 · 하루 ' + shape.mpd + '끼라서 재료 ' + ingCount + '가지 · 원가 ' + formatWon(usage) + '원만 필요해요. 장바구니 결제액은 팩 단위(예: 계란 30구, 즉석밥 12개)라 커 보여도 남는 재료는 다음 끼니에 계속 쓰고, 집에 있는 재료는 체크를 해제하면 바로 줄어요.';
 
     var cg = document.getElementById('compareGrid');
     cg.innerHTML = '';
@@ -2238,22 +2257,32 @@ body {
     });
   }
 
-  // ---- 렌더: 기간 스코프 칩 동기화 ----
-  function syncScopeChips() {
-    var cur = getScopeKey();
-    ['scopeChipsTop', 'scopeChipsSetup'].forEach(function (id) {
+  // ---- 렌더: 일수·하루 끼니 칩 동기화 (식단 탭 컨트롤 + 예산·도시락 탭) ----
+  function syncShapeChips() {
+    var shape = getPlanShape();
+    ['dayChips', 'dayChipsSetup'].forEach(function (id) {
       var wrap = document.getElementById(id);
       if (!wrap) return;
       var chips = wrap.querySelectorAll('.chip');
       for (var i = 0; i < chips.length; i++) {
-        var on = chips[i].getAttribute('data-scope') === cur;
+        var on = parseInt(chips[i].getAttribute('data-days'), 10) === shape.days;
+        chips[i].classList.toggle('active', on);
+        chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    });
+    ['mealChips', 'mealChipsSetup'].forEach(function (id) {
+      var wrap = document.getElementById(id);
+      if (!wrap) return;
+      var chips = wrap.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        var on = parseInt(chips[i].getAttribute('data-mpd'), 10) === shape.mpd;
         chips[i].classList.toggle('active', on);
         chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     });
   }
 
-  // ---- v2.2: 메인 탭 예산 히어로 ↔ 예산·도시락 탭 예산 동기화 ----
+  // ---- v2.4: 맨 위 히어로 카드의 예산 입력 하나로 통일 (ws_budget 단일 저장값) ----
   function applyBudgetValue(raw) {
     var v = parseInt(raw, 10);
     if (isNaN(v) || v < 10000) return false;
@@ -2265,66 +2294,61 @@ body {
 
   function syncBudgetControls() {
     var budget = getBudget();
-    var scope = getScope();
-    var isWeek = scope.key === '7days';
-    var scopeBudget = getScopeBudget();
-
-    var lbl = document.getElementById('mainBudgetLbl');
-    if (lbl) lbl.textContent = isWeek
-      ? '주간 예산 (7일 기준)'
-      : '주간 예산 (7일 기준) · 지금 ' + scope.label + ' 기준 적용';
-
-    var live = document.getElementById('mainBudgetLive');
-    if (live) {
-      var usageTxt = '으로 자동 계산 중!';
-      if (state.summary) usageTxt = ' · 사용량 원가 ' + formatWon(Math.round(state.summary.sum.cost)) + '원으로 자동 계산 중!';
-      if (isWeek) {
-        live.textContent = '주간 ' + formatWon(budget) + '원 기준 → 하루 ' + formatWon(Math.round(budget / 7)) + '원 · 1끼 ' + formatWon(Math.round(budget / 21)) + '원' + usageTxt;
-      } else {
-        live.textContent = '주간 ' + formatWon(budget) + '원 기준 → 지금 ' + scope.label + ' 몫 ' + formatWon(scopeBudget) + '원 (' + scope.fracTxt + ')' + usageTxt;
-      }
-    }
-
+    var shape = getPlanShape();
     var minput = document.getElementById('budgetMain');
     if (minput && document.activeElement !== minput) minput.value = budget;
     document.querySelectorAll('#budgetMainChips .chip').forEach(function (btn) {
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
     });
-
-    document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
-      btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
-    });
-    var input = document.getElementById('budgetCustom');
-    if (input && document.activeElement !== input) input.value = budget;
+    var now = document.getElementById('budgetPointerNow');
+    if (now) now.textContent = '지금 주간 예산 ' + formatWon(budget) + '원' +
+      (shape.days === 7 ? '' : ' · ' + shape.days + '일 몫 ' + formatWon(getScopeBudget()) + '원');
   }
 
-  function setScope(key) {
-    if (!SCOPES[key] || key === getScopeKey()) return;
+  function setDays(days) {
+    var sh = getPlanShape();
+    if (!(days === 1 || days === 3 || days === 5 || days === 7) || days === sh.days) return;
     var beforeLc = getLunchCount();
-    lsSet('ws_plan_scope', key);
+    lsSet('ws_plan_days', days);
+    lsSet('ws_meals_per_day', sh.mpd);
+    lsSet('ws_plan_scope', legacyScopeKey(days, sh.mpd));
     var afterLc = getLunchCount();
-    // 도시락 횟수가 기간 상한에 걸려 식단이 바뀌면 완료 체크를 새로 시작 (아니면 그대로 유지)
+    // 도시락 횟수가 상한에 걸려 식단이 바뀌면 완료 체크를 새로 시작 (아니면 그대로 유지)
     if (beforeLc !== afterLc) clearDoneMarks();
+    state.rerollMsg = '';
+    renderAll();
+  }
+
+  function setMealsPerDay(mpd) {
+    var sh = getPlanShape();
+    if (!(mpd === 1 || mpd === 2 || mpd === 3) || mpd === sh.mpd) return;
+    lsSet('ws_plan_days', sh.days);
+    lsSet('ws_meals_per_day', mpd);
+    lsSet('ws_plan_scope', legacyScopeKey(sh.days, mpd));
+    // 하루 끼니 수가 바뀌면 식단 칸 구성이 달라지므로 완료 체크를 새로 시작
+    clearDoneMarks();
     state.rerollMsg = '';
     renderAll();
   }
 
   // ---- 렌더: 예산·도시락 ----
   function renderSetup() {
-    var scope = getScope();
+    var shape = getPlanShape();
     var lc = getLunchCount();
     var storedLc = getStoredLunchCount();
     var cap = getLunchCap();
     var cInfo = calcContainers(lc);
     var goal = getGoal();
 
-    syncScopeChips();
+    syncShapeChips();
     document.getElementById('scopeSetupHint').textContent =
-      '선택: ' + scope.desc + ' · 지금 식단은 ' + scope.badge + ' 기준이에요.';
+      '지금 식단: ' + shape.desc + ' · 도시락 최대 ' + cap + '회';
 
     document.querySelectorAll('#goalChips .goal-btn').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-goal') === goal);
     });
+    var noteSetup = document.getElementById('lowcarbNoteSetup');
+    if (noteSetup) noteSetup.style.display = goal === 'lowcarb' ? '' : 'none';
 
     document.querySelectorAll('#lunchCountChips .chip').forEach(function (btn) {
       var cnt = parseInt(btn.getAttribute('data-count'), 10);
@@ -2336,9 +2360,13 @@ body {
 
     var capNote = document.getElementById('lunchCapNote');
     if (cap === 0) {
-      capNote.textContent = '지금은 ' + scope.label + ' 식단이라 도시락은 0회로 계산돼요 (그릇 필요 없음). 3일 이상 기간을 고르면 도시락 횟수를 정할 수 있어요.';
+      capNote.textContent = shape.mpd === 1
+        ? '하루 1끼 식단은 도시락을 싸지 않아요 (0회). 도시락까지 챙기려면 하루 끼니를 2끼·3끼로 바꿔 주세요.'
+        : '지금은 1일 식단이라 도시락은 0회로 계산돼요 (그릇 필요 없음). 일수를 3일 이상으로 고르고 하루 끼니를 2끼 이상으로 정하면 도시락 횟수를 고를 수 있어요.';
     } else if (storedLc > cap) {
-      capNote.textContent = scope.label + ' 코스에서는 도시락을 최대 ' + cap + '회까지만 쓸 수 있어요. 저장해 둔 주 ' + storedLc + '회 설정은 7일 코스로 돌아가면 그대로 적용돼요.';
+      capNote.textContent = shape.days + '일 · 하루 ' + shape.mpd + '끼 식단에서는 도시락을 최대 ' + cap + '회까지만 쓸 수 있어요. 저장해 둔 주 ' + storedLc + '회 설정은 5일·7일로 돌아가면 그대로 적용돼요.';
+    } else if (shape.mpd === 2) {
+      capNote.textContent = '하루 2끼면 저녁을 2인분으로 만들어 다음 날 점심 도시락으로 챙겨요 (최대 ' + cap + '회).';
     } else {
       capNote.textContent = '';
     }
@@ -2354,7 +2382,7 @@ body {
     bcs.classList.toggle('on', bcOn);
     document.getElementById('buyContainerRow').setAttribute('aria-checked', bcOn ? 'true' : 'false');
     document.getElementById('buyContainerSub').textContent = lc === 0
-      ? (cap === 0 ? '지금은 ' + scope.label + ' 식단이라 도시락 용기 세트는 빠져요' : '도시락 횟수를 2회 이상 선택하면 켤 수 있어요')
+      ? (cap === 0 ? '지금 식단은 도시락 용기 세트가 빠져요' : '도시락 횟수를 2회 이상 선택하면 켤 수 있어요')
       : '예상 약 ' + formatWon(cInfo.estNaver) + '~' + formatWon(cInfo.estCoupang) + '원 (초기 1회 구매)';
 
     syncBudgetControls();
@@ -2400,8 +2428,10 @@ body {
     var badgeCls = isMax ? (pct > 120 ? 'red' : 'amber') : (pct < 50 ? 'red' : 'amber');
     var badgeTxt = isMax ? (pct > 120 ? '많이 높음' : '조금 높음') : (pct < 50 ? '많이 적음' : '조금 적음');
     var line = adv.line.replace('{pct}', pct);
-    if (mealScale) {
-      line = line.replace('하루 기준의', '한 끼 기준의').replace('기준(2,000mg)', '한 끼 기준(666.7mg)');
+    if (mealScale === 1) {
+      line = line.replace('하루 기준의', '한 끼 기준의').replace('기준(2,000mg)', '한 끼 기준(' + fmtTargetNum(RDA.sodium / 3) + 'mg)');
+    } else if (mealScale === 2) {
+      line = line.replace('하루 기준의', '하루 2끼 기준의').replace('기준(2,000mg)', '하루 2끼 기준(' + fmtTargetNum(RDA.sodium * 2 / 3) + 'mg)');
     }
 
     return '<div class="diag-card">' +
@@ -2415,11 +2445,13 @@ body {
 
   function renderReport(cart, plan, summary) {
     var period = getReportPeriod();
-    var scope = SCOPES[plan.scope] || SCOPES['7days'];
+    var shape = plan.shape || getPlanShape();
     var isWeekPeriod = period === 'week';
-    var isMeal = scope.key === '1meal';
-    var isFullWeek = scope.key === '7days';
-    var targetScale = isMeal ? 1 / 3 : 1; // 1끼 = 성인 1일 기준량의 1/3을 한 끼 기준으로
+    var isMeal = shape.isOneMeal;
+    var isFullWeek = shape.isFullWeek;
+    // v2.4: 하루 끼니 수에 맞춰 1일 기준량을 나눠 비교 — 1끼/일 = 1/3, 2끼/일 = 2/3, 3끼/일 = 1
+    var targetScale = shape.mpd / 3;
+    var targetPctTxt = shape.mpd === 3 ? '' : (shape.mpd === 1 ? '1/3' : '2/3');
 
     document.querySelectorAll('#periodChips .chip').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-period') === period);
@@ -2434,7 +2466,7 @@ body {
     var recordedWeeks = pool.length;
     var savedCount = recordedWeeks - 1;
 
-    // 현재 식단(주간 보기)의 표시값: 1끼=그 한 끼, 1일=오늘 3끼 합계, 3·5·7일=계획한 날 수로 나눈 일평균
+    // 현재 식단(주간 보기)의 표시값: 1일은 오늘 합계(1끼면 그 한 끼), 3·5·7일은 계획한 날 수로 나눈 일평균 — 기준량은 하루 끼니 수만큼(1/3·2/3·1) 나눠 비교
     var viewVals = { kcal: summary.avg.kcal };
     var viewTargets = { kcal: RDA.kcal * targetScale };
     NUTRIENTS.forEach(function (n) {
@@ -2453,13 +2485,13 @@ body {
     if (plan.empty) {
       scopeNote = '제외 조건 때문에 만들 수 있는 메뉴가 없어 지금은 리포트를 계산할 수 없어요. 제외 조건을 하나 이상 해제하면 바로 다시 계산돼요.';
     } else if (isWeekPeriod) {
-      if (isFullWeek) scopeNote = '현재 주 7일 식단을 실시간으로 계산한 값이에요. 주간 기록을 저장하면 지난주 기록이 누적돼요.';
-      else if (isMeal) scopeNote = '오늘 한 끼 맛보기 식단을 실시간으로 계산했어요. 영양소는 한 끼 기준(성인 1일 기준량의 1/3)과 비교해요.';
-      else if (scope.key === '1day') scopeNote = '오늘 하루 3끼 식단을 실시간으로 계산했어요. 영양소는 성인 1일 기준량과 비교해요.';
-      else scopeNote = scope.label + ' 코스 ' + scope.meals + '끼 식단을 실시간으로 계산했어요. 영양소는 계획한 날 수로 나눈 일평균을 성인 1일 기준량과 비교해요. 주간 기록을 저장하면 지난주 기록이 누적돼요.';
+      if (isFullWeek) scopeNote = '현재 주 7일 식단(하루 3끼 · 21끼)을 실시간으로 계산한 값이에요. 주간 기록을 저장하면 지난주 기록이 누적돼요.';
+      else if (isMeal) scopeNote = '오늘 한 끼(1일 × 1끼) 식단을 실시간으로 계산했어요. 영양소는 한 끼 기준(성인 1일 기준량의 1/3)과 비교해요.';
+      else if (shape.days === 1) scopeNote = '오늘 하루 ' + shape.mpd + '끼 식단을 실시간으로 계산했어요. 영양소는 성인 1일 기준량' + (shape.mpd === 2 ? '의 2/3' : '') + '과 비교해요.';
+      else scopeNote = shape.days + '일 · 하루 ' + shape.mpd + '끼(' + shape.meals + '끼) 식단을 실시간으로 계산했어요. 영양소는 계획한 날 수로 나눈 일평균을 ' + (shape.mpd === 3 ? '성인 1일 기준량' : '성인 1일 기준량의 ' + targetPctTxt) + '과 비교해요. 주간 기록을 저장하면 지난주 기록이 누적돼요.';
     } else {
       scopeNote = '누적 기록 ' + savedCount + '주 + 현재 주 1주 = 실측 ' + recordedWeeks + '주 기준이에요. 기록이 없는 기간은 같은 페이스가 이어졌다고 가정한 예상치로만 표시하고, 지어낸 기록은 넣지 않아요.' +
-        (isFullWeek ? '' : ' (현재 주 식단은 ' + scope.label + ' 기준이라 영양은 하루 환산으로 반영했어요)');
+        (isFullWeek ? '' : ' (현재 주 식단은 ' + shape.short + ' 기준이라 영양은 하루 환산으로 반영했어요)');
     }
     document.getElementById('reportScopeNote').textContent = scopeNote;
 
@@ -2468,12 +2500,12 @@ body {
     var diagDisc = '일반 식품영양성분표 기준 추정치이며, 실제 영양 결핍 여부를 진단하는 내용이 아니에요.';
     var weekBudget = liveSnap.budget;
     var periodBudget = weekBudget * meta.weeks;
-    var scopeBudget = Math.round(weekBudget * scope.fracNum / scope.fracDen);
+    var scopeBudget = Math.round(weekBudget * shape.fracNum / shape.fracDen);
 
     if (plan.empty) {
       // v2.3: 제외 조건 때문에 만들 수 있는 메뉴가 없는 빈 식단 — NaN 없이 안전하게 0으로 표시
       document.getElementById('repSpendTotal').textContent = '0';
-      document.getElementById('repBudgetLbl').textContent = (isWeekPeriod && !isFullWeek) ? (scope.label + ' 예산 (주간의 ' + scope.fracTxt + ')') : '주간 예산';
+      document.getElementById('repBudgetLbl').textContent = (isWeekPeriod && !isFullWeek) ? shape.budgetLbl : '주간 예산';
       document.getElementById('repBudgetText').textContent = formatWon((isWeekPeriod && !isFullWeek) ? scopeBudget : periodBudget) + '원';
       spendBar.style.width = '0%';
       spendBar.className = 'bar-fill good';
@@ -2510,24 +2542,24 @@ body {
     var projNote;
 
     if (isWeekPeriod && !isFullWeek) {
-      // 기간 코스: 실제 먹는 양(사용량 원가) vs 그 기간 몫의 예산
+      // 기간 코스: 실제 먹는 양(사용량 원가) vs 그 기간 몫의 예산 (일수/7)
       var usage = Math.round(summary.sum.cost);
       var usdiff = scopeBudget - usage;
       document.getElementById('repSpendTotal').textContent = formatWon(usage);
-      document.getElementById('repBudgetLbl').textContent = scope.label + ' 예산 (주간의 ' + scope.fracTxt + ')';
+      document.getElementById('repBudgetLbl').textContent = shape.budgetLbl;
       document.getElementById('repBudgetText').textContent = formatWon(scopeBudget) + '원';
       spendBar.style.width = Math.min(100, Math.round(scopeBudget > 0 ? (usage / scopeBudget) * 100 : 0)) + '%';
       spendBar.className = 'bar-fill ' + (usage <= scopeBudget ? 'good' : 'over');
       document.getElementById('repSpendSub').textContent =
-        (usdiff >= 0 ? scope.label + ' 예산보다 ' + formatWon(usdiff) + '원 남아요' : scope.label + ' 예산보다 ' + formatWon(Math.abs(usdiff)) + '원 넘어요') +
-        ' · 사용량 원가 기준 (주간 예산 ' + formatWon(weekBudget) + '원의 ' + scope.fracTxt + ')';
+        (usdiff >= 0 ? shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원보다 ' + formatWon(usdiff) + '원 남아요' : shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원보다 ' + formatWon(Math.abs(usdiff)) + '원 넘어요') +
+        ' · 사용량 원가 기준' + (shape.days !== 7 ? ' (주간 예산 ' + formatWon(weekBudget) + '원의 ' + shape.fracTxt + ')' : '');
       document.getElementById('repSpendTags').innerHTML =
-        '<span class="tag blue">' + scope.badge + ' 사용량 원가 ' + formatWon(usage) + '원</span>' +
+        '<span class="tag blue">' + shape.badge + ' 사용량 원가 ' + formatWon(usage) + '원</span>' +
         '<span class="tag">장바구니 결제 예상 ' + formatWon(liveSnap.spend) + '원 (팩 단위)</span>' +
         (savedCount > 0
           ? '<span class="tag">누적 기록 ' + savedCount + '주 ' + formatWon(spendSaved) + '원</span>'
           : '<span class="tag">저장된 지난주 기록 없음</span>');
-      projNote = scope.label + ' 식단이 실제로 먹는 양(사용량 원가 ' + formatWon(usage) + '원)을 ' + scope.label + ' 예산 ' + formatWon(scopeBudget) + '원과 비교했어요. 장바구니 결제 예상액은 팩 단위(여러 끼 나눠 먹는 양 포함)라 ' + formatWon(liveSnap.spend) + '원이지만, 남는 재료는 다음 끼니에 이어서 써요.';
+      projNote = shape.short + ' 식단이 실제로 먹는 양(사용량 원가 ' + formatWon(usage) + '원)을 ' + shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원과 비교했어요. 장바구니 결제 예상액은 팩 단위(여러 끼 나눠 먹는 양 포함)라 ' + formatWon(liveSnap.spend) + '원이지만, 남는 재료는 다음 끼니에 이어서 써요.';
     } else if (isWeekPeriod) {
       document.getElementById('repSpendTotal').textContent = formatWon(sumSpend);
       document.getElementById('repBudgetLbl').textContent = '주간 예산';
@@ -2586,15 +2618,17 @@ body {
     var kcalPct = Math.round((kcalShown / kcalTarget) * 100);
     document.getElementById('repKcalAvg').textContent = formatWon(kcalShown);
     document.getElementById('repKcalLbl').textContent = isWeekPeriod
-      ? (isMeal ? '이 한 끼 칼로리' : (scope.key === '1day' ? '오늘 하루 칼로리' : '일평균 칼로리'))
+      ? (isMeal ? '이 한 끼 칼로리' : (shape.days === 1 ? '오늘 하루 칼로리' : '일평균 칼로리'))
       : '일평균 칼로리';
-    document.getElementById('repKcalTargetLbl').textContent = (isWeekPeriod && isMeal) ? '한 끼 기준 (1일의 1/3)' : '성인 1일 기준';
+    document.getElementById('repKcalTargetLbl').textContent = (isWeekPeriod && shape.mpd < 3)
+      ? (shape.mpd === 1 ? '한 끼 기준 (1일의 1/3)' : '하루 2끼 기준 (1일의 2/3)')
+      : '성인 1일 기준';
     document.getElementById('repKcalTargetVal').textContent = formatWon(Math.round(kcalTarget)) + 'kcal';
     var kcalSub;
     if (isWeekPeriod) {
-      if (isMeal) kcalSub = '한 끼 기준 ' + formatWon(Math.round(kcalTarget)) + 'kcal(2,000kcal의 1/3)의 ' + kcalPct + '% · 이 한 끼 ' + formatWon(kcalShown) + 'kcal';
-      else if (scope.key === '1day') kcalSub = '기준 2,000kcal의 ' + kcalPct + '% · 오늘 3끼 합계 ' + formatWon(Math.round(summary.sum.kcal)) + 'kcal';
-      else kcalSub = '기준 2,000kcal의 ' + kcalPct + '% · 누적 ' + plan.days.length + '일 합계 ' + formatWon(Math.round(summary.sum.kcal)) + 'kcal';
+      if (shape.mpd === 1) kcalSub = '한 끼 기준 ' + formatWon(Math.round(kcalTarget)) + 'kcal(2,000kcal의 1/3)의 ' + kcalPct + '% · ' + (shape.days === 1 ? '이 한 끼 ' : '하루 1끼 평균 ') + formatWon(kcalShown) + 'kcal';
+      else if (shape.days === 1) kcalSub = '기준 ' + formatWon(Math.round(kcalTarget)) + 'kcal의 ' + kcalPct + '% · 오늘 ' + shape.mpd + '끼 합계 ' + formatWon(Math.round(summary.sum.kcal)) + 'kcal';
+      else kcalSub = '기준 ' + formatWon(Math.round(kcalTarget)) + 'kcal의 ' + kcalPct + '% · 누적 ' + plan.days.length + '일 합계 ' + formatWon(Math.round(summary.sum.kcal)) + 'kcal';
     } else {
       kcalSub = '기준 2,000kcal의 ' + kcalPct + '% · 누적 ' + Math.round(pooledDays) + '일 합계 ' + formatWon(Math.round(pooledTotalKcal)) + 'kcal';
     }
@@ -2618,11 +2652,11 @@ body {
     });
     document.getElementById('repDayChartTitle').textContent = (isWeekPeriod && isMeal)
       ? '오늘의 한 끼 칼로리 (한 끼 기준 ' + formatWon(Math.round(kcalTarget)) + 'kcal)'
-      : ((isWeekPeriod && scope.key === '1day')
-          ? '오늘 하루 3끼 칼로리 (오늘은 진한 막대)'
+      : ((isWeekPeriod && shape.days === 1)
+          ? '오늘 하루 ' + shape.mpd + '끼 칼로리 (오늘은 진한 막대)'
           : ((isWeekPeriod && isFullWeek)
               ? '이번 주 7일 칼로리 (오늘은 진한 막대)'
-              : plan.days.length + '일 칼로리 (' + scope.short + ' · 오늘은 진한 막대)'));
+              : plan.days.length + '일 칼로리 (' + shape.short + ' · 오늘은 진한 막대)'));
 
     // ---- 영양소 달성률 ----
     // 주간 보기 = 현재 식단 기간 기준(1끼는 한 끼 기준, 1일은 하루 합계, 3·5·7일은 일평균)
@@ -2642,7 +2676,8 @@ body {
     });
     var nutScale = isWeekPeriod ? targetScale : 1;
     document.getElementById('repNutHead').textContent =
-      (isWeekPeriod && isMeal ? '한 끼 기준량 대비 (성인 1일 기준량의 1/3) · ' : '성인 1일 기준량 대비 · ') +
+      (isWeekPeriod && shape.mpd === 1 ? '한 끼 기준량 대비 (성인 1일 기준량의 1/3) · '
+        : (isWeekPeriod && shape.mpd === 2 ? '하루 2끼 기준량 대비 (성인 1일 기준량의 2/3) · ' : '성인 1일 기준량 대비 · ')) +
       NUTRIENTS.map(function (n) {
         return n.name + ' ' + fmtTargetNum(n.rda * nutScale) + n.unit + (n.dir === 'max' ? ' 이하' : '');
       }).join(' / ');
@@ -2678,21 +2713,22 @@ body {
 
     var diagBase = isWeekPeriod
       ? (isMeal ? '오늘 한 끼 기준(성인 1일 기준량의 1/3)으로, 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. ' + diagDisc
-        : (scope.key === '1day' ? '오늘 하루 3끼 합계 기준으로, 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. ' + diagDisc
-          : '이번 기간 일평균 기준으로 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. ' + diagDisc))
+        : (shape.days === 1 ? '오늘 하루 ' + shape.mpd + '끼 합계 기준' + (shape.mpd === 2 ? '(성인 1일 기준량의 2/3)' : '') + '으로, 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. ' + diagDisc
+          : '이번 기간 일평균 기준' + (shape.mpd === 2 ? '(하루 2끼 · 성인 1일 기준량의 2/3)' : (shape.mpd === 1 ? '(하루 1끼 · 성인 1일 기준량의 1/3)' : '')) + '으로 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. ' + diagDisc))
       : '이번 기간 일평균 기준으로 기준량의 80%에 못 미치는 영양소를 적은 편인 순서대로 최대 3개 골랐어요. (실측 ' + recordedWeeks + '주 평균) ' + diagDisc;
     document.getElementById('repDiagSub').textContent = diagBase;
 
-    var mealScale = isWeekPeriod && isMeal;
+    var mealScale = isWeekPeriod ? shape.mpd : 0; // 1=한 끼 기준, 2=하루 2끼 기준, 3·0=1일 기준 그대로
     var diagHtml = '';
     if (top.length === 0) {
-      diagHtml += '<div class="diag-card"><div class="diag-title">🎉 ' + (mealScale ? '오늘 이 한 끼는' : '이번 기간은') + ' 기준의 80% 이상을 고루 채웠어요!</div>' +
+      diagHtml += '<div class="diag-card"><div class="diag-title">🎉 ' + (mealScale === 1 ? '오늘 이 한 끼는' : (mealScale === 2 ? '오늘 하루 2끼는' : '이번 기간은')) + ' 기준의 80% 이상을 고루 채웠어요!</div>' +
         '<p class="diag-line">단백질·식이섬유·비타민D·철분까지 기준의 80% 이상이에요. 지금 식단 그대로 좋아요!</p></div>';
     } else {
       diagHtml += top.map(function (x) { return buildDiagCard(x.key, x.pct, mealScale); }).join('');
     }
     if (sodiumPct > 110) diagHtml += buildDiagCard('sodium', sodiumPct, mealScale);
     diagHtml += '<div class="disclaimer">※ ' + diagDisc + ' 식단은 참고용이니 질환이나 알레르기가 있으면 전문가와 상담하세요.</div>';
+    if (plan.goal === 'lowcarb') diagHtml += '<div class="disclaimer">🩺 저당·혈당 관리 (참고) 식단은 ' + LOWCARB_NOTE + '</div>';
     // v2.3: 식재료 장보기 링크는 안내 카드가 있을 때만 한 번 보여 줍니다
     if (top.length > 0 || sodiumPct > 110) {
       diagHtml += '<a class="shop-link" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin에서 식재료 찾아보기 →</a>';
@@ -2718,12 +2754,12 @@ body {
     document.getElementById('repWeekNote').textContent = (pool.length <= 1
       ? '아직 저장된 지난주 기록이 없어 현재 주 막대 1개만 있어요. 아래 「이번 주 기록 저장하기」를 누르면 매주 여기에 쌓여요.'
       : '막대는 주별 장바구니 예상 지출이에요. 진한 막대가 현재 주예요.') +
-      (!isFullWeek ? ' (현재 막대는 ' + scope.label + ' 장바구니 결제액 기준)' : '');
+      (!isFullWeek ? ' (현재 막대는 ' + shape.short + ' 장바구니 결제액 기준)' : '');
 
     // ---- 주간 기록 ----
     var savedCur = null;
     logs.forEach(function (l) { if (l.week === liveSnap.week) savedCur = l; });
-    var saveScopeNote = isFullWeek ? '' : ' (지금은 ' + scope.short + ' 기준으로 저장돼요)';
+    var saveScopeNote = isFullWeek ? '' : ' (지금은 ' + shape.short + ' 기준으로 저장돼요)';
     document.getElementById('saveWeekNote').textContent = savedCur
       ? '이번 주 기록이 저장돼 있어요 (' + fmtSavedAt(savedCur.savedAt) + ' 저장). 다시 누르면 최신 식단·영양·지출로 덮어써요.' + saveScopeNote
       : '누르면 이번 주 식단·영양·지출 요약이 저장돼 다음 주부터 월간·분기·연간 통계에 쌓여요.' + saveScopeNote;
@@ -2739,7 +2775,12 @@ body {
         row.className = 'log-row';
         var isCur = l.week === liveSnap.week;
         var goalInfo = l.goal && GOALS[l.goal] ? GOALS[l.goal].emoji + ' ' + GOALS[l.goal].label : '';
-        var scopeInfo = l.scope && SCOPES[l.scope] && l.scope !== '7days' ? ' · ' + SCOPES[l.scope].badge : '';
+        var scopeInfo = '';
+        if (l.planDays && l.mealsPerDay) {
+          if (!(l.planDays === 7 && l.mealsPerDay === 3)) scopeInfo = ' · ' + l.planDays + '일 × ' + l.mealsPerDay + '끼';
+        } else if (l.scope && l.scope !== '7days' && LEGACY_SCOPE_LABEL[l.scope]) {
+          scopeInfo = ' · ' + LEGACY_SCOPE_LABEL[l.scope];
+        }
         var kcalDay = l.daily && l.daily.kcal ? formatWon(l.daily.kcal) + 'kcal/일' : '-';
         row.innerHTML = '<div style="min-width:0;">' +
           '<div style="font-weight:600;">' + l.week + ' (' + (l.label || '') + ')' + (isCur ? ' <span class="tag blue">현재 주</span>' : '') + '</div>' +
@@ -2771,16 +2812,16 @@ body {
   function buildCopyText(cart) {
     var lc = getLunchCount();
     var cInfo = calcContainers(lc);
-    var scope = SCOPES[state.plan.scope] || SCOPES['7days'];
+    var shape = state.plan.shape || getPlanShape();
     if (state.plan.empty) {
-      return '[흰둥이의 초간단 식단 장바구니 · ' + scope.short + ']\n제외한 재료 때문에 만들 수 있는 메뉴가 없어 장바구니가 비어 있어요.\n제외 조건을 하나 이상 해제해 주세요.';
+      return '[흰둥이의 초간단 식단 장바구니 · ' + shape.short + ']\n제외한 재료 때문에 만들 수 있는 메뉴가 없어 장바구니가 비어 있어요.\n제외 조건을 하나 이상 해제해 주세요.';
     }
-    var lines = ['[흰둥이의 초간단 식단 예상 최저가 장바구니 (참고용) · ' + scope.short + ' · ' + cart.best.name + ']'];
+    var lines = ['[흰둥이의 초간단 식단 예상 최저가 장바구니 (참고용) · ' + shape.short + ' · ' + cart.best.name + ']'];
     lines.push('예상 결제액(배송비 포함 · 참고용): ' + formatWon(cart.best.total) + '원');
     lines.push('※ 네이버 판매처별 배송비·쿠팡 와우/로켓프레시 조건에 따라 실제 결제액은 달라질 수 있어요.');
-    lines.push('식단 기간: ' + scope.desc + ' · 사용량 원가 ' + formatWon(state.summary.sum.cost) + '원');
+    lines.push('식단 기간: ' + shape.desc + ' · 사용량 원가 ' + formatWon(state.summary.sum.cost) + '원');
     lines.push('주간 예산: ' + formatWon(getBudget()) + '원' +
-      (scope.key !== '7days' ? ' (' + scope.label + ' 예산 ' + formatWon(getScopeBudget()) + '원)' : '') +
+      (shape.days !== 7 ? ' (' + shape.budgetLbl + ' ' + formatWon(getScopeBudget()) + '원)' : '') +
       ' / 도시락: 주 ' + lc + '회 (' + cInfo.totalLabel + ')');
     lines.push('');
     if (cart.best.id === 'split') {
@@ -2840,16 +2881,36 @@ body {
     });
   });
 
-  // v2.1 식단 기간 칩 (식단 탭 상단 + 예산·도시락 탭)
-  ['scopeChipsTop', 'scopeChipsSetup'].forEach(function (id) {
+  // v2.4 일수·하루 끼니 칩 (식단 탭 컨트롤 스트립 + 예산·도시락 탭)
+  ['dayChips', 'dayChipsSetup'].forEach(function (id) {
     var wrap = document.getElementById(id);
     if (!wrap) return;
     var chips = wrap.querySelectorAll('.chip');
     for (var i = 0; i < chips.length; i++) {
       (function (chip) {
-        chip.addEventListener('click', function () { setScope(chip.getAttribute('data-scope')); });
+        chip.addEventListener('click', function () { setDays(parseInt(chip.getAttribute('data-days'), 10)); });
       })(chips[i]);
     }
+  });
+  ['mealChips', 'mealChipsSetup'].forEach(function (id) {
+    var wrap = document.getElementById(id);
+    if (!wrap) return;
+    var chips = wrap.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      (function (chip) {
+        chip.addEventListener('click', function () { setMealsPerDay(parseInt(chip.getAttribute('data-mpd'), 10)); });
+      })(chips[i]);
+    }
+  });
+
+  // v2.4: 예산·도시락 탭의 안내 카드 → 맨 위 예산 카드로 이동
+  var goBudgetBtn = document.getElementById('goBudgetBtn');
+  if (goBudgetBtn) goBudgetBtn.addEventListener('click', function () {
+    if (typeof window !== 'undefined' && window.scrollTo) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    var bi = document.getElementById('budgetMain');
+    if (bi) { try { bi.focus(); } catch (e) {} }
   });
 
   function reRollPlan() {
@@ -2911,16 +2972,6 @@ body {
     } else if (mainBudgetInput.blur) {
       mainBudgetInput.blur();
     }
-  });
-
-  document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
-    btn.addEventListener('click', function () { lsSet('ws_budget', btn.getAttribute('data-budget')); renderAll(); });
-  });
-
-  document.getElementById('budgetCustom').addEventListener('change', function (e) {
-    var v = parseInt(e.target.value, 10);
-    if (!isNaN(v) && v >= 10000) { lsSet('ws_budget', v); renderAll(); }
-    else e.target.value = getBudget();
   });
 
   document.getElementById('copyCartBtn').addEventListener('click', function () {
