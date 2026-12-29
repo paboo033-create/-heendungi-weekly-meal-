@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="v2.2">
 <title>흰둥이의 일주일 초간단 식단</title>
 <style>
 :root {
@@ -76,8 +77,8 @@ body {
   margin-bottom: 14px;
 }
 .hero-avatar {
-  width: 66px;
-  height: 66px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
   flex: 0 0 auto;
 }
@@ -291,6 +292,138 @@ body {
   font-size: 14px;
 }
 .scope-chip { font-weight: 600; }
+
+/* v2.2 메인 탭 예산 입력 히어로 카드 */
+.budget-hero {
+  border: 2px solid var(--accent);
+  background: linear-gradient(180deg, var(--accent-bg) 0%, var(--card) 58%);
+  padding: 14px 16px 12px;
+}
+.budget-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.budget-hero-avatar {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.budget-hero-copy { flex: 1; min-width: 0; }
+.budget-hero-title {
+  font-family: Jua, Pretendard, system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.budget-hero-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+.budget-hero-lbl {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.budget-hero-inputrow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.budget-hero-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  min-height: 56px;
+}
+.budget-hero-field:focus-within { box-shadow: 0 0 0 3px var(--accent-bg); }
+.budget-hero-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 34px 0 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.budget-hero-input::-webkit-outer-spin-button,
+.budget-hero-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.budget-hero-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.budget-hero-unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.budget-hero-apply {
+  appearance: none;
+  border: 0;
+  border-radius: 16px;
+  min-height: 56px;
+  min-width: 60px;
+  padding: 0 14px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: transform 120ms ease-out, opacity 140ms ease-out;
+}
+.budget-hero-apply:active { transform: scale(.96); }
+.budget-hero-quick {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.budget-hero-quick .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.budget-hero-live {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.budget-hero-divider {
+  height: 1px;
+  background: var(--fill);
+  margin: 12px 0 10px;
+}
 
 .goal-grid {
   display: grid;
@@ -782,7 +915,31 @@ body {
 
   <!-- 식단 -->
   <section class="panel active" id="panel-plan">
-    <div class="card" style="padding:12px 14px;">
+    <div class="card budget-hero" id="budgetHeroCard">
+      <div class="budget-hero-top">
+        <img class="budget-hero-avatar" src="heendungi.png" alt="흰둥이">
+        <div class="budget-hero-copy">
+          <div class="budget-hero-title">💰 예산만 입력하면 다 계산해 줘요!</div>
+          <div class="budget-hero-sub">원하는 주간 식비만 넣으면 식단·장바구니·도시락·영양까지 자동 계산</div>
+        </div>
+      </div>
+      <label class="budget-hero-lbl" for="budgetMain" id="mainBudgetLbl">주간 예산 (7일 기준)</label>
+      <div class="budget-hero-inputrow">
+        <div class="budget-hero-field">
+          <input class="budget-hero-input" id="budgetMain" type="number" min="10000" max="300000" step="1000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="주간 식비 예산 (원)">
+          <span class="budget-hero-unit">원</span>
+        </div>
+        <button class="budget-hero-apply" id="budgetMainApply" type="button">적용</button>
+      </div>
+      <div class="chip-row budget-hero-quick" id="budgetMainChips" role="group" aria-label="예산 빠른 선택">
+        <button class="chip" data-budget="10000" type="button">1만</button>
+        <button class="chip" data-budget="20000" type="button">2만</button>
+        <button class="chip" data-budget="30000" type="button">3만</button>
+        <button class="chip" data-budget="50000" type="button">5만</button>
+        <button class="chip" data-budget="70000" type="button">7만</button>
+      </div>
+      <div class="budget-hero-live" id="mainBudgetLive"></div>
+      <div class="budget-hero-divider"></div>
       <div class="scope-strip-head">
         <span class="small" style="font-weight:700;color:var(--text);">식단 기간</span>
         <span class="tag blue" id="scopeTopBadge">7일 풀코스 · 21끼</span>
@@ -1989,6 +2146,51 @@ body {
     });
   }
 
+  // ---- v2.2: 메인 탭 예산 히어로 ↔ 예산·도시락 탭 예산 동기화 ----
+  function applyBudgetValue(raw) {
+    var v = parseInt(raw, 10);
+    if (isNaN(v) || v < 10000) return false;
+    if (v > 300000) v = 300000;
+    lsSet('ws_budget', v);
+    renderAll();
+    return true;
+  }
+
+  function syncBudgetControls() {
+    var budget = getBudget();
+    var scope = getScope();
+    var isWeek = scope.key === '7days';
+    var scopeBudget = getScopeBudget();
+
+    var lbl = document.getElementById('mainBudgetLbl');
+    if (lbl) lbl.textContent = isWeek
+      ? '주간 예산 (7일 기준)'
+      : '주간 예산 (7일 기준) · 지금 ' + scope.label + ' 기준 적용';
+
+    var live = document.getElementById('mainBudgetLive');
+    if (live) {
+      var usageTxt = '으로 자동 계산 중!';
+      if (state.summary) usageTxt = ' · 사용량 원가 ' + formatWon(Math.round(state.summary.sum.cost)) + '원으로 자동 계산 중!';
+      if (isWeek) {
+        live.textContent = '주간 ' + formatWon(budget) + '원 기준 → 하루 ' + formatWon(Math.round(budget / 7)) + '원 · 1끼 ' + formatWon(Math.round(budget / 21)) + '원' + usageTxt;
+      } else {
+        live.textContent = '주간 ' + formatWon(budget) + '원 기준 → 지금 ' + scope.label + ' 몫 ' + formatWon(scopeBudget) + '원 (' + scope.fracTxt + ')' + usageTxt;
+      }
+    }
+
+    var minput = document.getElementById('budgetMain');
+    if (minput && document.activeElement !== minput) minput.value = budget;
+    document.querySelectorAll('#budgetMainChips .chip').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
+    });
+
+    document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
+    });
+    var input = document.getElementById('budgetCustom');
+    if (input && document.activeElement !== input) input.value = budget;
+  }
+
   function setScope(key) {
     if (!SCOPES[key] || key === getScopeKey()) return;
     var beforeLc = getLunchCount();
@@ -2048,12 +2250,7 @@ body {
       ? (cap === 0 ? '지금은 ' + scope.label + ' 식단이라 도시락 용기 세트는 빠져요' : '도시락 횟수를 2회 이상 선택하면 켤 수 있어요')
       : '예상 약 ' + formatWon(cInfo.estNaver) + '~' + formatWon(cInfo.estCoupang) + '원 (초기 1회 구매)';
 
-    var budget = getBudget();
-    document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
-      btn.classList.toggle('active', parseInt(btn.getAttribute('data-budget'), 10) === budget);
-    });
-    var input = document.getElementById('budgetCustom');
-    if (document.activeElement !== input) input.value = budget;
+    syncBudgetControls();
 
     var ec = document.getElementById('excludeChips');
     ec.innerHTML = '';
@@ -2521,6 +2718,30 @@ body {
     renderAll();
   });
 
+  // v2.2 메인 탭 예산 입력·빠른 선택 칩 (ws_budget을 예산·도시락 탭과 양방향 동기화)
+  document.querySelectorAll('#budgetMainChips .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () { lsSet('ws_budget', btn.getAttribute('data-budget')); renderAll(); });
+  });
+  var mainBudgetInput = document.getElementById('budgetMain');
+  mainBudgetInput.addEventListener('input', function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 10000) {
+      if (v > 300000) v = 300000;
+      lsSet('ws_budget', v);
+      renderAll();
+    }
+  });
+  mainBudgetInput.addEventListener('change', function (e) {
+    if (!applyBudgetValue(e.target.value)) e.target.value = getBudget();
+  });
+  document.getElementById('budgetMainApply').addEventListener('click', function () {
+    if (!applyBudgetValue(mainBudgetInput.value)) {
+      mainBudgetInput.value = getBudget();
+    } else if (mainBudgetInput.blur) {
+      mainBudgetInput.blur();
+    }
+  });
+
   document.querySelectorAll('#budgetChips .chip').forEach(function (btn) {
     btn.addEventListener('click', function () { lsSet('ws_budget', btn.getAttribute('data-budget')); renderAll(); });
   });
@@ -2528,6 +2749,7 @@ body {
   document.getElementById('budgetCustom').addEventListener('change', function (e) {
     var v = parseInt(e.target.value, 10);
     if (!isNaN(v) && v >= 10000) { lsSet('ws_budget', v); renderAll(); }
+    else e.target.value = getBudget();
   });
 
   document.getElementById('copyCartBtn').addEventListener('click', function () {
