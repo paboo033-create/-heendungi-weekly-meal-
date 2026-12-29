@@ -1,11 +1,23 @@
-# 흰둥이의 일주일 초간단 식단
+# 흰둥이 초간단 식단
 
-**라이브 사이트:** https://paboo033-create.github.io/-heendungi-weekly-meal-/
+**라이브 사이트:** https://paboo033-create.github.io/-heendungi-weekly-meal/
 
 예산에 맞춰 식단을 짜고, 도시락 용기 개수까지 계산해 주는 무료 웹 페이지입니다.
 **일수(1·3·5·7일) × 하루 끼니(1·2·3끼)** 를 고르면 식단·장바구니·리포트가 모두 그 기준에 맞춰 바뀌고, 쿠팡·네이버 배송비까지 포함한 **예상 최저가(참고용)** 구매 조합과 영양 리포트·이번 식단에서 적은 편인 영양소 참고 안내까지 한눈에 볼 수 있어요.
 
-## 주요 기능 (v2.5)
+## v2.6 변경점 — 데이터 외부 JSON 분리 · 브랜드명 통일
+
+- **브랜드명:** 「흰둥이 초간단 식단」 (부제 `1끼~일주일 예산·주방 맞춤`) — `<title>` · `og:title` · 화면 제목에 통일. 레이아웃/CSS/계산 규칙은 v2.5.1 그대로예요.
+- **데이터 분리 (`data/`):**
+  - `data/skus.json` — SKU 12종의 단일 원천(이름·쿠팡/네이버 가격·`packSize`·`countUnit`·`packLabel`·메모·`shortName`·`excludeLabel`·`pantry`), 제외 재료 순서(`excludeOrder`), 배송비/무료배송 기준(`delivery`: 쿠팡 일반 19,800원 · 와우 로켓프레시 15,000원 참고값 · 네이버 30,000원 · 기본 배송비 3,000원), 도시락 용기 세트 가격표(`containers`).
+  - `data/recipes_core.json` — 검증된 레시피 21선(id·title·time·slots·tags·need·영양·yt·prep·lunchBox·liquid·steps)과 유튜브 쇼츠 링크(`yt`).
+  - 가격·레시피를 고칠 때는 `data/*.json`만 수정하면 앱 전체(단가·장바구니·사용량 원가·예산 최적화)에 그대로 반영됩니다. 단가 단일 원천(`쿠팡 팩 가격 ÷ packSize`)이라 장바구니 결제액과 사용량 원가가 어긋나지 않아요.
+- **비동기 로딩 + 안전한 실패 처리:** 웹 `index.html`은 시작 시 `./data/skus.json` · `./data/recipes_core.json`을 `fetch()` + `Promise.all`로 불러오고, 그동안 로딩 화면(`#dataGate`)을 보여 줍니다. 실패하면 「식단 데이터를 불러오지 못했어요」 안내와 **다시 불러오기** 버튼(`#dataRetryBtn`)이 나와요.
+- **Pickle 미니앱 호환 (단일 파일 유지):** `scripts/sync_miniapp.py`가 웹 `index.html` + `data/*.json`에서 같은 데이터를 `window.__EMBEDDED_DATA__`로 주입한 미니앱 사본(`mini-apps/weekly-simple-meal/index.html`)을 만듭니다. 미니앱은 오프라인에서도 fetch 없이 즉시 실행되고, 웹 `index.html`에는 데이터를 넣지 않습니다.
+  - 사용: `python3 scripts/sync_miniapp.py` (데이터 수정 후 미니앱 반영용) → `mini-app update <id> --file mini-apps/weekly-simple-meal/index.html --seen <marker>`
+- **`_headers`:** Cloudflare Pages용 캐시·보안 헤더(`data/*.json` 5분 캐시, `index.html` 재검증, `heendungi.png` 7일 캐시, `nosniff`·`X-Frame-Options` 등). GitHub Pages는 이 파일을 읽지 않습니다.
+
+## 주요 기능 (v2.5 → v2.6 유지)
 
 - **예산 반응형 식단 재최적화 (v2.5 신규)**: 예산을 바꾸면(입력 후 적용·빠른 선택 칩 1만~7만) 식단 메뉴·장바구니 재료·예상 결제액·사용량 원가가 **바로 다시 계산**됩니다.
   - 현재 구성의 예상 결제액(팩 단위)이나 사용량 원가가 기간 예산(7일은 주간 예산, 그 밖에는 주간 예산 × 일수/7)을 넘으면, 제외 재료를 지킨 채 가능한 재료 조합(부분집합)을 모두 살펴 **예산 안에 들어오는 조합 중 목표 점수·다양성이 가장 좋은 식단**을 결정적으로 고릅니다(같은 재료를 여러 끼니에 나눠 쓰는 SKU 공유 우선).

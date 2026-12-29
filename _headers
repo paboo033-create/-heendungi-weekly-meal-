@@ -1,0 +1,24 @@
+# 흰둥이 초간단 식단 — Cloudflare Pages 응답 헤더 (v2.6)
+# 데이터(skus.json · recipes_core.json)는 짧게 캐시해 시세·레시피 수정이 빨리 반영되게 하고,
+# HTML 껍데기는 항상 재검증, 흰둥이 이미지는 길게 캐시합니다.
+# (GitHub Pages 는 _headers 를 읽지 않으므로 Pages 배포 시에만 적용됩니다.)
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# 외부 JSON 데이터 — 짧은 캐시 (5분) 로 가격·레시피 수정이 빠르게 반영
+/data/*.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=60
+
+# 웹 껍데기 HTML — 항상 최신 버전 재검증
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 흰둥이 마스코트 이미지 — 7일 캐시
+/heendungi.png
+  Cache-Control: public, max-age=604800

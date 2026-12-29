@@ -1,0 +1,212 @@
+{
+  "schemaVersion": "2.6",
+  "currency": "KRW",
+  "surveyDate": "2026-12-29",
+  "description": "흰둥이 초간단 식단 — SKU·시세·배송비·도시락 용기 단가 단일 원천 데이터 (v2.6)",
+  "items": {
+    "eggs": {
+      "name": "특란 30구",
+      "unit": "1판",
+      "coupang": 8080,
+      "naver": 10900,
+      "packSize": 30,
+      "countUnit": "개",
+      "packLabel": "30개/판",
+      "note": "곰곰/농수산 · 모든 요리의 기본 단백질",
+      "shortName": "계란",
+      "excludeLabel": null,
+      "pantry": false
+    },
+    "tofu": {
+      "name": "연두부/순두부 3봉",
+      "unit": "350g×3",
+      "coupang": 2700,
+      "naver": 6150,
+      "packSize": 3,
+      "countUnit": "봉",
+      "packLabel": "3봉/팩",
+      "note": "계란찜·덮밥용 (로켓프레시)",
+      "shortName": "두부",
+      "excludeLabel": "두부",
+      "pantry": false
+    },
+    "enoki": {
+      "name": "팽이버섯 3봉",
+      "unit": "150g×3",
+      "coupang": 1930,
+      "naver": 7020,
+      "packSize": 3,
+      "countUnit": "봉",
+      "packLabel": "3봉/팩",
+      "note": "가성비 식감 담당 (로켓프레시)",
+      "shortName": "팽이버섯",
+      "excludeLabel": "팽이버섯",
+      "pantry": false
+    },
+    "onion": {
+      "name": "양파 1kg",
+      "unit": "1망",
+      "coupang": 2380,
+      "naver": 4600,
+      "packSize": 5,
+      "countUnit": "개",
+      "packLabel": "5개/1kg(개당 200g)",
+      "note": "볶음밥·덮밥 베이스",
+      "shortName": "양파",
+      "excludeLabel": "양파",
+      "pantry": false
+    },
+    "tuna": {
+      "name": "살코기 참치 100g×4캔",
+      "unit": "1묶음",
+      "coupang": 9120,
+      "naver": 10950,
+      "packSize": 4,
+      "countUnit": "캔",
+      "packLabel": "4캔/묶음",
+      "note": "상온 보관·도시락용 (시세 변동 주의)",
+      "shortName": "참치",
+      "excludeLabel": "참치",
+      "pantry": false
+    },
+    "seaweed": {
+      "name": "조미김 16봉",
+      "unit": "1팩",
+      "coupang": 5980,
+      "naver": 7170,
+      "packSize": 16,
+      "countUnit": "봉",
+      "packLabel": "16봉/팩",
+      "note": "김밥·주먹밥·계란밥",
+      "shortName": "김",
+      "excludeLabel": "김",
+      "pantry": false
+    },
+    "oats": {
+      "name": "퀵오트밀 500g",
+      "unit": "1봉",
+      "coupang": 3900,
+      "naver": 5080,
+      "packSize": 500,
+      "countUnit": "g",
+      "packLabel": "500g/봉",
+      "note": "3분 계란죽·아침용",
+      "shortName": "오트밀",
+      "excludeLabel": "오트밀",
+      "pantry": false
+    },
+    "bread": {
+      "name": "식빵 1봉",
+      "unit": "우유식빵 330g",
+      "coupang": 2180,
+      "naver": 4580,
+      "packSize": 8,
+      "countUnit": "장",
+      "packLabel": "8장/봉",
+      "note": "길거리 계란빵·토스트",
+      "shortName": "식빵",
+      "excludeLabel": null,
+      "pantry": false
+    },
+    "cabbage": {
+      "name": "양배추 1/2통",
+      "unit": "1/2통",
+      "coupang": 1600,
+      "naver": 3200,
+      "packSize": 0.5,
+      "countUnit": "통",
+      "packLabel": "1/2통/팩(1/4통×2)",
+      "note": "1통 분할 기준 · 샐러드·덮밥",
+      "shortName": "양배추",
+      "excludeLabel": "양배추",
+      "pantry": false
+    },
+    "spam": {
+      "name": "런천미트 200g",
+      "unit": "1캔",
+      "coupang": 1890,
+      "naver": 3800,
+      "packSize": 200,
+      "countUnit": "g",
+      "packLabel": "200g/캔",
+      "note": "스팸마요·도시락",
+      "shortName": "런천미트",
+      "excludeLabel": "햄/스팸",
+      "pantry": false
+    },
+    "soysauce": {
+      "name": "양조간장 500mL",
+      "unit": "기본양념",
+      "coupang": 4900,
+      "naver": 6780,
+      "packSize": 500,
+      "countUnit": "mL",
+      "packLabel": "500mL/병",
+      "note": "집에 있으면 체크 해제 · 사용량 원가에서는 제외",
+      "shortName": "간장",
+      "excludeLabel": null,
+      "pantry": true
+    },
+    "rice": {
+      "name": "즉석밥 210g×12",
+      "unit": "기본주식",
+      "coupang": 13700,
+      "naver": 13660,
+      "packSize": 12,
+      "countUnit": "개",
+      "packLabel": "12개/팩",
+      "note": "집에 쌀 있으면 해제",
+      "shortName": "밥",
+      "excludeLabel": null,
+      "pantry": false
+    }
+  },
+  "excludeOrder": [
+    "enoki",
+    "tofu",
+    "tuna",
+    "spam",
+    "oats",
+    "seaweed",
+    "cabbage",
+    "onion"
+  ],
+  "delivery": {
+    "coupang": {
+      "freeShipThreshold": 19800,
+      "wowRocketFreshThreshold": 15000,
+      "note": "일반 로켓배송 19,800원 이상 무료 · 로켓프레시는 와우 전용 15,000원 기준(안내용, 예상 결제액 계산에는 미적용)"
+    },
+    "naver": {
+      "freeShipThreshold": 30000,
+      "note": "네이버 묶음배송 30,000원 이상 무료 (판매처별 단품 배송비 보수 기준)"
+    },
+    "defaultShipFee": 3000
+  },
+  "containers": {
+    "namePrefix": "도시락 밀폐용기 세트",
+    "unit": "초기 1회",
+    "minMainCap": 2,
+    "subThreshold": 2,
+    "subCount": 1,
+    "subLabel": "소형",
+    "pricingTiers": [
+      {
+        "maxTotal": 3,
+        "coupang": 7980,
+        "naver": 9800
+      },
+      {
+        "maxTotal": 5,
+        "coupang": 12900,
+        "naver": 12400
+      },
+      {
+        "maxTotal": null,
+        "coupang": 15900,
+        "naver": 14900
+      }
+    ],
+    "noteTemplate": "750mL 전자레인지용 기준 · 교대 세척이면 최소 {minMain}개만 있어도 OK"
+  }
+}

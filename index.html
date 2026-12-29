@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.5.1">
-<title>흰둥이의 일주일 초간단 식단</title>
+<meta name="app-version" content="v2.6.0">
+<title>흰둥이 초간단 식단</title>
 <meta name="description" content="예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="흰둥이의 일주일 초간단 식단">
+<meta property="og:title" content="흰둥이 초간단 식단">
 <meta property="og:description" content="예산만 넣으면 1끼~7일 식단 + 장보기 예상 최저가 + 도시락 그릇 수 자동 계산! (무료)">
 <meta property="og:url" content="https://paboo033-create.github.io/-heendungi-weekly-meal-/">
 <meta property="og:image" content="https://paboo033-create.github.io/-heendungi-weekly-meal-/heendungi.png">
@@ -946,18 +946,52 @@ body {
 .reality-title { font-size: 15px; font-weight: 700; color: var(--amber); line-height: 1.35; }
 .reality-line { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--text); }
 .reality-line b { font-weight: 700; }
+
+/* v2.6: 외부 JSON 데이터 로딩 상태 · 오류 안내 */
+[hidden] { display: none !important; }
+.data-gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.data-gate-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--card);
+  border: 1px solid var(--fill);
+  border-radius: 20px;
+  padding: 28px 20px;
+  text-align: center;
+}
+.data-gate-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px;
+  border: 3px solid var(--fill);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: dataGateSpin .9s linear infinite;
+}
+@keyframes dataGateSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .data-gate-spinner { animation: none; } }
+.data-gate-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
+.data-gate-text { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+.data-gate-card .btn { margin-top: 16px; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="appWrap" hidden>
 
   <!-- v2.4 통합 히어로 카드: 흰둥이 1명 · 예산 입력 · 실시간 결과 한 줄 -->
   <header class="card hero-card" id="heroCard">
     <div class="hero-top">
       <img class="hero-avatar" src="heendungi.png" alt="흰둥이">
       <div class="hero-copy">
-        <h1 class="hero-title">흰둥이의 일주일 초간단 식단</h1>
-        <p class="hero-sub">예산만 입력하면 다 계산해 줘요!</p>
+        <h1 class="hero-title">흰둥이 초간단 식단</h1>
+        <p class="hero-sub">1끼~일주일 예산·주방 맞춤</p>
       </div>
     </div>
     <div class="hero-budget-row">
@@ -1251,49 +1285,27 @@ body {
   </section>
 </div>
 
+<!-- v2.6: 외부 JSON(data/skus.json · data/recipes_core.json) 로딩 상태 · 실패 시 다시 불러오기 -->
+<div class="data-gate" id="dataGate" role="status" aria-live="polite">
+  <div class="data-gate-card">
+    <div class="data-gate-spinner" id="dataGateSpinner" aria-hidden="true"></div>
+    <p class="data-gate-title">흰둥이 초간단 식단</p>
+    <p class="data-gate-text" id="dataGateText">식단 데이터를 불러오는 중이에요…</p>
+    <button class="btn primary" id="dataRetryBtn" type="button" hidden>다시 불러오기</button>
+  </div>
+</div>
+
 <script>
 (function () {
-  var YT = {
-    sundubu: 'https://youtube.com/shorts/kkZxuSR4UxI',
-    enoki: 'https://youtube.com/shorts/xZgMNpIzpFI',
-    oatmeal: 'https://youtube.com/shorts/C4392RC79A8',
-    eggbread: 'https://youtube.com/shorts/RLx0x63xI6w',
-    soy: 'https://youtube.com/shorts/sDUnmcxs5r0',
-    eggbowl: 'https://youtube.com/shorts/B0YvKBlaIuk'
-  };
-
-  var ITEMS = {
-    eggs:     { name: '특란 30구', unit: '1판', coupang: 8080, naver: 10900, packSize: 30, countUnit: '개', packLabel: '30개/판', note: '곰곰/농수산 · 모든 요리의 기본 단백질' },
-    tofu:     { name: '연두부/순두부 3봉', unit: '350g×3', coupang: 2700, naver: 6150, packSize: 3, countUnit: '봉', packLabel: '3봉/팩', note: '계란찜·덮밥용 (로켓프레시)' },
-    enoki:    { name: '팽이버섯 3봉', unit: '150g×3', coupang: 1930, naver: 7020, packSize: 3, countUnit: '봉', packLabel: '3봉/팩', note: '가성비 식감 담당 (로켓프레시)' },
-    onion:    { name: '양파 1kg', unit: '1망', coupang: 2380, naver: 4600, packSize: 5, countUnit: '개', packLabel: '5개/1kg(개당 200g)', note: '볶음밥·덮밥 베이스' },
-    tuna:     { name: '살코기 참치 100g×4캔', unit: '1묶음', coupang: 9120, naver: 10950, packSize: 4, countUnit: '캔', packLabel: '4캔/묶음', note: '상온 보관·도시락용 (시세 변동 주의)' },
-    seaweed:  { name: '조미김 16봉', unit: '1팩', coupang: 5980, naver: 7170, packSize: 16, countUnit: '봉', packLabel: '16봉/팩', note: '김밥·주먹밥·계란밥' },
-    oats:     { name: '퀵오트밀 500g', unit: '1봉', coupang: 3900, naver: 5080, packSize: 500, countUnit: 'g', packLabel: '500g/봉', note: '3분 계란죽·아침용' },
-    bread:    { name: '식빵 1봉', unit: '우유식빵 330g', coupang: 2180, naver: 4580, packSize: 8, countUnit: '장', packLabel: '8장/봉', note: '길거리 계란빵·토스트' },
-    cabbage:  { name: '양배추 1/2통', unit: '1/2통', coupang: 1600, naver: 3200, packSize: 0.5, countUnit: '통', packLabel: '1/2통/팩(1/4통×2)', note: '1통 분할 기준 · 샐러드·덮밥' },
-    spam:     { name: '런천미트 200g', unit: '1캔', coupang: 1890, naver: 3800, packSize: 200, countUnit: 'g', packLabel: '200g/캔', note: '스팸마요·도시락' },
-    soysauce: { name: '양조간장 500mL', unit: '기본양념', coupang: 4900, naver: 6780, packSize: 500, countUnit: 'mL', packLabel: '500mL/병', note: '집에 있으면 체크 해제 · 사용량 원가에서는 제외' },
-    rice:     { name: '즉석밥 210g×12', unit: '기본주식', coupang: 13700, naver: 13660, packSize: 12, countUnit: '개', packLabel: '12개/팩', note: '집에 쌀 있으면 해제' }
-  };
-  // v2.5.1: 기본 양념은 사용량 원가(실제 먹는 양) 계산에서 제외 (장바구니 구매 목록에는 그대로 포함)
-  var PANTRY_KEYS = { soysauce: true };
-
-  var SHORT_NAMES = {
-    eggs: '계란', tofu: '두부', enoki: '팽이버섯', onion: '양파', tuna: '참치', seaweed: '김',
-    oats: '오트밀', bread: '식빵', cabbage: '양배추', spam: '런천미트', soysauce: '간장', rice: '밥'
-  };
-
-  var EXCLUDE_OPTIONS = [
-    { key: 'enoki', label: '팽이버섯' },
-    { key: 'tofu', label: '두부' },
-    { key: 'tuna', label: '참치' },
-    { key: 'spam', label: '햄/스팸' },
-    { key: 'oats', label: '오트밀' },
-    { key: 'seaweed', label: '김' },
-    { key: 'cabbage', label: '양배추' },
-    { key: 'onion', label: '양파' }
-  ];
+  // ---- v2.6: 외부 JSON 데이터 (data/skus.json · data/recipes_core.json) ----
+  //   웹: fetch()로 불러와 applyData() 주입 · Pickle 미니앱: window.__EMBEDDED_DATA__ 즉시 주입
+  var YT = {};
+  var ITEMS = {};
+  var PANTRY_KEYS = {};
+  var SHORT_NAMES = {};
+  var EXCLUDE_OPTIONS = [];
+  var CONTAINERS = null;
+  var DATA_LOADED = false;
 
   // ---- v2.4 목표 프리셋 (5종: 극한 절약 · 일반식 · 다이어트 · 고단백 · 저당·혈당 관리(참고)) ----
   var GOALS = {
@@ -1331,76 +1343,12 @@ body {
   // ---- 초간단 레시피 풀 (21종) · 영양은 1인분 기준 일반 식품영양성분표 기반 추정치 ----
   // v2.5.1: need = 1인분당 실제 소비량(개·봉·캔·g·mL) — 사용량 원가와 장바구니 묶음 수를 여기서 직접 계산합니다.
   //   사용량 원가 = Σ (쿠팡 팩 가격 ÷ 팩 수량 × need) · 기본 양념(간장)은 사용량 원가에서 제외
-  var RECIPES = [
-    { id: 'oatmeal', title: '전자레인지 3분 오트밀 계란죽', time: '3분', slots: ['b'], tags: ['oats', 'eggs'], need: { oats: 40, eggs: 2 },
-      kcal: 330, protein: 20, carbs: 34, fat: 13, fiber: 4.5, vitD: 12, iron: 28, sodium: 480, yt: 'oatmeal', prep: false, lunchBox: false, liquid: false,
-      steps: ['그릇에 오트밀 40g, 물 100mL, 계란 2개를 넣고 섞어요.', '소금 1/3작은술을 넣고 랩 씌워 전자레인지 3분 돌려요.', '참기름 한 방울 둘러 바로 드세요.'] },
-    { id: 'eggbread', title: '식빵 1장 전자레인지 길거리 계란빵', time: '2분', slots: ['b'], tags: ['bread', 'eggs'], need: { bread: 1, eggs: 1 },
-      kcal: 220, protein: 10, carbs: 26, fat: 8, fiber: 1, vitD: 8, iron: 14, sodium: 420, yt: 'eggbread', prep: false, lunchBox: false, liquid: false,
-      steps: ['컵이나 작은 그릇에 식빵 1장을 깔고 가운데를 살짝 눌러요.', '계란 1개를 깨뜨려 노른자를 포크로 2~3번 찔러요.', '소금 한 꼬집 넣고 전자레인지 1분 20~30초 돌려요.'] },
-    { id: 'toast_egg', title: '계란 토스트 (식빵 + 계란)', time: '5분', slots: ['b'], tags: ['bread', 'eggs'], need: { bread: 2, eggs: 1 },
-      kcal: 380, protein: 14, carbs: 26, fat: 18, fiber: 1, vitD: 9, iron: 19, sodium: 560, yt: null, prep: false, lunchBox: false, liquid: false,
-      steps: ['달군 팬에 계란 1개를 풀거나 프라이로 익혀요.', '식빵을 살짝 구워 계란을 끼워요.', '케첩이나 소금 약간으로 마무리해요.'] },
-    { id: 'spam_toast', title: '스팸 계란 토스트', time: '6분', slots: ['b'], tags: ['bread', 'spam', 'eggs'], need: { bread: 1, spam: 60, eggs: 1 },
-      kcal: 450, protein: 18, carbs: 26, fat: 24, fiber: 1, vitD: 9, iron: 17, sodium: 1150, yt: null, prep: false, lunchBox: false, liquid: false,
-      steps: ['식빵을 구워 두고, 스팸 60g을 얇게 썰어 팬에 노릇하게 구워요.', '계란 1개를 스팸 옆에 함께 부쳐요.', '식빵 위에 스팸과 계란을 올리고 케첩·후추 약간으로 마무리해요.'] },
-    { id: 'sundubu_egg', title: '초간단 순두부 계란찜 + 밥', time: '8분', slots: ['b', 'l', 'd'], tags: ['tofu', 'eggs', 'rice'], need: { tofu: 1, eggs: 2, rice: 1 },
-      kcal: 450, protein: 24, carbs: 50, fat: 16, fiber: 2.5, vitD: 18, iron: 30, sodium: 820, yt: 'sundubu', prep: true, lunchBox: false, liquid: true,
-      steps: ['내열 용기에 순두부 1봉과 계란 2개, 물 2큰술을 풀어요.', '국간장/소금으로 간한 뒤 랩에 구멍 내고 전자레인지 5~6분 돌려요.', '따뜻한 밥과 함께 드세요. 도시락이면 서브통(300mL)에 따로 담아요.'] },
-    { id: 'eggbowl', title: '간장 계란밥 + 조미김', time: '5분', slots: ['l', 'd'], tags: ['eggs', 'seaweed', 'rice', 'soysauce'], need: { eggs: 2, seaweed: 1, rice: 1, soysauce: 15 },
-      kcal: 520, protein: 20, carbs: 68, fat: 18, fiber: 1.3, vitD: 12, iron: 22, sodium: 980, yt: 'eggbowl', prep: false, lunchBox: true, liquid: false,
-      steps: ['따뜻한 밥에 계란 프라이 2개를 올려요.', '간장 1큰술과 참기름 약간을 넣어 비벼요.', '조미김 부숴 올려 완성해요.'] },
-    { id: 'simple_egg_rice', title: '간장 계란밥 (김 없이)', time: '4분', slots: ['l', 'd'], tags: ['eggs', 'rice', 'soysauce'], need: { eggs: 2, rice: 1, soysauce: 15 },
-      kcal: 480, protein: 17, carbs: 66, fat: 16, fiber: 1, vitD: 10, iron: 18, sodium: 900, yt: 'eggbowl', prep: false, lunchBox: true, liquid: false,
-      steps: ['따뜻한 밥에 계란 1~2개를 올려요.', '간장 1큰술과 참기름 약간으로 비벼요.', '후추 한 꼬집 올리면 간단히 끝!'] },
-    { id: 'enoki_bowl', title: '굴소스 팽이버섯 계란덮밥', time: '10분', slots: ['l', 'd'], tags: ['enoki', 'eggs', 'soysauce', 'rice'], need: { enoki: 1, eggs: 2, soysauce: 15, rice: 1 },
-      kcal: 540, protein: 21, carbs: 68, fat: 18, fiber: 2.5, vitD: 12, iron: 22, sodium: 1050, yt: 'enoki', prep: true, lunchBox: true, liquid: false,
-      steps: ['간장 1 : 굴소스 1 : 물 3큰술을 섞어 소스를 만들어요.', '팽이버섯 1봉지와 소스를 넣고 약불 뚜껑 덮어 3~5분 익혀요.', '계란을 풀어 넣고 반쯤 익으면 밥 위에 올려요. 도시락이면 2인분으로 만들어요.'] },
-    { id: 'tuna_fried', title: '참치 양파 볶음밥', time: '10분', slots: ['l', 'd'], tags: ['tuna', 'onion', 'rice', 'soysauce'], need: { tuna: 1, onion: 0.25, rice: 1, soysauce: 22 },
-      kcal: 700, protein: 28, carbs: 74, fat: 24, fiber: 1.6, vitD: 12, iron: 22, sodium: 980, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['기름 뺀 참치 1캔과 다진 양파를 팬에 볶아요.', '밥 1공기와 간장 1.5큰술을 넣고 센 불에 2분 볶아요.', '도시락 모드면 2인분 만들어 식힌 1인분을 메인통에 담아요.'] },
-    { id: 'cabbage_spam', title: '양배추 스팸 간장덮밥', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'spam', 'eggs', 'rice', 'soysauce'], need: { cabbage: 0.25, spam: 80, eggs: 1, rice: 1, soysauce: 15 },
-      kcal: 720, protein: 25, carbs: 76, fat: 28, fiber: 2.5, vitD: 8, iron: 22, sodium: 1250, yt: 'soy', prep: true, lunchBox: true, liquid: false,
-      steps: ['채 썬 양배추와 깍둑 썬 스팸을 함께 볶아요.', '간장·물·올리고당(또는 설탕) 1:1:0.5로 졸여 밥 위에 올려요.', '계란 프라이를 올리면 든든해요. 도시락이면 1인분은 식혀 담아요.'] },
-    { id: 'tuna_riceball', title: '양배추 참치 김 주먹밥', time: '8분', slots: ['l'], tags: ['tuna', 'cabbage', 'seaweed', 'rice'], need: { tuna: 1, cabbage: 0.25, seaweed: 1, rice: 1 },
-      kcal: 480, protein: 24, carbs: 62, fat: 16, fiber: 2.8, vitD: 8, iron: 24, sodium: 780, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['잘게 썬 양배추와 기름 뺀 참치에 간장 약간 넣어 버무려요.', '밥과 섞어 동그랗게 뭉친 뒤 조미김에 싸서 먹어요.', '도시락이면 김을 따로 챙겨야 눅눅하지 않아요.'] },
-    { id: 'sundubu_gukbap', title: '순두부 양파 계란국밥', time: '8분', slots: ['l', 'd'], tags: ['tofu', 'onion', 'eggs', 'rice'], need: { tofu: 1, onion: 0.25, eggs: 2, rice: 1 },
-      kcal: 500, protein: 24, carbs: 60, fat: 15, fiber: 3.1, vitD: 16, iron: 26, sodium: 1050, yt: 'sundubu', prep: false, lunchBox: false, liquid: true,
-      steps: ['물 250mL에 양파와 간장 1큰술 넣고 끓여요.', '순두부 1봉과 계란 2개를 풀어 2분 더 끓여요.', '밥을 말아 드세요. 국물이 있어 서브통(300mL)에 담아요.'] },
-    { id: 'egg_kimbap', title: '만능 간장소스 계란김밥(사각)', time: '7분', slots: ['l'], tags: ['eggs', 'seaweed', 'rice', 'soysauce'], need: { eggs: 2, seaweed: 1, rice: 1, soysauce: 15 },
-      kcal: 500, protein: 18, carbs: 68, fat: 15, fiber: 1.3, vitD: 12, iron: 24, sodium: 900, yt: 'soy', prep: false, lunchBox: true, liquid: false,
-      steps: ['조미김에 밥을 얇게 펴고 간장 살짝 바른 계란지단을 올려요.', '접어 먹거나 말아 먹으면 설거지도 최소예요.', '도시락이면 한입 크기로 썰어 담아요.'] },
-    { id: 'tuna_tofu_jjaguli', title: '참치 두부 짜글이', time: '10분', slots: ['l', 'd'], tags: ['tuna', 'tofu', 'onion', 'rice', 'soysauce'], need: { tuna: 1, tofu: 0.5, onion: 0.25, rice: 1, soysauce: 22 },
-      kcal: 600, protein: 30, carbs: 56, fat: 20, fiber: 3.1, vitD: 14, iron: 32, sodium: 1150, yt: null, prep: true, lunchBox: false, liquid: true,
-      steps: ['양파·한입 두부·기름 뺀 참치 1캔을 냄비에 담아요.', '물 반 컵, 간장 1.5큰술, 고춧가루(있으면) 넣고 5분 끓여요.', '밥과 함께 드세요. 도시락이면 국물을 적게 담아요.'] },
-    { id: 'cabbage_egg_fried', title: '양배추 계란 굴소스 볶음밥', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'eggs', 'rice', 'soysauce'], need: { cabbage: 0.25, eggs: 2, rice: 1, soysauce: 15 },
-      kcal: 600, protein: 20, carbs: 66, fat: 20, fiber: 3, vitD: 12, iron: 24, sodium: 980, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['채 썬 양배추를 기름에 1분 볶아요.', '계란 2개를 풀어 넣고 밥 1공기와 함께 센 불에 볶아요.', '굴소스(또는 간장) 1큰술로 간해요. 도시락이면 2인분으로 만들어요.'] },
-    { id: 'tofu_egg_bowl', title: '부드러운 두부 계란덮밥', time: '8분', slots: ['l', 'd'], tags: ['tofu', 'eggs', 'rice', 'soysauce'], need: { tofu: 0.5, eggs: 2, rice: 1, soysauce: 15 },
-      kcal: 600, protein: 26, carbs: 62, fat: 18, fiber: 2.5, vitD: 16, iron: 30, sodium: 880, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['팬에 두부 1/2봉을 으깨 넣고 수분을 날려요.', '계란 2개를 풀어 넣고 살살 저어 스크램블처럼 만들어요.', '밥 위에 올리고 간장 1큰술·참기름 약간으로 마무리해요. 도시락이면 2인분!'] },
-    { id: 'enoki_egg_rice_soup', title: '팽이버섯 계란국밥', time: '8분', slots: ['l', 'd'], tags: ['enoki', 'eggs', 'rice', 'soysauce'], need: { enoki: 1, eggs: 2, rice: 1, soysauce: 15 },
-      kcal: 470, protein: 19, carbs: 58, fat: 12, fiber: 2.5, vitD: 13, iron: 20, sodium: 880, yt: 'enoki', prep: false, lunchBox: false, liquid: true,
-      steps: ['물 300mL에 간장 1큰술 넣고 팽이버섯 1봉을 넣어 끓여요.', '계란 1~2개를 풀어 넣고 1분 더 끓여요.', '밥 1공기를 말아 드세요. 국물은 서브통(300mL)에 담아요.'] },
-    { id: 'tuna_onion_riceball', title: '참치 양파 김 주먹밥', time: '8분', slots: ['l'], tags: ['tuna', 'onion', 'seaweed', 'rice'], need: { tuna: 1, onion: 0.25, seaweed: 1, rice: 1 },
-      kcal: 480, protein: 24, carbs: 62, fat: 14, fiber: 1.9, vitD: 8, iron: 24, sodium: 760, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['기름 뺀 참치 1캔과 잘게 썬 양파 1/4개를 간장 약간에 버무려요.', '밥 1공기와 섞어 동그랗게 뭉쳐요.', '조미김에 싸서 도시락통에 담아요.'] },
-    { id: 'cabbage_tofu_soup', title: '양배추 두부 계란국', time: '10분', slots: ['l', 'd'], tags: ['cabbage', 'tofu', 'eggs', 'rice'], need: { cabbage: 0.25, tofu: 0.5, eggs: 2, rice: 1 },
-      kcal: 480, protein: 24, carbs: 46, fat: 15, fiber: 4, vitD: 12, iron: 28, sodium: 1000, yt: null, prep: false, lunchBox: false, liquid: true,
-      steps: ['물 300mL에 양배추와 간장 1큰술을 넣고 끓여요.', '두부 1/2봉과 계란 2개를 풀어 2분 더 끓여요.', '밥과 함께 국물 위주로 드세요. 서브통(300mL)에 담아요.'] },
-    { id: 'enoki_tofu_stew', title: '팽이버섯 두부 계란 순두부찌개', time: '10분', slots: ['l', 'd'], tags: ['enoki', 'tofu', 'eggs', 'onion', 'rice'], need: { enoki: 1, tofu: 1, eggs: 2, onion: 0.25, rice: 1 },
-      kcal: 580, protein: 30, carbs: 56, fat: 20, fiber: 4, vitD: 20, iron: 34, sodium: 1180, yt: 'sundubu', prep: true, lunchBox: false, liquid: true,
-      steps: ['물 250mL에 간장 1큰술·고춧가루 약간을 넣고 끓여요.', '순두부 1봉, 팽이버섯 1봉, 양파를 넣고 3분 끓여요.', '계란을 풀어 마무리하고 밥과 드세요. 도시락이면 서브통에 담아요.'] },
-    { id: 'egg_fried_rice', title: '계란 양파 간장 볶음밥', time: '8분', slots: ['l', 'd'], tags: ['eggs', 'onion', 'rice', 'soysauce'], need: { eggs: 2, onion: 0.25, rice: 1, soysauce: 15 },
-      kcal: 580, protein: 18, carbs: 68, fat: 20, fiber: 1.5, vitD: 12, iron: 20, sodium: 900, yt: null, prep: true, lunchBox: true, liquid: false,
-      steps: ['다진 양파를 기름에 볶다가 계란 2개를 풀어 넣어요.', '밥 1공기를 넣고 간장 1큰술로 간하며 센 불에 볶아요.', '참기름 한 방울로 마무리해요. 도시락이면 2인분으로 만들어요.'] }
-  ];
+  var RECIPES = [];
 
-  // ---- v2.5.1: 사용량 원가를 '장바구니 SKU 팩 단가 × 실제 소비량'에서 직접 계산 (하드코딩 원가 제거) ----
+  // ---- v2.5.1 → v2.6: 사용량 원가를 '장바구니 SKU 팩 단가 × 실제 소비량'에서 직접 계산 (하드코딩 원가 제거) ----
   //   사용량 원가 = Σ (쿠팡 팩 가격 ÷ 팩 수량(packSize) × 레시피 need) · 기본 양념(간장)은 제외
+  //   v2.6: ITEMS·RECIPES가 외부 JSON에서 들어오므로 단가·원가 파생은 applyData()에서 실행
   var UNIT_PRICE = {};
-  Object.keys(ITEMS).forEach(function (k) { UNIT_PRICE[k] = ITEMS[k].coupang / ITEMS[k].packSize; });
   function computeRecipeUsageCost(r) {
     var sum = 0;
     for (var k in r.need) {
@@ -1408,10 +1356,37 @@ body {
     }
     return sum;
   }
-  RECIPES.forEach(function (r) {
-    r.tags = Object.keys(r.need); // 제외 필터·장바구니 품목은 need 키와 항상 일치
-    r.cost = computeRecipeUsageCost(r);
-  });
+  function applyData(skus, recipesData) {
+    skus = skus || {};
+    recipesData = recipesData || {};
+    ITEMS = skus.items || {};
+    PANTRY_KEYS = {};
+    SHORT_NAMES = {};
+    EXCLUDE_OPTIONS = [];
+    Object.keys(ITEMS).forEach(function (k) {
+      var it = ITEMS[k];
+      if (it.shortName) SHORT_NAMES[k] = it.shortName;
+      if (it.pantry) PANTRY_KEYS[k] = true;
+    });
+    (skus.excludeOrder || []).forEach(function (k) {
+      if (ITEMS[k] && ITEMS[k].excludeLabel) EXCLUDE_OPTIONS.push({ key: k, label: ITEMS[k].excludeLabel });
+    });
+    var dv = skus.delivery || {};
+    FREE_SHIP_COUPANG = (dv.coupang && dv.coupang.freeShipThreshold) || 19800;
+    FREE_SHIP_NAVER = (dv.naver && dv.naver.freeShipThreshold) || 30000;
+    SHIP_FEE_DEFAULT = dv.defaultShipFee || 3000;
+    CONTAINERS = skus.containers || null;
+
+    YT = recipesData.yt || {};
+    RECIPES = recipesData.recipes || [];
+    UNIT_PRICE = {};
+    Object.keys(ITEMS).forEach(function (k) { UNIT_PRICE[k] = ITEMS[k].coupang / ITEMS[k].packSize; });
+    RECIPES.forEach(function (r) {
+      r.tags = Object.keys(r.need); // 제외 필터·장바구니 품목은 need 키와 항상 일치
+      r.cost = computeRecipeUsageCost(r);
+    });
+    DATA_LOADED = true;
+  }
   var USAGE_BASIS_NOTE = '참고용 추정 · 팩 가격÷팩 수량 단가(즉석밥·계란·두부 등) × 실제 먹는 양, 기본 양념(간장) 제외';
 
   // ---- v2.3: 적은 편인 영양소별 식품 안내 (식품 위주 · 보조식품 추천 없음) ----
@@ -1823,16 +1798,33 @@ body {
     return { sum: sum, avg: avg, dayTotals: dayTotals };
   }
 
+  // v2.6: 용기 구성·세트 가격표는 data/skus.json의 containers에서 읽습니다
+  var CONTAINER_FALLBACK = {
+    minMainCap: 2, subThreshold: 2, subCount: 1,
+    pricingTiers: [
+      { maxTotal: 3, coupang: 7980, naver: 9800 },
+      { maxTotal: 5, coupang: 12900, naver: 12400 },
+      { maxTotal: null, coupang: 15900, naver: 14900 }
+    ]
+  };
   function calcContainers(count) {
     if (count <= 0) return { minMain: 0, fullMain: 0, subCount: 0, totalLabel: '필요 없음', estCoupang: 0, estNaver: 0 };
-    // 매일 설거지 기준 최소 = 2개(교대용), 한 번에 싸두기 기준 = N개
-    var minMain = Math.min(count, 2);
+    var cfg = CONTAINERS || CONTAINER_FALLBACK;
+    // 매일 설거지 기준 최소 = minMainCap개(교대용), 한 번에 싸두기 기준 = N개
+    var minMain = Math.min(count, cfg.minMainCap);
     var fullMain = count;
     // 국물/반찬 분리용 서브통(300mL)
-    var subCount = count >= 2 ? 1 : 0;
+    var subCount = count >= cfg.subThreshold ? cfg.subCount : 0;
     var totalNeeded = fullMain + subCount;
-    var estCoupang = totalNeeded <= 3 ? 7980 : (totalNeeded <= 5 ? 12900 : 15900);
-    var estNaver = totalNeeded <= 3 ? 9800 : (totalNeeded <= 5 ? 12400 : 14900);
+    var estCoupang = 0, estNaver = 0;
+    var tiers = cfg.pricingTiers || CONTAINER_FALLBACK.pricingTiers;
+    for (var ti = 0; ti < tiers.length; ti++) {
+      if (tiers[ti].maxTotal === null || tiers[ti].maxTotal === undefined || totalNeeded <= tiers[ti].maxTotal) {
+        estCoupang = tiers[ti].coupang;
+        estNaver = tiers[ti].naver;
+        break;
+      }
+    }
     return {
       minMain: minMain,
       fullMain: fullMain,
@@ -1873,21 +1865,23 @@ body {
     var map = {};
     Object.keys(ITEMS).forEach(function (k) { map[k] = ITEMS[k]; });
     if (isBuyContainers()) {
+      var cc = CONTAINERS || {};
       map['containers'] = {
-        name: '도시락 밀폐용기 세트 (' + cInfo.fullMain + '개' + (cInfo.subCount ? ' + 소형 ' + cInfo.subCount + '개' : '') + ')',
-        unit: '초기 1회',
+        name: (cc.namePrefix || '도시락 밀폐용기 세트') + ' (' + cInfo.fullMain + '개' + (cInfo.subCount ? ' + ' + (cc.subLabel || '소형') + ' ' + cInfo.subCount + '개' : '') + ')',
+        unit: cc.unit || '초기 1회',
         coupang: cInfo.estCoupang,
         naver: cInfo.estNaver,
-        note: '750mL 전자레인지용 기준 · 교대 세척이면 최소 ' + cInfo.minMain + '개만 있어도 OK'
+        note: (cc.noteTemplate || '750mL 전자레인지용 · 교대 세척이면 최소 {minMain}개만 있어도 OK').replace('{minMain}', cInfo.minMain)
       };
     }
     return map;
   }
 
   // ---- v2.5: 장바구니 가격 계산 핵심 (예산 최적화에서도 같은 계산을 씁니다) ----
-  var FREE_SHIP_COUPANG = 19800;
-  var FREE_SHIP_NAVER = 30000;
-  var SHIP_FEE_DEFAULT = 3000;
+  // v2.6: 배송비·무료배송 기준은 data/skus.json의 delivery에서 주입 (applyData)
+  var FREE_SHIP_COUPANG = 0;
+  var FREE_SHIP_NAVER = 0;
+  var SHIP_FEE_DEFAULT = 0;
   function cartBestTotal(cGoods, nGoods, splitC, splitN) {
     var cShipAll = cGoods === 0 ? 0 : (cGoods >= FREE_SHIP_COUPANG ? 0 : SHIP_FEE_DEFAULT);
     var nShipAll = nGoods === 0 ? 0 : (nGoods >= FREE_SHIP_NAVER ? 0 : SHIP_FEE_DEFAULT);
@@ -3426,7 +3420,11 @@ body {
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
   }
 
-  // ---- 이벤트 ----
+  // ---- v2.6: 데이터 준비 완료 후 앱 시작 (이벤트 연결 + 첫 렌더) ----
+  function startApp() {
+    if (startApp._started) return;
+    startApp._started = true;
+    showDataGate('ready');
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       activateTab(btn.getAttribute('data-tab'));
@@ -3578,7 +3576,71 @@ body {
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + savedTab); });
   }
 
-  renderAll();
+    renderAll();
+  }
+
+  // ---- v2.6: 외부 JSON 데이터 로딩 (fetch + Promise.all) · 실패 시 다시 불러오기 ----
+  var dataGate = document.getElementById('dataGate');
+  var dataGateSpinner = document.getElementById('dataGateSpinner');
+  var dataGateText = document.getElementById('dataGateText');
+  var dataRetryBtn = document.getElementById('dataRetryBtn');
+  var appWrap = document.getElementById('appWrap');
+
+  function showDataGate(mode) {
+    if (!dataGate || !appWrap) return;
+    if (mode === 'ready') {
+      dataGate.setAttribute('hidden', '');
+      appWrap.removeAttribute('hidden');
+      return;
+    }
+    dataGate.removeAttribute('hidden');
+    appWrap.setAttribute('hidden', '');
+    if (mode === 'error') {
+      if (dataGateSpinner) dataGateSpinner.setAttribute('hidden', '');
+      if (dataGateText) dataGateText.textContent = '식단 데이터를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 불러와 주세요.';
+      if (dataRetryBtn) dataRetryBtn.removeAttribute('hidden');
+    } else {
+      if (dataGateSpinner) dataGateSpinner.removeAttribute('hidden');
+      if (dataGateText) dataGateText.textContent = '식단 데이터를 불러오는 중이에요…';
+      if (dataRetryBtn) dataRetryBtn.setAttribute('hidden', '');
+    }
+  }
+
+  function fetchJson(url) {
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + url);
+      return res.json();
+    });
+  }
+
+  var dataLoading = false;
+  function loadData() {
+    // Pickle 미니앱: 페이지 안에 주입된 데이터로 오프라인 즉시 실행 (fetch 불필요)
+    if (typeof window !== 'undefined' && window.__EMBEDDED_DATA__) {
+      applyData(window.__EMBEDDED_DATA__.skus, window.__EMBEDDED_DATA__.recipesCore);
+      startApp();
+      return;
+    }
+    if (typeof fetch !== 'function') {
+      showDataGate('error');
+      return;
+    }
+    if (dataLoading) return;
+    dataLoading = true;
+    showDataGate('loading');
+    Promise.all([fetchJson('./data/skus.json'), fetchJson('./data/recipes_core.json')]).then(function (res) {
+      dataLoading = false;
+      applyData(res[0], res[1]);
+      startApp();
+    }).catch(function () {
+      dataLoading = false;
+      showDataGate('error');
+    });
+  }
+
+  if (dataRetryBtn) dataRetryBtn.addEventListener('click', function () { loadData(); });
+
+  loadData();
 })();
 </script>
 </body>
