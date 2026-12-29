@@ -582,7 +582,7 @@ body {
   <section class="panel" id="panel-cart">
     <div class="card">
       <h2 class="section-title">배송비까지 포함한 구매 조합 비교</h2>
-      <div class="small">예시 평균가 기준 · 쿠팡 무료배송 19,800원(일반 회원 조건 참고), 네이버 묶음배송 30,000원 무료(기본 3,000원 가정)</div>
+      <div class="small">2026-12-29 조사 실측가 · 쿠팡 로켓프레시 15,000원(와우 전용) / 일반 로켓배송 19,800원 이상 무료 · 네이버 단품 배송비 포함 보수 기준</div>
       <div class="compare-grid" id="compareGrid"></div>
     </div>
 
@@ -605,7 +605,7 @@ body {
       </div>
       <div class="copy-toast" id="copyToast"></div>
       <div class="note-box">
-        ※ 현재 가격은 자취 필수 재료 평균 시세를 반영한 예시 DB입니다. 실제 결제 전 쿠팡·네이버 실시간 가격과 무료배송 기준(와우·멤버십 여부)을 한 번 더 확인하세요.
+        ※ <b>2026-12-29 실제 시세 조사값 반영</b> (쿠팡 관측가 · 네이버 실시간가 기준). 네이버는 서로 다른 판매처에서 단품 구매 시 배송비(3,000~3,500원)가 개별 부과된 보수 기준이라 실제 묶음배송 시 더 낮아질 수 있어요. 쿠팡 신선식품(계란·두부·팽이버섯·양배추·식빵)은 와우(로켓프레시 15,000원 이상) 전용인 경우가 많습니다.
       </div>
     </div>
   </section>
@@ -675,18 +675,18 @@ body {
   };
 
   var ITEMS = {
-    eggs:     { name: '특란 30구', unit: '1판', coupang: 6900, naver: 7400, note: '모든 요리의 기본 단백질' },
-    tofu:     { name: '연두부/순두부 3봉', unit: '1묶음', coupang: 3600, naver: 3900, note: '계란찜·덮밥용' },
-    enoki:    { name: '팽이버섯 3봉', unit: '1묶음', coupang: 1980, naver: 2500, note: '가성비 식감 담당' },
-    onion:    { name: '양파 1kg', unit: '1망', coupang: 3200, naver: 2700, note: '볶음밥·덮밥 베이스' },
-    tuna:     { name: '살코기 참치 100g×4캔', unit: '1묶음', coupang: 6800, naver: 5900, note: '상온 보관·도시락용' },
-    seaweed:  { name: '조미김 16봉', unit: '1팩', coupang: 4900, naver: 4100, note: '김밥·주먹밥·계란밥' },
-    oats:     { name: '퀵오트밀 500g', unit: '1봉', coupang: 3900, naver: 3600, note: '3분 계란죽·아침용' },
-    bread:    { name: '식빵 1봉', unit: '1봉', coupang: 2800, naver: 3100, note: '길거리 계란빵·토스트' },
-    cabbage:  { name: '양배추 1/2통', unit: '1개', coupang: 2400, naver: 2600, note: '샐러드·볶음·덮밥' },
-    spam:     { name: '런천미트 200g', unit: '1캔', coupang: 2600, naver: 2200, note: '스팸마요·도시락' },
-    soysauce: { name: '양조간장/굴소스 (소)', unit: '기본양념', coupang: 3500, naver: 3200, note: '집에 있으면 체크 해제' },
-    rice:     { name: '쌀/즉석밥 (소용량)', unit: '기본주식', coupang: 5900, naver: 5500, note: '집에 쌀 있으면 해제' }
+    eggs:     { name: '특란 30구', unit: '1판', coupang: 8080, naver: 10900, note: '곰곰/농수산 · 모든 요리의 기본 단백질' },
+    tofu:     { name: '연두부/순두부 3봉', unit: '350g×3', coupang: 2700, naver: 6150, note: '계란찜·덮밥용 (로켓프레시)' },
+    enoki:    { name: '팽이버섯 3봉', unit: '150g×3', coupang: 1930, naver: 7020, note: '가성비 식감 담당 (로켓프레시)' },
+    onion:    { name: '양파 1kg', unit: '1망', coupang: 2380, naver: 4600, note: '볶음밥·덮밥 베이스' },
+    tuna:     { name: '살코기 참치 100g×4캔', unit: '1묶음', coupang: 9120, naver: 10950, note: '상온 보관·도시락용 (시세 변동 주의)' },
+    seaweed:  { name: '조미김 16봉', unit: '1팩', coupang: 5980, naver: 7170, note: '김밥·주먹밥·계란밥' },
+    oats:     { name: '퀵오트밀 500g', unit: '1봉', coupang: 3900, naver: 5080, note: '3분 계란죽·아침용' },
+    bread:    { name: '식빵 1봉', unit: '우유식빵 330g', coupang: 2180, naver: 4580, note: '길거리 계란빵·토스트' },
+    cabbage:  { name: '양배추 1/2통', unit: '1/2통', coupang: 1600, naver: 3200, note: '1통 분할 기준 · 샐러드·덮밥' },
+    spam:     { name: '런천미트 200g', unit: '1캔', coupang: 1890, naver: 3800, note: '스팸마요·도시락' },
+    soysauce: { name: '양조간장 500mL', unit: '기본양념', coupang: 4900, naver: 6780, note: '집에 있으면 체크 해제' },
+    rice:     { name: '즉석밥 210g×12', unit: '기본주식', coupang: 13700, naver: 13660, note: '집에 쌀 있으면 해제' }
   };
 
   var EXCLUDE_OPTIONS = [
@@ -818,8 +818,8 @@ body {
     var subCount = count >= 2 ? 1 : 0;
     // 1회성 밀폐용기 세트 예시 가격 (전자레인지용 내열유리/BPA-free 750mL 기준)
     var totalNeeded = fullMain + subCount;
-    var estCoupang = totalNeeded <= 3 ? 8900 : (totalNeeded <= 5 ? 12900 : 15900);
-    var estNaver = totalNeeded <= 3 ? 8400 : (totalNeeded <= 5 ? 12400 : 14900);
+    var estCoupang = totalNeeded <= 3 ? 7980 : (totalNeeded <= 5 ? 12900 : 15900);
+    var estNaver = totalNeeded <= 3 ? 9800 : (totalNeeded <= 5 ? 12400 : 14900);
     return {
       minMain: minMain,
       fullMain: fullMain,
