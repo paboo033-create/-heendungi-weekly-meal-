@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.6.1">
+<meta name="app-version" content="v2.6.2">
 <title>흰둥이 초간단 식단</title>
 <meta name="description" content="예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)">
 <meta property="og:type" content="website">
@@ -219,6 +219,78 @@ body {
 .hero-sum-note {
   font-size: 11px;
   font-weight: 500;
+  color: var(--quiet);
+}
+/* v2.6.2: 첫 화면 "집에 쌀 있나요?" 토글 — 체크(쌀 있음) = 즉석밥 제외하고 계산 */
+.rice-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+}
+.rice-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0;
+  margin: 0;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.rice-toggle .rice-box {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.rice-toggle[aria-checked="true"] .rice-box { border-color: var(--key); background: var(--key); }
+.rice-toggle[aria-checked="true"] .rice-box::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid var(--on-key);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.rice-toggle-sub { font-weight: 500; color: var(--quiet); }
+.rice-toggle-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.rice-toggle-state.included { background: var(--amber-bg); color: var(--amber); }
+.rice-toggle-note { margin-top: 4px; }
+/* v2.6.2: 쿠팡 파트너스 대가성 안내 문구 */
+.affiliate-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
   color: var(--quiet);
 }
 .hero-status {
@@ -1056,6 +1128,15 @@ body {
       <div class="hero-sum-row"><span class="hero-sum-lbl">실제 장바구니 예상 결제액</span><span class="hero-sum-val"><span id="mainCartTotal">0</span>원</span></div>
       <div class="hero-sum-row"><span class="hero-sum-lbl">기간 예산 대비 <span class="hero-sum-note">(장바구니 실제 결제 기준)</span></span><span class="hero-sum-val" id="mainScopeBudget">0원</span></div>
     </div>
+    <!-- v2.6.2: 첫 화면 "집에 쌀 있나요?" 토글 — 장바구니 즉석밥 체크(ws_buy_rice)와 같은 상태를 읽고 씁니다 (체크 = 쌀 있음 = 즉석밥 제외) -->
+    <div class="rice-toggle-row" id="riceToggleRow">
+      <button class="rice-toggle" id="riceHomeToggle" type="button" role="checkbox" aria-checked="true" aria-label="집에 쌀이 있어요 (즉석밥 빼고 계산)">
+        <span class="rice-box" aria-hidden="true"></span>
+        <span>🍚 집에 쌀이 있어요 <span class="rice-toggle-sub">(즉석밥 빼고 계산)</span></span>
+      </button>
+      <span class="rice-toggle-state" id="riceToggleState">즉석밥 제외됨</span>
+    </div>
+    <div class="small rice-toggle-note" id="riceToggleNote">즉석밥 제외 기준 · 없으면 체크 해제</div>
     <div class="hero-status">
       <span class="hero-diff" id="mainBudgetSub"></span>
       <span class="hero-lunch" id="lunchChip" style="display:none;"></span>
@@ -1160,6 +1241,7 @@ body {
         <a class="btn" href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보 유튜브</a>
         <a class="btn" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin</a>
       </div>
+      <div class="affiliate-note" id="coupangAffiliateNote">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
       <div id="copyBoxWrap" style="display:none;margin-top:10px;">
         <div class="small" style="margin-bottom:6px;">아래 박스를 길게 눌러 복사해 쿠팡·네이버 장바구니에 담아 보세요.</div>
         <pre id="copyTextPre" style="margin:0;padding:12px;border-radius:12px;background:var(--fill);font-family:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;"></pre>
@@ -1569,7 +1651,8 @@ body {
   }
   function isExcluded(key) { return lsGet('ws_excl_' + key, '0') === '1'; }
   function isMealDone(id) { return lsGet('ws_done_' + id, '0') === '1'; }
-  function isItemChecked(key) { return lsGet('ws_buy_' + key, '1') === '1'; }
+  // v2.6.2: 즉석밥(rice)은 기본값 = '쌀 있음(즉석밥 제외)'으로 시작 (다른 재료는 기존처럼 기본 포함 '1')
+  function isItemChecked(key) { return lsGet('ws_buy_' + key, key === 'rice' ? '0' : '1') === '1'; }
   function getGoal() {
     var g = lsGet('ws_goal', 'budget');
     // v2.4: 예전 목표 키를 새 5종에 이어 붙임 (light → diet, lunchbox → normal)
@@ -2524,6 +2607,25 @@ body {
     }
   }
 
+  // ---- v2.6.2: 첫 화면 "집에 쌀 있나요?" 토글 동기화 ----
+  //   체크(쌀 있음) = 즉석밥을 장바구니에서 빼고 계산(ws_buy_rice='0') / 해제(쌀 없음) = 즉석밥 다시 포함(ws_buy_rice='1')
+  function isRiceAtHome() { return !isItemChecked('rice'); }
+  function syncRiceToggle() {
+    var btn = document.getElementById('riceHomeToggle');
+    var st = document.getElementById('riceToggleState');
+    var note = document.getElementById('riceToggleNote');
+    if (!btn) return;
+    var hasRice = isRiceAtHome();
+    btn.setAttribute('aria-checked', hasRice ? 'true' : 'false');
+    if (st) {
+      st.textContent = hasRice ? '즉석밥 제외됨' : '즉석밥 포함됨';
+      st.className = 'rice-toggle-state' + (hasRice ? '' : ' included');
+    }
+    if (note) note.textContent = hasRice
+      ? '즉석밥 제외 기준 · 없으면 체크 해제 (해제하면 즉석밥이 장바구니 예상 결제액에 다시 포함돼요)'
+      : '즉석밥 포함 기준 · 집에 쌀이 있으면 체크 (체크하면 즉석밥이 장바구니에서 빠져요)';
+  }
+
   // ---- 렌더: 식단 (일수 × 하루 끼니) ----
   function renderPlan(plan, summary) {
     var shape = plan.shape || getPlanShape();
@@ -3260,7 +3362,8 @@ body {
     if (plan.goal === 'lowcarb') diagHtml += '<div class="disclaimer">🩺 저당·혈당 관리 (참고) 식단은 ' + LOWCARB_NOTE + '</div>';
     // v2.3: 식재료 장보기 링크는 안내 카드가 있을 때만 한 번 보여 줍니다
     if (top.length > 0 || sodiumPct > 110) {
-      diagHtml += '<a class="shop-link" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin에서 식재료 찾아보기 →</a>';
+      diagHtml += '<a class="shop-link" href="https://influencers.coupang.com/s/happyjoin" target="_blank" rel="noopener">쿠팡 인플루언서 happyjoin에서 식재료 찾아보기 →</a>' +
+        '<div class="affiliate-note">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>';
     }
     document.getElementById('repDiagCards').innerHTML = diagHtml;
     } // end else (plan not empty)
@@ -3445,6 +3548,7 @@ body {
     state.summary = summary;
     state.cart = cart;
     renderSummary(cart, plan, summary);
+    syncRiceToggle();
     renderBudgetReality(cart, plan, summary);
     renderPlan(plan, summary);
     renderCart(cart, plan, summary);
@@ -3537,6 +3641,12 @@ body {
     state.rerollMsg = '새 식단으로 짰어요! (식단 #' + getSeed() + ')';
     renderAll();
   }
+  // v2.6.2: 첫 화면 집에 쌀 있나요? 토글 — 장바구니의 즉석밥 체크(ws_buy_rice)와 같은 상태를 뒤집습니다.
+  var riceHomeToggle = document.getElementById('riceHomeToggle');
+  if (riceHomeToggle) riceHomeToggle.addEventListener('click', function () {
+    lsSet('ws_buy_rice', isItemChecked('rice') ? '0' : '1');
+    renderAll();
+  });
   document.getElementById('rerollBtn').addEventListener('click', reRollPlan);
   document.getElementById('rerollBtn2').addEventListener('click', reRollPlan);
 
