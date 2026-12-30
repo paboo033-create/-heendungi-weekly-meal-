@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.6.0">
+<meta name="app-version" content="v2.6.1">
 <title>흰둥이 초간단 식단</title>
 <meta name="description" content="예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)">
 <meta property="og:type" content="website">
@@ -197,12 +197,36 @@ body {
   line-height: 1.4;
   color: var(--text);
 }
+/* v2.6.1: 결과 요약 — 먹은 양 기준 원가와 실제 장바구니 예상 결제액을 분리 표시 */
+.hero-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 1px 0;
+}
+.hero-sum-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.hero-sum-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+.hero-sum-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--quiet);
+}
 .hero-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 .hero-diff {
   font-size: 12px;
@@ -210,8 +234,26 @@ body {
   line-height: 1.4;
   color: var(--green);
 }
-.hero-diff.over { color: var(--red); }
+.hero-diff.over { color: var(--red); font-weight: 800; }
 .hero-diff.warn { color: var(--amber); }
+.budget-compare {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+}
+.budget-compare.over { background: var(--red-bg); color: var(--red); font-weight: 800; }
+.budget-compare .bc-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--quiet);
+}
 .hero-lunch {
   display: inline-flex;
   align-items: center;
@@ -1008,13 +1050,20 @@ body {
       <button class="chip" data-budget="50000" type="button">5만</button>
       <button class="chip" data-budget="70000" type="button">7만</button>
     </div>
-    <div class="hero-live" id="mainBudgetLive">예상 결제액 계산 중...</div>
+    <!-- v2.6.1 결과 요약: 먹은 양 기준 원가(참고용) / 실제 장바구니 예상 결제액 / 기간 예산 대비(장바구니 실제 결제 기준) -->
+    <div class="hero-live" id="mainBudgetLive">
+      <div class="hero-sum-row"><span class="hero-sum-lbl">먹은 양 기준 원가</span><span class="hero-sum-val"><span id="mainUsageCost">0</span>원 <span class="hero-sum-note">(참고용)</span></span></div>
+      <div class="hero-sum-row"><span class="hero-sum-lbl">실제 장바구니 예상 결제액</span><span class="hero-sum-val"><span id="mainCartTotal">0</span>원</span></div>
+      <div class="hero-sum-row"><span class="hero-sum-lbl">기간 예산 대비 <span class="hero-sum-note">(장바구니 실제 결제 기준)</span></span><span class="hero-sum-val" id="mainScopeBudget">0원</span></div>
+    </div>
     <div class="hero-status">
       <span class="hero-diff" id="mainBudgetSub"></span>
       <span class="hero-lunch" id="lunchChip" style="display:none;"></span>
     </div>
     <div class="bar-track slim"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
-    <div class="small" id="usageBasisNote" style="margin-top:6px;"></div>
+    <div class="small" id="mainPeriodNote" style="margin-top:6px;"></div>
+    <div class="small" id="usageBasisNote" style="margin-top:2px;"></div>
+    <div class="small" id="mainEstimateNote" style="margin-top:2px;">가격·배송비는 추정치(참고용)이며 실제 결제액은 쿠팡·네이버 조건에 따라 달라질 수 있어요.</div>
   </header>
 
   <!-- v2.5 예산 현실 안내: 최대한 아껴도 예산을 맞출 수 없을 때만 보여요 -->
@@ -1078,16 +1127,17 @@ body {
       </div>
       <div class="summary-grid" style="margin-top:10px;">
         <div>
-          <div class="small" id="cartUsageLbl">사용량 원가 (실제 먹는 양)</div>
+          <div class="small" id="cartUsageLbl">먹은 양 기준 원가 (참고용)</div>
           <div class="big-num"><span id="cartUsageCost">0</span><span class="unit">원</span></div>
           <div class="muted" id="cartUsageSub"></div>
         </div>
         <div style="text-align:right">
-          <div class="small">예상 결제액 (참고용 · 팩 단위)</div>
+          <div class="small">실제 장바구니 예상 결제액 (팩 단위 · 참고용)</div>
           <div style="font-size:18px;font-weight:700;" id="cartCheckoutText">0원</div>
           <div class="small" id="cartCheckoutSub"></div>
         </div>
       </div>
+      <div class="budget-compare" id="cartBudgetCompare" style="display:none;"></div>
       <div class="note-box" id="cartScopeNote" style="margin-top:10px;"></div>
     </div>
 
@@ -2424,40 +2474,44 @@ body {
     var lunchChip = document.getElementById('lunchChip');
     var basisEl = document.getElementById('usageBasisNote');
     if (basisEl) basisEl.textContent = '사용량 원가 기준: ' + USAGE_BASIS_NOTE;
+    var usageEl = document.getElementById('mainUsageCost');
+    var cartEl = document.getElementById('mainCartTotal');
+    var scopeEl = document.getElementById('mainScopeBudget');
+    var periodEl = document.getElementById('mainPeriodNote');
 
     if (plan.empty) {
-      live.textContent = '예상 결제액 0원 (참고) · 사용량 원가 0원';
+      live.style.display = 'none';
       sub.textContent = '⚠️ 선택한 제외 재료 때문에 만들 수 있는 메뉴가 없어요. 제외 조건을 하나 이상 풀어 주세요!';
       sub.className = 'hero-diff warn';
       bar.style.width = '0%';
       bar.className = 'bar-fill';
+      if (periodEl) periodEl.textContent = '';
       lunchChip.style.display = 'none';
       return;
     }
+    live.style.display = '';
+    if (usageEl) usageEl.textContent = formatWon(usageCost);
+    if (cartEl) cartEl.textContent = formatWon(bestTotal);
+    if (scopeEl) scopeEl.textContent = formatWon(scopeBudget) + '원';
 
-    live.textContent = '예상 결제액 ' + formatWon(bestTotal) + '원 (참고) · 사용량 원가 ' + formatWon(usageCost) + '원';
-
-    // v2.4: 히어로 한 줄 비교 — 7일 × 3끼는 예상 결제액 vs 주간 예산, 그 밖에는 그 기간 몫 예산 vs 사용량 원가
-    if (shape.isFullWeek) {
-      var diff = budget - bestTotal;
-      bar.style.width = Math.min(100, budget > 0 ? Math.round((bestTotal / budget) * 100) : 0) + '%';
-      if (diff >= 0) {
-        sub.textContent = '주간 예산 ' + formatWon(budget) + '원보다 ' + formatWon(diff) + '원 남아요';
-        sub.className = 'hero-diff';
-        bar.className = 'bar-fill good';
-      } else {
-        sub.textContent = '주간 예산 ' + formatWon(budget) + '원보다 ' + formatWon(Math.abs(diff)) + '원 넘어요';
-        sub.className = 'hero-diff over';
-        bar.className = 'bar-fill over';
-      }
+    // v2.6.1: 결과 요약 카드 표시 분리 — 먹은 양 기준 원가(참고용)와 실제 장바구니 예상 결제액을 따로 보여 주고,
+    //   기간 예산 대비는 '장바구니 실제 결제액' 기준으로만 초과/여유를 고지합니다. (계산 값·추천 로직 변경 없음)
+    var cartOver = bestTotal - scopeBudget;
+    bar.style.width = Math.min(100, scopeBudget > 0 ? Math.round((bestTotal / scopeBudget) * 100) : 0) + '%';
+    if (cartOver > 0) {
+      sub.textContent = '⚠️ 예산 초과 ' + formatWon(cartOver) + '원';
+      sub.className = 'hero-diff over';
+      bar.className = 'bar-fill over';
     } else {
-      var sdiff = scopeBudget - usageCost;
-      var bShort = shape.days === 7 ? '주간 예산' : shape.days + '일 예산';
-      bar.style.width = Math.min(100, scopeBudget > 0 ? Math.round((usageCost / scopeBudget) * 100) : 0) + '%';
-      bar.className = 'bar-fill ' + (sdiff >= 0 ? 'good' : 'over');
-      sub.textContent = bShort + ' ' + formatWon(scopeBudget) + '원보다 ' +
-        (sdiff >= 0 ? formatWon(sdiff) + '원 남아요' : formatWon(Math.abs(sdiff)) + '원 넘어요');
-      sub.className = 'hero-diff' + (sdiff >= 0 ? '' : ' over');
+      sub.textContent = '예산 여유 ' + formatWon(Math.abs(cartOver)) + '원';
+      sub.className = 'hero-diff';
+      bar.className = 'bar-fill good';
+    }
+    if (periodEl) {
+      periodEl.textContent = (shape.days === 7
+        ? '기간 예산 ' + formatWon(scopeBudget) + '원 = 주간 예산'
+        : '기간 예산 ' + formatWon(scopeBudget) + '원 = 주간 예산 ' + formatWon(budget) + '원의 ' + shape.fracTxt) +
+        ' · 예산 비교와 막대는 장바구니 실제 결제액 기준이에요.';
     }
 
     var lc = getLunchCount();
@@ -2626,11 +2680,13 @@ body {
     if (plan.empty) {
       document.getElementById('cartScopeTitle').textContent = '제외 조건 때문에 담을 재료가 없어요';
       document.getElementById('cartScopeBadge').textContent = shape.short + ' · 재료 0가지';
-      document.getElementById('cartUsageLbl').textContent = '사용량 원가 (실제 먹는 양)';
+      document.getElementById('cartUsageLbl').textContent = '먹은 양 기준 원가 (참고용)';
       document.getElementById('cartUsageCost').textContent = '0';
       document.getElementById('cartUsageSub').textContent = '만들 수 있는 메뉴가 없어 계산할 재료가 없어요';
       document.getElementById('cartCheckoutText').textContent = '0원';
       document.getElementById('cartCheckoutSub').textContent = '선택 0개';
+      var cbcEmpty = document.getElementById('cartBudgetCompare');
+      if (cbcEmpty) { cbcEmpty.style.display = 'none'; cbcEmpty.textContent = ''; }
       document.getElementById('cartScopeNote').textContent = '취향 제외로 고른 재료가 들어간 메뉴는 넣지 않았어요. 제외 조건을 하나 이상 해제하면 이 식단에 쓰는 재료만 다시 골라 담아 드려요.';
       document.getElementById('compareGrid').innerHTML = '<div class="small">제외 조건을 조정하면 예상 결제액 비교가 다시 계산돼요.</div>';
       document.getElementById('cartCountText').textContent = '0 / 0개 선택됨';
@@ -2644,13 +2700,24 @@ body {
       shape.isFullWeek ? '7일 풀코스 21끼에 쓰는 재료예요' :
       shape.days + '일 · 하루 ' + shape.mpd + '끼(' + shape.meals + '끼)에 쓰는 재료만 골라 담았어요';
     document.getElementById('cartScopeBadge').textContent = shape.short + ' · 재료 ' + ingCount + '가지';
-    document.getElementById('cartUsageLbl').textContent = shape.isOneMeal ? '한 끼 사용량 원가 (실제 먹는 양)' : shape.short + ' 사용량 원가 (실제 먹는 양)';
+    document.getElementById('cartUsageLbl').textContent = (shape.isOneMeal ? '한 끼 ' : shape.short + ' ') + '먹은 양 기준 원가 (참고용)';
     document.getElementById('cartUsageCost').textContent = formatWon(usage);
     document.getElementById('cartUsageSub').textContent = (shape.days === 7
       ? shape.meals + '끼 합계 · 1끼 평균 ' + formatWon(usage / shape.meals) + '원'
       : '7일 코스(' + (7 * shape.mpd) + '끼) ' + formatWon(weekUsage) + '원의 약 ' + ratio + '%') + ' · ' + USAGE_BASIS_NOTE;
     document.getElementById('cartCheckoutText').textContent = formatWon(cart.best.total) + '원';
     document.getElementById('cartCheckoutSub').textContent = cart.best.name + ' · 선택 ' + cart.selected.length + '개';
+    // v2.6.1: 장바구니 요약 카드에도 기간 예산 대비(장바구니 실제 결제 기준)를 표시 — 계산 값은 그대로
+    var cartScopeBudget = Math.round(getBudget() * shape.fracNum / shape.fracDen);
+    var cartOver = cart.best.total - cartScopeBudget;
+    var cbc = document.getElementById('cartBudgetCompare');
+    if (cbc) {
+      cbc.style.display = '';
+      cbc.className = 'budget-compare' + (cartOver > 0 ? ' over' : '');
+      cbc.innerHTML = '기간 예산 ' + formatWon(cartScopeBudget) + '원 대비 (장바구니 실제 결제 기준) · ' +
+        (cartOver > 0 ? '⚠️ 예산 초과 ' + formatWon(cartOver) + '원' : '예산 여유 ' + formatWon(Math.abs(cartOver)) + '원') +
+        '<span class="bc-sub">먹은 양 기준 원가 ' + formatWon(usage) + '원(참고용)과 별개로, 예산 비교는 장바구니 실제 결제액 ' + formatWon(cart.best.total) + '원(가격·배송비 추정) 기준이에요.</span>';
+    }
     document.getElementById('cartScopeNote').textContent = shape.days === 7
       ? '재료 ' + ingCount + '가지 · 사용량 원가 ' + formatWon(usage) + '원이에요. 장바구니 결제액은 팩 단위(예: 계란 30구, 즉석밥 12개)라 남는 양은 다음 주에 이어서 써요.'
       : '7일 코스(하루 ' + shape.mpd + '끼 · ' + (7 * shape.mpd) + '끼)라면 재료 ' + weekItems + '가지 · 사용량 원가 ' + formatWon(weekUsage) + '원인데, 지금은 ' + shape.days + '일 · 하루 ' + shape.mpd + '끼라서 재료 ' + ingCount + '가지 · 원가 ' + formatWon(usage) + '원만 필요해요. 장바구니 결제액은 팩 단위(예: 계란 30구, 즉석밥 12개)라 커 보여도 남는 재료는 다음 끼니에 계속 쓰고, 집에 있는 재료는 체크를 해제하면 바로 줄어요.';
@@ -3003,24 +3070,25 @@ body {
     var projNote;
 
     if (isWeekPeriod && !isFullWeek) {
-      // 기간 코스: 실제 먹는 양(사용량 원가) vs 그 기간 몫의 예산 (일수/7)
+      // v2.6.1: 기간 코스도 '장바구니 실제 결제액' vs 그 기간 몫의 예산(일수/7)으로 비교하고, 먹은 양 기준 원가는 참고로 병기
       var usage = Math.round(summary.sum.cost);
-      var usdiff = scopeBudget - usage;
-      document.getElementById('repSpendTotal').textContent = formatWon(usage);
+      var cartTotal = liveSnap.spend;
+      var cdiff = scopeBudget - cartTotal;
+      document.getElementById('repSpendTotal').textContent = formatWon(cartTotal);
       document.getElementById('repBudgetLbl').textContent = shape.budgetLbl;
       document.getElementById('repBudgetText').textContent = formatWon(scopeBudget) + '원';
-      spendBar.style.width = Math.min(100, Math.round(scopeBudget > 0 ? (usage / scopeBudget) * 100 : 0)) + '%';
-      spendBar.className = 'bar-fill ' + (usage <= scopeBudget ? 'good' : 'over');
+      spendBar.style.width = Math.min(100, Math.round(scopeBudget > 0 ? (cartTotal / scopeBudget) * 100 : 0)) + '%';
+      spendBar.className = 'bar-fill ' + (cartTotal <= scopeBudget ? 'good' : 'over');
       document.getElementById('repSpendSub').textContent =
-        (usdiff >= 0 ? shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원보다 ' + formatWon(usdiff) + '원 남아요' : shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원보다 ' + formatWon(Math.abs(usdiff)) + '원 넘어요') +
-        ' · 사용량 원가 기준' + (shape.days !== 7 ? ' (주간 예산 ' + formatWon(weekBudget) + '원의 ' + shape.fracTxt + ')' : '');
+        (cdiff >= 0 ? '예상 결제액 기준 예산 여유 ' + formatWon(cdiff) + '원' : '예상 결제액 기준 예산 초과 ' + formatWon(Math.abs(cdiff)) + '원') +
+        ' · ' + shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원' + (shape.days !== 7 ? ' (주간 예산 ' + formatWon(weekBudget) + '원의 ' + shape.fracTxt + ')' : '');
       document.getElementById('repSpendTags').innerHTML =
-        '<span class="tag blue">' + shape.badge + ' 사용량 원가 ' + formatWon(usage) + '원</span>' +
-        '<span class="tag">장바구니 결제 예상 ' + formatWon(liveSnap.spend) + '원 (팩 단위)</span>' +
+        '<span class="tag blue">' + shape.badge + ' 실제 장바구니 예상 결제액 ' + formatWon(cartTotal) + '원 (팩 단위)</span>' +
+        '<span class="tag">먹은 양 기준 원가 ' + formatWon(usage) + '원 (참고용)</span>' +
         (savedCount > 0
           ? '<span class="tag">누적 기록 ' + savedCount + '주 ' + formatWon(spendSaved) + '원</span>'
           : '<span class="tag">저장된 지난주 기록 없음</span>');
-      projNote = shape.short + ' 식단이 실제로 먹는 양(사용량 원가 ' + formatWon(usage) + '원)을 ' + shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원과 비교했어요. 장바구니 결제 예상액은 팩 단위(여러 끼 나눠 먹는 양 포함)라 ' + formatWon(liveSnap.spend) + '원이지만, 남는 재료는 다음 끼니에 이어서 써요.';
+      projNote = shape.short + ' 식단의 실제 장바구니 예상 결제액 ' + formatWon(cartTotal) + '원(팩 단위 · 여러 끼 나눠 먹는 양 포함 · 가격·배송비 추정)을 ' + shape.budgetLbl + ' ' + formatWon(scopeBudget) + '원과 비교했어요. 먹은 양 기준 원가는 ' + formatWon(usage) + '원(참고용)이고, 남는 재료는 다음 끼니에 이어서 써요.';
     } else if (isWeekPeriod) {
       document.getElementById('repSpendTotal').textContent = formatWon(sumSpend);
       document.getElementById('repBudgetLbl').textContent = '주간 예산';
@@ -3035,7 +3103,7 @@ body {
         (savedCount > 0
           ? '<span class="tag">누적 기록 ' + savedCount + '주 ' + formatWon(spendSaved) + '원</span>'
           : '<span class="tag">저장된 지난주 기록 없음</span>') +
-        '<span class="tag">이번 주 사용량 기준 원가 ' + formatWon(liveSnap.usageCost) + '원</span>';
+        '<span class="tag">이번 주 먹은 양 기준 원가 ' + formatWon(liveSnap.usageCost) + '원 (참고용)</span>';
       projNote = '총 지출은 이번 주 장바구니 최적 조합의 예상 결제액(팩 단위 · 여러 주 나눠 먹는 양 포함)이에요. 7일 21끼 분량만 계산한 사용량 기준 원가는 ' + formatWon(liveSnap.usageCost) + '원이에요.';
     } else {
       var projRatio = periodBudget > 0 ? projSpend / periodBudget : 0;
@@ -3053,7 +3121,7 @@ body {
         (savedCount > 0
           ? '<span class="tag">누적 기록 ' + savedCount + '주 ' + formatWon(spendSaved) + '원</span>'
           : '<span class="tag">저장된 지난주 기록 없음</span>') +
-        '<span class="tag">이번 주 사용량 기준 원가 ' + formatWon(liveSnap.usageCost) + '원</span>';
+        '<span class="tag">이번 주 먹은 양 기준 원가 ' + formatWon(liveSnap.usageCost) + '원 (참고용)</span>';
       var remaining = Math.max(0, meta.weeks - recordedWeeks);
       if (remaining > 0.05) {
         projNote = '남은 ' + round1(remaining) + '주는 기록이 없어요. 같은 페이스(' + formatWon(Math.round(avgWeekSpend)) + '원/주)가 이어진다고 가정한 ' + meta.name + ' 예상 지출은 약 ' + formatWon(Math.round(projSpend)) + '원이에요. (예상치 · 실제 지출 아님)';
@@ -3349,7 +3417,7 @@ body {
           ? ' 기본 재료가 있을 때(사용량 원가 기준)는 약 ' + formatWon(days * feasibleMpd) + '끼(' + days + '일 × ' + feasibleMpd + '끼)까지 가능해요.'
           : ' 기본 재료가 있어도 이 구성은 사용량 원가가 예산을 넘어요.');
     } else {
-      line.textContent = budgetLbl + formatWon(targetBudget) + '원 안에서 사용량 원가는 ' + formatWon(usage) + '원으로 맞아요.';
+      line.textContent = budgetLbl + formatWon(targetBudget) + '원 안에서 먹은 양 기준 원가는 ' + formatWon(usage) + '원(참고용)으로 맞지만, 실제 장바구니 예상 결제액 ' + formatWon(pack) + '원은 예산을 ' + formatWon(pack - targetBudget) + '원 초과해요.';
     }
     if (overPack) {
       var minUp = plan.budgetMinUpfront;
