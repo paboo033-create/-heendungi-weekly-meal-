@@ -1,0 +1,68 @@
+{
+  "totalRecipes": 200,
+  "existingPreserved": 21,
+  "added": 179,
+  "ingredientCatalogTotal": 153,
+  "ingredientNamesInAdded": 152,
+  "ingredientNamesInAll": 152,
+  "uncovered": [
+    "맛술"
+  ],
+  "needKeysTotal": 150,
+  "skusTotal": 151,
+  "surveyed": 12,
+  "estimatedRef": 139,
+  "skusMissingForNeedKeys": [],
+  "categoryBreakdownNew": {
+    "생선·해산물": 32,
+    "유제품": 15,
+    "햄·어묵": 16,
+    "닭고기": 24,
+    "두부·순두부·콩": 29,
+    "버섯": 8,
+    "소고기": 13,
+    "돼지고기": 17,
+    "채소·밥·면": 8,
+    "계란": 17
+  },
+  "categoryBreakdownAll": {
+    "계란": 27,
+    "햄·어묵": 18,
+    "두부·순두부·콩": 34,
+    "생선·해산물": 36,
+    "유제품": 15,
+    "닭고기": 24,
+    "버섯": 8,
+    "소고기": 13,
+    "돼지고기": 17,
+    "채소·밥·면": 8
+  },
+  "cuisineBreakdownNew": {
+    "한식": 118,
+    "양식": 32,
+    "중식": 6,
+    "동남아": 12,
+    "일식": 11
+  },
+  "cuisineBreakdownAll": {
+    "한식": 136,
+    "양식": 35,
+    "중식": 6,
+    "동남아": 12,
+    "일식": 11
+  },
+  "slotRecipeCountsNew": {
+    "b": 136,
+    "l": 166,
+    "d": 166
+  },
+  "slotRecipeCountsAll": {
+    "b": 141,
+    "l": 183,
+    "d": 180
+  },
+  "eggFreeNew": 158,
+  "eggFreeAll": 162,
+  "phase1CoverageRecipes": 54,
+  "errors": []
+}

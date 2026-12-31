@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2.6.2">
+<meta name="app-version" content="v2.7.0">
 <title>흰둥이 초간단 식단</title>
 <meta name="description" content="예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)">
 <meta property="og:type" content="website">
@@ -1094,6 +1094,94 @@ body {
 .data-gate-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
 .data-gate-text { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
 .data-gate-card .btn { margin-top: 16px; }
+/* ---- v2.7.0: 전체 식재료 둘러보기(취향 제외 · 추가 담기) · 가격 기준 배지 · 버전 푸터 ---- */
+.app-foot { text-align: center; padding: 14px 8px 4px; color: var(--quiet); }
+.browse-toggle {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px dashed #C9D0DB;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 12px;
+  text-align: left;
+}
+.browse-toggle:active { transform: scale(.99); }
+.browse-box {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.browse-search {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid #C9D0DB;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 12px;
+  margin-bottom: 8px;
+}
+.browse-list { margin-top: 8px; max-height: 320px; overflow-y: auto; }
+.browse-list .chip { min-height: 36px; font-size: 13px; padding: 0 11px; }
+.browse-cat-row { margin-top: 2px; }
+.browse-cat-row .chip { min-height: 36px; font-size: 13px; padding: 0 11px; }
+.browse-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #E3E7EE;
+}
+.browse-item:last-child { border-bottom: 0; }
+.browse-item-main { flex: 1; min-width: 0; }
+.browse-item-name { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.browse-item-meta { font-size: 11.5px; color: var(--quiet); line-height: 1.35; margin-top: 2px; }
+.browse-item-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.browse-item-btn.on { background: var(--key); color: var(--on-key); }
+.browse-item-btn.plan { background: var(--fill); color: var(--quiet); }
+.browse-item-btn:active { transform: scale(.97); }
+.tiny-tag { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; vertical-align: middle; }
+.extra-note { color: var(--accent); font-weight: 600; }
+.mini-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 9px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 8px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.mini-btn:active { transform: scale(.96); }
 </style>
 </head>
 <body>
@@ -1144,7 +1232,7 @@ body {
     <div class="bar-track slim"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
     <div class="small" id="mainPeriodNote" style="margin-top:6px;"></div>
     <div class="small" id="usageBasisNote" style="margin-top:2px;"></div>
-    <div class="small" id="mainEstimateNote" style="margin-top:2px;">가격·배송비는 추정치(참고용)이며 실제 결제액은 쿠팡·네이버 조건에 따라 달라질 수 있어요.</div>
+    <div class="small" id="mainEstimateNote" style="margin-top:2px;">가격·배송비는 참고용 추정치예요. 실측 12종(2026-12-29 조사) 외 139종은 추정 참고가(실측 전)이며 실제 결제액은 쿠팡·네이버 조건에 따라 달라질 수 있어요.</div>
   </header>
 
   <!-- v2.5 예산 현실 안내: 최대한 아껴도 예산을 맞출 수 없을 때만 보여요 -->
@@ -1224,7 +1312,7 @@ body {
 
     <div class="card">
       <h2 class="section-title">배송비까지 포함한 예상 결제액 비교 (참고용)</h2>
-      <div class="small">2026-12-29 조사 실측가 · 쿠팡 로켓프레시 15,000원(와우 전용) / 일반 로켓배송 19,800원 이상 무료 · 네이버 단품 배송비 포함 보수 기준. 네이버 판매처별 배송비·쿠팡 와우/로켓프레시 조건에 따라 실제 결제액은 달라질 수 있어요.</div>
+      <div class="small">실측 12종(2026-12-29 조사) + 추정 참고가 139종(실측 전) · 쿠팡 로켓프레시 15,000원(와우 전용) / 일반 로켓배송 19,800원 이상 무료 · 네이버 단품 배송비 포함 보수 기준. 네이버 판매처별 배송비·쿠팡 와우/로켓프레시 조건에 따라 실제 결제액은 달라질 수 있어요.</div>
       <div class="compare-grid" id="compareGrid"></div>
     </div>
 
@@ -1233,8 +1321,9 @@ body {
         <h2 class="section-title" style="margin:0;">필요 재료·용기 통합 리스트</h2>
         <span class="small" id="cartCountText">0개 선택됨</span>
       </div>
-      <div class="small" style="margin-bottom:8px;">집에 있는 재료나 도시락통은 체크를 해제하세요. 예상 결제액과 예상 최저가 조합이 바로 다시 계산돼요.</div>
+      <div class="small" style="margin-bottom:8px;">집에 있는 재료나 도시락통은 체크를 해제하세요. 예상 결제액과 예상 최저가 조합이 바로 다시 계산돼요. 맨 아래 <b>＋ 다른 식재료 추가 담기</b>에서 전체 식재료 151종 중 원하는 품목을 더 담을 수 있어요.</div>
       <div id="shopList"></div>
+      <div id="addCatalogBox" class="add-catalog"></div>
 
       <div class="btn-row">
         <button class="btn primary" id="copyCartBtn" type="button">주문용 텍스트 보기</button>
@@ -1249,7 +1338,7 @@ body {
       <div class="copy-toast" id="copyToast"></div>
       <div class="note-box">
         ※ <b>예상 최저가(참고용) · 예상 결제액 안내</b> — 네이버 판매처별 배송비·쿠팡 와우/로켓프레시 조건에 따라 실제 결제액은 달라질 수 있어요.<br>
-        ※ <b>2026-12-29 실제 시세 조사값 반영</b> (쿠팡 관측가 · 네이버 실시간가 기준). 네이버는 서로 다른 판매처에서 단품 구매 시 배송비(3,000~3,500원)가 개별 부과된 보수 기준이라 실제 묶음배송 시 더 낮아질 수 있어요. 쿠팡 신선식품(계란·두부·팽이버섯·양배추·식빵)은 와우(로켓프레시 15,000원 이상) 전용인 경우가 많습니다.
+        ※ <b>가격 기준 안내</b> — 실측 12종(계란·두부·팽이버섯·양파·참치·김·오트밀·식빵·양배추·런천미트·간장·즉석밥, 2026-12-29 쿠팡·네이버 조사)과 나머지 139종의 <b>추정 참고가(실측 전)</b>를 함께 씁니다. 추정 참고가는 온라인몰 일반 포장 규격·가격대를 참고한 값이라 실제 판매가와 다를 수 있고, 특정 상품 URL을 보장하지 않아요. 각 품목에 <b>실측/추정</b> 배지를 표시했어요.
       </div>
     </div>
   </section>
@@ -1405,6 +1494,7 @@ body {
       <h2 class="section-title">싫어하는 재료 빼기 (취향 제외)</h2>
       <div class="small" style="margin-bottom:10px;">누르면 해당 재료가 들어간 메뉴를 빼고 식단을 자동으로 다시 짜요. 제외한 재료가 들어간 메뉴는 어떤 경우에도 다시 넣지 않아요.</div>
       <div class="chip-row" id="excludeChips"></div>
+      <div id="excludeBrowser"></div>
       <div class="small" id="excludeHint" style="margin-top:8px;"></div>
       <div class="small" id="excludeNotice" style="margin-top:8px;"><b>취향 제외 기능이에요.</b> 달걀·밀·우유·대두 등 주요 알레르기 성분은 제품 표시를 직접 확인해 주세요.</div>
     </div>
@@ -1415,6 +1505,7 @@ body {
       <button class="btn" id="resetBtn" type="button">체크 기록 초기화</button>
     </div>
   </section>
+  <div class="app-foot small" id="appFoot">흰둥이 초간단 식단 <b id="appVersionText">v2.7.0</b> · 레시피 <span id="appRecipeCount">200</span>선 · 식재료 SKU <span id="appSkuCount">151</span>종(실측 12 · 추정 참고가 139)</div>
 </div>
 
 <!-- v2.6: 외부 JSON(data/skus.json · data/recipes_core.json) 로딩 상태 · 실패 시 다시 불러오기 -->
@@ -1435,7 +1526,9 @@ body {
   var ITEMS = {};
   var PANTRY_KEYS = {};
   var SHORT_NAMES = {};
-  var EXCLUDE_OPTIONS = [];
+  // v2.7.0: 취향 제외는 그룹 칩(알레르기·취향) + 전체 재료별 선택을 함께 지원한다.
+  var EXCLUDE_GROUPS = [];
+  var CATEGORIES = [];
   var CONTAINERS = null;
   var DATA_LOADED = false;
 
@@ -1494,14 +1587,16 @@ body {
     ITEMS = skus.items || {};
     PANTRY_KEYS = {};
     SHORT_NAMES = {};
-    EXCLUDE_OPTIONS = [];
+    EXCLUDE_GROUPS = [];
+    CATEGORIES = skus.categories || [];
     Object.keys(ITEMS).forEach(function (k) {
       var it = ITEMS[k];
       if (it.shortName) SHORT_NAMES[k] = it.shortName;
       if (it.pantry) PANTRY_KEYS[k] = true;
     });
-    (skus.excludeOrder || []).forEach(function (k) {
-      if (ITEMS[k] && ITEMS[k].excludeLabel) EXCLUDE_OPTIONS.push({ key: k, label: ITEMS[k].excludeLabel });
+    (skus.excludeGroups || []).forEach(function (g) {
+      var keys = (g.keys || []).filter(function (k) { return !!ITEMS[k]; });
+      if (keys.length) EXCLUDE_GROUPS.push({ key: g.key, label: g.label, keys: keys });
     });
     var dv = skus.delivery || {};
     FREE_SHIP_COUPANG = (dv.coupang && dv.coupang.freeShipThreshold) || 19800;
@@ -1517,6 +1612,13 @@ body {
       r.tags = Object.keys(r.need); // 제외 필터·장바구니 품목은 need 키와 항상 일치
       r.cost = computeRecipeUsageCost(r);
     });
+    // v2.7.0: 푸터에 현재 데이터 개수를 반영 (버전 표시는 메타·푸터 모두 v2.7.0)
+    var rcEl = document.getElementById('appRecipeCount');
+    if (rcEl) rcEl.textContent = String(RECIPES.length);
+    var skEl = document.getElementById('appSkuCount');
+    if (skEl) skEl.textContent = String(Object.keys(ITEMS).length);
+    var verEl = document.getElementById('appVersionText');
+    if (verEl) verEl.textContent = 'v2.7.0';
     DATA_LOADED = true;
   }
   var USAGE_BASIS_NOTE = '참고용 추정 · 팩 가격÷팩 수량 단가(즉석밥·계란·두부 등) × 실제 먹는 양, 기본 양념(간장) 제외';
@@ -1650,6 +1752,27 @@ body {
     return lsGet('ws_buy_containers', '0') === '1' && getLunchCount() > 0;
   }
   function isExcluded(key) { return lsGet('ws_excl_' + key, '0') === '1'; }
+  // v2.7.0: 그룹 제외(g_eggs 등) + 재료별 제외(eggs, enoki …)를 SKU 키 맵으로 합칩니다.
+  //   예전에 저장된 ws_excl_enoki 같은 개별 키도 그대로 이어서 존중합니다.
+  function getExcludedKeyMap() {
+    var excl = {};
+    Object.keys(ITEMS).forEach(function (k) { if (isExcluded(k)) excl[k] = true; });
+    EXCLUDE_GROUPS.forEach(function (g) {
+      if (isExcluded(g.key)) g.keys.forEach(function (k) { excl[k] = true; });
+    });
+    return excl;
+  }
+  function getExcludedLabels() {
+    var labels = [];
+    EXCLUDE_GROUPS.forEach(function (g) { if (isExcluded(g.key)) labels.push(g.label); });
+    Object.keys(ITEMS).forEach(function (k) {
+      if (isExcluded(k)) labels.push(ITEMS[k].excludeLabel || ITEMS[k].shortName || ITEMS[k].name);
+    });
+    return labels;
+  }
+  // v2.7.0: 장바구니 '추가 담기' 품목 (식단에는 없지만 구매 목록에 더한 재료)
+  function isExtraItem(key) { return lsGet('ws_extra_' + key, '0') === '1'; }
+  function getExtraKeys() { return Object.keys(ITEMS).filter(isExtraItem); }
   function isMealDone(id) { return lsGet('ws_done_' + id, '0') === '1'; }
   // v2.6.2: 즉석밥(rice)은 기본값 = '쌀 있음(즉석밥 제외)'으로 시작 (다른 재료는 기존처럼 기본 포함 '1')
   function isItemChecked(key) { return lsGet('ws_buy_' + key, key === 'rice' ? '0' : '1') === '1'; }
@@ -1723,8 +1846,7 @@ body {
   // 아침·점심·저녁을 겹치지 않게 채우려면 최소 4개 메뉴가 필요해요(그보다 적으면 빈 안내를 보여 줍니다).
   var MIN_ELIGIBLE_RECIPES = 4;
   function getEligibleRecipes() {
-    var excl = {};
-    EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) excl[o.key] = true; });
+    var excl = getExcludedKeyMap();
     return RECIPES.filter(function (r) {
       return !r.tags.some(function (t) { return excl[t]; });
     });
@@ -1737,8 +1859,7 @@ body {
     var goal = getGoal();
     var seed = getSeed();
     var todayIdx = (new Date().getDay() + 6) % 7; // 0=월 … 6=일
-    var excl = {};
-    EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) excl[o.key] = true; });
+    var excl = getExcludedKeyMap();
 
     var avail = RECIPES.filter(function (r) {
       return !r.tags.some(function (t) { return excl[t]; });
@@ -2090,6 +2211,13 @@ body {
   function calcCart(plan) {
     var keys = getActiveItemKeys(plan);
     var ingCount = keys.length;
+    // v2.7.0: '＋ 다른 식재료 추가 담기'로 더한 품목을 장바구니 끝에 붙입니다 (식단 재료 수 ingCount 에는 포함하지 않음)
+    var activeMap = {};
+    keys.forEach(function (k) { activeMap[k] = true; });
+    var extraAdded = [];
+    getExtraKeys().forEach(function (k) {
+      if (!activeMap[k]) { activeMap[k] = true; keys.push(k); extraAdded.push(k); }
+    });
     // v2.3: 만들 수 있는 메뉴가 없는 빈 식단이면 용기 세트도 담지 않아요.
     if (!plan.empty && isBuyContainers()) keys.push('containers');
     var needMap = computeNeedMap(plan.cells);
@@ -2097,6 +2225,7 @@ body {
     core.keys = keys;
     core.ingCount = ingCount;
     core.needMap = needMap;
+    core.extraAdded = extraAdded;
     return core;
   }
 
@@ -2168,218 +2297,205 @@ body {
       classes[g.classIdx].groupCount += 1;
     }
 
-    // 후보 재료(제외 재료는 빼고) 부분집합 마스크
-    var exclMap = {};
-    EXCLUDE_OPTIONS.forEach(function (o) { if (isExcluded(o.key)) exclMap[o.key] = true; });
-    var itemKeys = [];
-    Object.keys(ITEMS).forEach(function (k) { if (!exclMap[k]) itemKeys.push(k); });
-    var nItems = itemKeys.length;
-    var totalMasks = 1 << nItems;
-
     var dyn = getDynamicItems();
-    // 밀폐용기 세트(장바구니에 포함 중이면 모든 조합에 함께 더해요)
     var extraKeys = (isBuyContainers() && dyn['containers']) ? ['containers'] : [];
 
-    // 레시피별 필요 SKU 마스크 (need 키 = tags 키)
-    var recipeMask = {};
-    avail.forEach(function (r) {
-      var mm = 0;
-      for (var k = 0; k < nItems; k++) {
-        if (r.need[itemKeys[k]] !== undefined) mm |= (1 << k);
-      }
-      recipeMask[r.id] = mm;
-    });
-
-    // 마스크별 SKU 키 목록 (lowbit DP)
-    var maskKeysArr = new Array(totalMasks);
-    maskKeysArr[0] = [];
-    for (var mk = 1; mk < totalMasks; mk++) {
-      var lb0 = mk & -mk;
-      var bi0 = 0;
-      while ((1 << bi0) !== lb0) bi0++;
-      maskKeysArr[mk] = maskKeysArr[mk ^ lb0].concat([itemKeys[bi0]]);
+    // v2.7.0: SKU 가 151종으로 늘어 2^n 부분집합 탐색은 불가능합니다.
+    //   대신 '장바구니에 이미 담긴 SKU 는 추가 비용 0' 이라는 점을 이용한 공유 장바구니 탐욕 구성 + 지역 개선으로
+    //   예산 안에서 목표 점수와 메뉴 다양성(반복 감점)을 함께 높입니다.
+    var MAX_CHEAP = 36, MAX_SCORE = 12;
+    for (var ci = 0; ci < classes.length; ci++) {
+      var cls = classes[ci];
+      var all = viewClassCandidates(cls.slotKey, cls.needPrep, avail);
+      var byCost = all.slice().sort(function (a, b) { return (a.cost - b.cost) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
+      var byGoal = all.slice().sort(function (a, b) { return (goalScore(b, goal) - goalScore(a, goal)) || (a.cost - b.cost) || (a.id < b.id ? -1 : 1); });
+      var pick = [], seen = {};
+      for (var i1 = 0; i1 < byCost.length && pick.length < MAX_CHEAP; i1++) { if (!seen[byCost[i1].id]) { seen[byCost[i1].id] = true; pick.push(byCost[i1]); } }
+      for (var i2 = 0; i2 < byGoal.length && i2 < MAX_SCORE; i2++) { if (!seen[byGoal[i2].id]) { seen[byGoal[i2].id] = true; pick.push(byGoal[i2]); } }
+      pick.sort(function (a, b) { return (a.cost - b.cost) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
+      cls.cands = pick;
     }
-
-    for (var ci2 = 0; ci2 < classes.length; ci2++) {
-      var cls = classes[ci2];
-      cls.cands = viewClassCandidates(cls.slotKey, cls.needPrep, avail);
-      cls.cands.sort(function (a, b) { return (a.cost - b.cost) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
-    }
-
-    // 마스크별 '최소 사용량 원가' 배정(클래스별 최저 비용 메뉴)의 사용량과
-    // 장바구니 결제액 — v2.5.1: ceil(필요량/팩 수량)을 반영한 computeCartCore()를 그대로 씁니다.
-    var covering = new Uint8Array(totalMasks);
-    var minUsage = new Array(totalMasks);
-    var minPack = new Array(totalMasks);
-    for (var m3 = 0; m3 < totalMasks; m3++) {
-      var ok = 1, u = 0, needCheap = {};
-      for (var ci3 = 0; ci3 < classes.length; ci3++) {
-        var c3 = classes[ci3];
-        var pickR = null;
-        for (var cc3 = 0; cc3 < c3.cands.length; cc3++) {
-          var rc3 = c3.cands[cc3];
-          if ((recipeMask[rc3.id] & ~m3) === 0) { pickR = rc3; break; }
-        }
-        if (!pickR) { ok = 0; break; }
-        u += c3.weightSum * pickR.cost;
-        for (var nk in pickR.need) {
-          if (pickR.need.hasOwnProperty(nk)) needCheap[nk] = (needCheap[nk] || 0) + c3.weightSum * pickR.need[nk];
-        }
-      }
-      covering[m3] = ok;
-      if (!ok) { minUsage[m3] = Infinity; minPack[m3] = Infinity; continue; }
-      minUsage[m3] = u;
-      minPack[m3] = computeCartCore(maskKeysArr[m3].concat(extraKeys), needCheap, dyn).best.total;
-    }
-
-    var minUpfront = Infinity;
-    for (var m3b = 0; m3b < totalMasks; m3b++) {
-      if (covering[m3b] && minPack[m3b] < minUpfront) minUpfront = minPack[m3b];
-    }
-    if (!isFinite(minUpfront)) minUpfront = null;
-    var feasible = new Uint8Array(totalMasks);
-    var anyFeasible = false;
-    for (var m5 = 0; m5 < totalMasks; m5++) {
-      if (covering[m5] && minPack[m5] <= targetBudget && minUsage[m5] <= targetBudget) {
-        feasible[m5] = 1; anyFeasible = true;
-      }
-    }
-
-    var B = targetBudget;
-    var candMasks = [];
-    if (anyFeasible) {
-      // 예산 안 조합 중 더 이상 재료를 더해도 예산을 넘는 '최대' 조합만 비교합니다.
-      for (var m6 = 0; m6 < totalMasks; m6++) {
-        if (!feasible[m6]) continue;
-        var maximal = true;
-        for (var b6 = 0; b6 < nItems; b6++) {
-          if (m6 & (1 << b6)) continue;
-          if (feasible[m6 | (1 << b6)]) { maximal = false; break; }
-        }
-        if (maximal) candMasks.push(m6);
-      }
-    } else {
-      // 예산에 맞는 조합이 없으면 초과액이 가장 작은 조합들
-      var bestExcess = Infinity;
-      for (var m7 = 0; m7 < totalMasks; m7++) {
-        if (!covering[m7]) continue;
-        var ex = Math.max(0, minPack[m7] - B) + Math.max(0, minUsage[m7] - B);
-        if (ex < bestExcess - 1e-9) { bestExcess = ex; candMasks = [m7]; }
-        else if (Math.abs(ex - bestExcess) <= 1e-9) candMasks.push(m7);
-      }
-      if (candMasks.length > 24) {
-        candMasks.sort(function (a, b) { return (minPack[a] - minPack[b]) || (minUsage[a] - minUsage[b]); });
-        candMasks = candMasks.slice(0, 24);
-      }
-    }
-    if (!candMasks.length) return null;
 
     var scoreCache = {};
     function scoreOf(r) {
       if (scoreCache[r.id] === undefined) {
-        scoreCache[r.id] = goalScore(r, goal) + ((strHash(String(seed) + '|' + r.id) % 1000) / 1000) * 0.45;
+        scoreCache[r.id] = goalScore(r, goal) + ((strHash(String(seed) + '|' + r.id) % 1000) / 1000) * 2.0;
       }
       return scoreCache[r.id];
     }
 
-    function assignForMask(mask, usageCap, packCap) {
-      var mKeys = maskKeysArr[mask].concat(extraKeys);
-      var assign = [], counts = {}, usage = 0, need = {};
-      for (var g1 = 0; g1 < groups.length; g1++) {
-        var gg1 = groups[g1];
-        var list1 = classes[gg1.classIdx].cands;
-        var best = null;
-        for (var i3 = 0; i3 < list1.length; i3++) {
-          if ((recipeMask[list1[i3].id] & ~mask) === 0) { best = list1[i3]; break; } // cands는 비용 오름차순
-        }
-        if (!best) return null;
-        assign.push(best);
-        usage += gg1.weight * best.cost;
-        counts[best.id] = (counts[best.id] || 0) + gg1.weight;
-        for (var nk1 in best.need) {
-          if (best.need.hasOwnProperty(nk1)) need[nk1] = (need[nk1] || 0) + gg1.weight * best.need[nk1];
+    var nG = groups.length;
+    var OPT_REPEAT_PEN = 8.0;
+    var rng = mulberry32((strHash('opt|' + goal + '|' + lc + '|' + seed + '|' + targetBudget) ^ 0x9e3779b9) >>> 0);
+
+    function evalAssign(assign) {
+      var usage = 0, need = {}, counts = {};
+      for (var i = 0; i < nG; i++) {
+        var w = groups[i].weight, r = assign[i];
+        usage += w * r.cost;
+        counts[r.id] = (counts[r.id] || 0) + w;
+        for (var k in r.need) {
+          if (r.need.hasOwnProperty(k)) need[k] = (need[k] || 0) + w * r.need[k];
         }
       }
-      if (usage > usageCap + 1e-9) return null;
-      var curPack = computeCartCore(mKeys, need, dyn).best.total;
-      if (curPack > packCap + 1e-9) return null;
+      var keys = Object.keys(need).filter(function (k) { return ITEMS[k]; });
+      for (var e = 0; e < extraKeys.length; e++) keys.push(extraKeys[e]);
+      var core = computeCartCore(keys, need, dyn);
+      var quality = 0;
+      for (var id in counts) if (counts.hasOwnProperty(id)) { var c = counts[id]; quality -= OPT_REPEAT_PEN * c * (c - 1) / 2; }
+      for (var j = 0; j < nG; j++) quality += groups[j].weight * scoreOf(assign[j]);
+      var violation = Math.max(0, core.best.total - targetBudget) + Math.max(0, usage - targetBudget);
+      var unique = 0;
+      for (var uid in counts) if (counts.hasOwnProperty(uid)) unique++;
+      return { pack: core.best.total, usage: usage, quality: quality, violation: violation, unique: unique };
+    }
 
-      function packAfterSwap(gWeight, r0, r1) {
-        var n2 = {};
-        for (var k1 in need) if (need.hasOwnProperty(k1)) n2[k1] = need[k1];
-        for (var k2 in r0.need) if (r0.need.hasOwnProperty(k2)) n2[k2] = (n2[k2] || 0) - gWeight * r0.need[k2];
-        for (var k3 in r1.need) if (r1.need.hasOwnProperty(k3)) n2[k3] = (n2[k3] || 0) + gWeight * r1.need[k3];
-        return computeCartCore(mKeys, n2, dyn).best.total;
+    // ---- 공유 장바구니 탐욕 구성 ----
+    //   이미 담긴 재료면 추가 결제액 0 → 재료를 나눠 쓰는 다양한 메뉴가 자연스럽게 뽑힙니다.
+    function greedyPlan(lambda, shuffled) {
+      var assign = new Array(nG);
+      var need = {}, counts = {}, usage = 0, curPack = 0;
+      var order = [];
+      for (var oi = 0; oi < nG; oi++) order.push(oi);
+      if (shuffled) {
+        for (var si = nG - 1; si > 0; si--) {
+          var sj = Math.floor(rng() * (si + 1));
+          var tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
+        }
       }
+      for (var o = 0; o < nG; o++) {
+        var i = order[o];
+        var w = groups[i].weight;
+        var cands = classes[groups[i].classIdx].cands;
+        var bestR = null, bestU = -1e18, bestNeed = null, bestPack = 0, bestUsage = 0;
+        for (var j = 0; j < cands.length; j++) {
+          var r = cands[j];
+          var tneed = {};
+          for (var k in need) if (need.hasOwnProperty(k)) tneed[k] = need[k];
+          for (var k2 in r.need) if (r.need.hasOwnProperty(k2)) tneed[k2] = (tneed[k2] || 0) + w * r.need[k2];
+          var keys = Object.keys(tneed).filter(function (kk) { return ITEMS[kk]; });
+          for (var e = 0; e < extraKeys.length; e++) keys.push(extraKeys[e]);
+          var pack = computeCartCore(keys, tneed, dyn).best.total;
+          var newUsage = usage + w * r.cost;
+          var contrib = w * scoreOf(r) - OPT_REPEAT_PEN * w * (counts[r.id] || 0);
+          var overU = Math.max(0, newUsage - targetBudget) - Math.max(0, usage - targetBudget);
+          var u = contrib - lambda * ((pack - curPack) + overU * 0.5);
+          if (u > bestU) { bestU = u; bestR = r; bestNeed = tneed; bestPack = pack; bestUsage = newUsage; }
+        }
+        assign[i] = bestR;
+        need = bestNeed; curPack = bestPack; usage = bestUsage;
+        counts[bestR.id] = (counts[bestR.id] || 0) + w;
+      }
+      return assign;
+    }
 
-      // 지역 개선: 사용량·결제액 한도 안에서 목표 점수·다양성이 좋아지는 교체를 반복
-      for (var iter = 0; iter < 60; iter++) {
-        var bestDQ = 1e-9, bestGi = -1, bestR = null, bestNewUsage = 0, bestDU = Infinity, bestNewPack = 0;
-        for (var g2 = 0; g2 < groups.length; g2++) {
-          var gg = groups[g2];
-          var r0 = assign[g2];
-          var cand = classes[gg.classIdx].cands;
-          var w = gg.weight;
-          var n0 = counts[r0.id] || 0;
-          for (var c = 0; c < cand.length; c++) {
-            var r1 = cand[c];
+    function localQuality(startAssign, capV, minU) {
+      var assign = startAssign.slice();
+      var cur = evalAssign(assign);
+      if (cur.violation > capV + 1e-6 || cur.unique < minU) return { assign: assign, ev: cur };
+      for (var iter = 0; iter < 20; iter++) {
+        var bestI = -1, bestJ = -1, bestEval = null;
+        for (var i = 0; i < nG; i++) {
+          var cls = classes[groups[i].classIdx];
+          var r0 = assign[i];
+          for (var j = 0; j < cls.cands.length; j++) {
+            var r1 = cls.cands[j];
             if (r1.id === r0.id) continue;
-            if ((recipeMask[r1.id] & ~mask) !== 0) continue;
-            var dU = w * (r1.cost - r0.cost);
-            if (usage + dU > usageCap + 1e-9) continue;
-            var n1 = counts[r1.id] || 0;
-            var penD = BUDGET_REPEAT_PEN * (
-              ((n0 - w) * (n0 - w - 1) - n0 * (n0 - 1)) / 2 +
-              ((n1 + w) * (n1 + w - 1) - n1 * (n1 - 1)) / 2
-            );
-            var dQ = w * (scoreOf(r1) - scoreOf(r0)) - penD;
-            if (dQ <= 1e-9) continue;
-            if (dQ < bestDQ - 1e-9) continue;
-            if (Math.abs(dQ - bestDQ) <= 1e-9 && dU >= bestDU) continue;
-            var newPack = packAfterSwap(w, r0, r1);
-            if (newPack > packCap + 1e-9) continue;
-            bestDQ = dQ; bestGi = g2; bestR = r1; bestNewUsage = usage + dU; bestDU = dU; bestNewPack = newPack;
+            assign[i] = r1;
+            var ev = evalAssign(assign);
+            assign[i] = r0;
+            if (ev.violation <= capV + 1e-6 && ev.unique >= minU && ev.quality > cur.quality + 1e-9 && (!bestEval || ev.quality > bestEval.quality + 1e-9)) {
+              bestEval = ev; bestI = i; bestJ = j;
+            }
           }
         }
-        if (bestGi < 0) break;
-        var gb = groups[bestGi];
-        var oldR = assign[bestGi];
-        counts[oldR.id] -= gb.weight;
-        if (counts[oldR.id] === 0) delete counts[oldR.id];
-        counts[bestR.id] = (counts[bestR.id] || 0) + gb.weight;
-        for (var k4 in oldR.need) if (oldR.need.hasOwnProperty(k4)) need[k4] -= gb.weight * oldR.need[k4];
-        for (var k5 in bestR.need) if (bestR.need.hasOwnProperty(k5)) need[k5] = (need[k5] || 0) + gb.weight * bestR.need[k5];
-        assign[bestGi] = bestR;
-        usage = bestNewUsage;
-        curPack = bestNewPack;
+        if (bestI < 0) break;
+        assign[bestI] = classes[groups[bestI].classIdx].cands[bestJ];
+        cur = bestEval;
       }
-
-      var q = 0;
-      for (var g3 = 0; g3 < groups.length; g3++) q += groups[g3].weight * scoreOf(assign[g3]);
-      for (var id in counts) {
-        if (counts.hasOwnProperty(id)) { var cnt = counts[id]; q -= BUDGET_REPEAT_PEN * cnt * (cnt - 1) / 2; }
-      }
-      return { assign: assign, usage: usage, quality: q, pack: curPack };
+      return { assign: assign, ev: cur };
     }
 
-    var bestResult = null;
-    for (var k2 = 0; k2 < candMasks.length; k2++) {
-      var mask = candMasks[k2];
-      var capU = feasible[mask] ? B : minUsage[mask];
-      var capP = feasible[mask] ? B : minPack[mask];
-      var res = assignForMask(mask, capU, capP);
-      if (!res) continue;
-      if (!bestResult || res.quality > bestResult.quality + 1e-9) {
-        bestResult = { mask: mask, assign: res.assign, usage: res.usage, quality: res.quality };
-      }
-    }
-    if (!bestResult) return null;
+    // 최소 장바구니 결제액(가장 싼 재료 조합) = 예산 현실 카드의 '최소 N원' 안내
+    var cheapAssign = [];
+    for (var g0 = 0; g0 < nG; g0++) cheapAssign.push(classes[groups[g0].classIdx].cands[0]);
 
+    // λ(원당 품질 가중치)를 여러 값으로 탐색 + 순서 섞기
+    var lambdas = [0.0005, 0.0012, 0.002, 0.0035, 0.0055, 0.008, 0.012, 0.018, 0.027, 0.04, 0.06];
+    var results = [];
+    for (var li = 0; li < lambdas.length; li++) {
+      var a1 = greedyPlan(lambdas[li], false);
+      results.push({ assign: a1, ev: evalAssign(a1) });
+    }
+    for (var ls = 0; ls < 4; ls++) {
+      var lam = lambdas[1 + Math.floor(rng() * (lambdas.length - 1))];
+      var a2 = greedyPlan(lam, true);
+      results.push({ assign: a2, ev: evalAssign(a2) });
+    }
+    // 최저가 시작도 후보에 넣습니다
+    results.push({ assign: cheapAssign, ev: evalAssign(cheapAssign) });
+    // 가장 싼 재료 조합의 장바구니 결제액 = '새로 장 보면 최소 N원부터' 안내
+    var minUpfront = Infinity;
+    for (var mui = 0; mui < results.length; mui++) if (results[mui].ev.pack < minUpfront) minUpfront = results[mui].ev.pack;
+
+    // v2.7.0-b: 예산 초과(violation)와 품질·다양성(quality)을 하나의 점수로 비교합니다.
+    //   VIO_W = 1,000원당 4점 — 메뉴를 반복해 아끼는 것보다 조금 더 써서 다양한 메뉴를 고르는 것이
+    //   이득이면 그렇게 하고, 예산을 크게 넘기면 손해가 되도록 균형을 잡습니다.
+    var VIO_W = 0.006;
+    function fScore(ev) { return ev.quality - VIO_W * ev.violation; }
+    function localSoft(startAssign) {
+      var assign = startAssign.slice();
+      var cur = evalAssign(assign);
+      for (var iter = 0; iter < 24; iter++) {
+        var bestI = -1, bestJ = -1, bestEval = null, bestF = fScore(cur);
+        for (var i = 0; i < nG; i++) {
+          var cls = classes[groups[i].classIdx];
+          var r0 = assign[i];
+          for (var j = 0; j < cls.cands.length; j++) {
+            var r1 = cls.cands[j];
+            if (r1.id === r0.id) continue;
+            assign[i] = r1;
+            var ev = evalAssign(assign);
+            assign[i] = r0;
+            var fv = fScore(ev);
+            if (fv > bestF + 1e-9 && (!bestEval || fv > bestF + 1e-9)) { bestF = fv; bestEval = ev; bestI = i; bestJ = j; }
+          }
+        }
+        if (bestI < 0) break;
+        assign[bestI] = classes[groups[bestI].classIdx].cands[bestJ];
+        cur = bestEval;
+      }
+      return { assign: assign, ev: cur };
+    }
+
+    results.sort(function (a, b) { return fScore(b.ev) - fScore(a.ev); });
+    var qBest = null;
+    var tryN = Math.min(4, results.length);
+    for (var qi = 0; qi < tryN; qi++) {
+      var qr = localSoft(results[qi].assign);
+      if (!qBest || fScore(qr.ev) > fScore(qBest.ev) + 1e-9) qBest = qr;
+    }
+    if (!qBest) qBest = results[0];
+    // 한 번 더: 최선 해를 살짝 흔들었다가 다시 개선 (지역 최적 탈출 + 다시 짜기 때 시드별 변화)
+    for (var pr = 0; pr < 2; pr++) {
+      var pert = qBest.assign.slice();
+      for (var p1 = 0; p1 < nG; p1++) {
+        if (rng() < (pr === 0 ? 0.25 : 0.5)) {
+          var cs = classes[groups[p1].classIdx].cands;
+          pert[p1] = cs[Math.floor(rng() * cs.length)];
+        }
+      }
+      var qr2 = localSoft(pert);
+      if (fScore(qr2.ev) > fScore(qBest.ev) + 1e-9) qBest = qr2;
+    }
+
+    var bestAssign = qBest.assign;
+    var bestEv = qBest.ev;
     for (var g4 = 0; g4 < groups.length; g4++) {
       var grp = groups[g4];
-      for (var cc = 0; cc < grp.cells.length; cc++) applyRecipeToViewCell(grp.cells[cc], bestResult.assign[g4]);
+      for (var cc = 0; cc < grp.cells.length; cc++) applyRecipeToViewCell(grp.cells[cc], bestAssign[g4]);
     }
-    return { applied: true, mask: bestResult.mask, usage: bestResult.usage, minUpfront: minUpfront, feasible: anyFeasible };
+    return { applied: true, usage: bestEv.usage, minUpfront: minUpfront, feasible: bestEv.violation <= 1e-6 };
   }
 
   // ---- v2.5: 예산 현실 계산 도우미 (가장 싼 재료 기준 최대 끼니 수 · 최소 장바구니 결제액) ----
@@ -2542,7 +2658,7 @@ body {
     return formatWon(Math.round(v));
   }
 
-  var state = { cart: null, plan: null, summary: null, saveMsg: '', rerollMsg: '' };
+  var state = { cart: null, plan: null, summary: null, saveMsg: '', rerollMsg: '', exclOpen: false, exclCat: 'all', exclQuery: '', addOpen: false, addCat: 'all', addQuery: '' };
 
   // ---- 렌더: 상단 통합 히어로 카드 (예산 + 실시간 결과 한 줄 + 진행 막대) ----
   function renderSummary(cart, plan, summary) {
@@ -2667,7 +2783,7 @@ body {
       elLine.textContent = '취향 제외로 고른 재료가 들어간 메뉴는 넣지 않았어요. 제외 조건을 하나 이상 해제해 주세요.';
       var exList = document.createElement('div');
       exList.className = 'safety-excl';
-      var exLabels = EXCLUDE_OPTIONS.filter(function (o) { return isExcluded(o.key); }).map(function (o) { return o.label; });
+      var exLabels = getExcludedLabels();
       exList.textContent = exLabels.length ? ('지금 제외한 재료: ' + exLabels.join(' · ')) : '';
       var eBtns = document.createElement('div');
       eBtns.className = 'btn-row';
@@ -2793,6 +2909,7 @@ body {
       document.getElementById('compareGrid').innerHTML = '<div class="small">제외 조건을 조정하면 예상 결제액 비교가 다시 계산돼요.</div>';
       document.getElementById('cartCountText').textContent = '0 / 0개 선택됨';
       document.getElementById('shopList').innerHTML = '';
+      renderAddCatalog(cart, plan);
       return;
     }
 
@@ -2840,10 +2957,13 @@ body {
     document.getElementById('cartCountText').textContent = cart.selected.length + ' / ' + cart.keys.length + '개 선택됨';
     var list = document.getElementById('shopList');
     list.innerHTML = '';
+    var extraRowMap = {};
+    (cart.extraAdded || []).forEach(function (k) { extraRowMap[k] = true; });
 
     cart.keys.forEach(function (k) {
       var it = cart.dynItems[k];
       var on = isItemChecked(k);
+      var isExtraRow = !!extraRowMap[k];
       var marketName = cart.best.id === 'coupang' ? '쿠팡' :
                        cart.best.id === 'naver' ? '네이버' :
                        (it.coupang <= it.naver ? '쿠팡' : '네이버');
@@ -2870,14 +2990,31 @@ body {
         metaTxt += ' · 필요 ' + fmtQty(needAmt, it.countUnit) + ' · 남는 ' + fmtQty(leftAmt, it.countUnit);
       }
       metaTxt += ' · ' + it.note;
+      if (isExtraRow) metaTxt += ' · <span class="extra-note">📦 추가 담은 재료</span>';
       if (!on) metaTxt += ' · 체크 해제(집에 있음 · 결제 제외)';
-      info.innerHTML = '<div class="shop-name">' + nameTxt + '</div><div class="shop-meta">' + metaTxt + '</div>';
+      var basisBadge = k === 'containers' ? '' : (' ' + itemBasisBadge(it));
+      info.innerHTML = '<div class="shop-name">' + nameTxt + basisBadge + '</div><div class="shop-meta">' + metaTxt + '</div>';
       row.appendChild(info);
 
       var pcol = document.createElement('div');
       pcol.className = 'shop-price-col';
-      pcol.innerHTML = '<div class="shop-price">' + formatWon(price) + '원</div><div class="shop-market">' + marketName + ' 기준' + (isFood && pc > 1 ? ' · ' + formatWon(unitPrice) + '원×' + pc : '') + '</div>';
+      var basisTxt = k === 'containers' ? '' : (it.priceBasis === 'surveyed' ? ' · 실측' : ' · 추정 참고가');
+      pcol.innerHTML = '<div class="shop-price">' + formatWon(price) + '원</div><div class="shop-market">' + marketName + ' 기준' + basisTxt + (isFood && pc > 1 ? ' · ' + formatWon(unitPrice) + '원×' + pc : '') + '</div>';
       row.appendChild(pcol);
+
+      if (isExtraRow) {
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'mini-btn';
+        rmBtn.textContent = '빼기';
+        rmBtn.setAttribute('aria-label', it.name + ' 추가 담기 취소');
+        rmBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          lsDel('ws_extra_' + k);
+          renderAll();
+        });
+        row.appendChild(rmBtn);
+      }
 
       row.addEventListener('click', function () {
         lsSet('ws_buy_' + k, isItemChecked(k) ? '0' : '1');
@@ -2885,6 +3022,203 @@ body {
       });
       list.appendChild(row);
     });
+    renderAddCatalog(cart, plan);
+  }
+
+  // ---- v2.7.0: 전체 식재료(151종) 정렬·카테고리 칩·가격 기준 배지 ----
+  function sortedItemKeys() {
+    var order = {};
+    CATEGORIES.forEach(function (c, i) { order[c.key] = i; });
+    return Object.keys(ITEMS).sort(function (a, b) {
+      var oa = order[ITEMS[a].cat] === undefined ? 99 : order[ITEMS[a].cat];
+      var ob = order[ITEMS[b].cat] === undefined ? 99 : order[ITEMS[b].cat];
+      if (oa !== ob) return oa - ob;
+      var na = ITEMS[a].shortName || ITEMS[a].name || '';
+      var nb = ITEMS[b].shortName || ITEMS[b].name || '';
+      return na < nb ? -1 : (na > nb ? 1 : 0);
+    });
+  }
+  function itemBasisBadge(it) {
+    if (it.priceBasis === 'surveyed') return '<span class="tag green tiny-tag">실측</span>';
+    return '<span class="tag amber tiny-tag">추정</span>';
+  }
+  function getPlanKeySet(plan) {
+    var s = {};
+    if (plan && !plan.empty && plan.cells) getActiveItemKeys(plan).forEach(function (k) { s[k] = true; });
+    return s;
+  }
+
+  // ---- v2.7.0: 취향 제외 — 전체 식재료 검색·카테고리 둘러보기 ----
+  function renderExcludeBrowser() {
+    var box = document.getElementById('excludeBrowser');
+    if (!box) return;
+    box.innerHTML = '';
+    var total = Object.keys(ITEMS).length;
+    var exclMap = getExcludedKeyMap();
+    var excludedCount = Object.keys(exclMap).length;
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'browse-toggle';
+    toggle.id = 'exclBrowseToggle';
+    toggle.textContent = (state.exclOpen ? '▾ ' : '▸ ') + '재료별로 직접 빼기 · 전체 ' + total + '종' + (excludedCount ? ' (지금 제외 ' + excludedCount + '종)' : '');
+    toggle.addEventListener('click', function () { state.exclOpen = !state.exclOpen; renderExcludeBrowser(); });
+    box.appendChild(toggle);
+    if (!state.exclOpen) return;
+    var inner = document.createElement('div');
+    inner.className = 'browse-box';
+    var search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'browse-search';
+    search.id = 'exclSearch';
+    search.placeholder = '재료 이름 검색 (예: 대파, 계란, 두부)';
+    search.setAttribute('aria-label', '제외할 재료 검색');
+    search.value = state.exclQuery || '';
+    search.addEventListener('input', function () { state.exclQuery = search.value; renderExcludeItems(); });
+    inner.appendChild(search);
+    var catRow = document.createElement('div');
+    catRow.className = 'chip-row browse-cat-row';
+    catRow.id = 'exclCatChips';
+    var cats = [{ key: 'all', label: '전체' }].concat(CATEGORIES);
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (state.exclCat === c.key ? ' active' : '');
+      b.textContent = c.label;
+      b.addEventListener('click', function () { state.exclCat = c.key; renderExcludeBrowser(); });
+      catRow.appendChild(b);
+    });
+    inner.appendChild(catRow);
+    var list = document.createElement('div');
+    list.className = 'chip-row browse-list';
+    list.id = 'exclItemChips';
+    inner.appendChild(list);
+    box.appendChild(inner);
+    renderExcludeItems();
+  }
+  function renderExcludeItems() {
+    var wrap = document.getElementById('exclItemChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var q = (state.exclQuery || '').trim().toLowerCase();
+    var cat = state.exclCat || 'all';
+    var n = 0;
+    sortedItemKeys().forEach(function (k) {
+      var it = ITEMS[k];
+      if (cat !== 'all' && it.cat !== cat) return;
+      var label = it.excludeLabel || it.shortName || it.name;
+      var hay = (label + ' ' + (it.name || '')).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return;
+      n++;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip excl' + (isExcluded(k) ? ' active' : '');
+      btn.setAttribute('data-excl-key', k);
+      btn.textContent = (isExcluded(k) ? '제외됨 · ' : '') + label;
+      btn.addEventListener('click', function () {
+        lsSet('ws_excl_' + k, isExcluded(k) ? '0' : '1');
+        clearDoneMarks();
+        renderAll();
+      });
+      wrap.appendChild(btn);
+    });
+    if (!n) { var emp = document.createElement('span'); emp.className = 'small'; emp.textContent = '검색 결과가 없어요.'; wrap.appendChild(emp); }
+  }
+
+  // ---- v2.7.0: 장바구니 — ＋ 다른 식재료 추가 담기 (전체 151종 검색·카테고리) ----
+  function renderAddCatalog(cart, plan) {
+    var box = document.getElementById('addCatalogBox');
+    if (!box) return;
+    box.innerHTML = '';
+    var total = Object.keys(ITEMS).length;
+    var extras = cart.extraAdded || [];
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'browse-toggle';
+    toggle.id = 'addCatalogToggle';
+    toggle.textContent = (state.addOpen ? '▾ ' : '＋ ') + '다른 식재료 추가 담기 · 전체 ' + total + '종 둘러보기' + (extras.length ? ' (추가 ' + extras.length + '종 담김)' : '');
+    toggle.addEventListener('click', function () { state.addOpen = !state.addOpen; renderAll(); });
+    box.appendChild(toggle);
+    if (!state.addOpen) return;
+    var inner = document.createElement('div');
+    inner.className = 'browse-box';
+    inner.id = 'addCatalogBody';
+    var search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'browse-search';
+    search.id = 'addSearch';
+    search.placeholder = '추가할 식재료 검색 (예: 대파, 새우, 두부)';
+    search.setAttribute('aria-label', '추가할 식재료 검색');
+    search.value = state.addQuery || '';
+    search.addEventListener('input', function () { state.addQuery = search.value; renderAddItems(cart, plan); });
+    inner.appendChild(search);
+    var catRow = document.createElement('div');
+    catRow.className = 'chip-row browse-cat-row';
+    catRow.id = 'addCatChips';
+    var cats = [{ key: 'all', label: '전체' }].concat(CATEGORIES);
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (state.addCat === c.key ? ' active' : '');
+      b.textContent = c.label;
+      b.addEventListener('click', function () { state.addCat = c.key; renderAddItems(cart, plan); });
+      catRow.appendChild(b);
+    });
+    inner.appendChild(catRow);
+    var list = document.createElement('div');
+    list.id = 'addItemList';
+    inner.appendChild(list);
+    box.appendChild(inner);
+    renderAddItems(cart, plan);
+  }
+  function renderAddItems(cart, plan) {
+    var list = document.getElementById('addItemList');
+    if (!list) return;
+    var cr = document.getElementById('addCatChips');
+    if (cr) {
+      var cats = [{ key: 'all' }].concat(CATEGORIES);
+      for (var i = 0; i < cr.children.length; i++) {
+        var cc = cats[i];
+        cr.children[i].classList.toggle('active', !!(cc && cc.key === state.addCat));
+      }
+    }
+    list.innerHTML = '';
+    var q = (state.addQuery || '').trim().toLowerCase();
+    var cat = state.addCat || 'all';
+    var planSet = getPlanKeySet(plan);
+    var n = 0;
+    sortedItemKeys().forEach(function (k) {
+      var it = ITEMS[k];
+      if (cat !== 'all' && it.cat !== cat) return;
+      var hay = ((it.shortName || '') + ' ' + (it.name || '')).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return;
+      n++;
+      var row = document.createElement('div');
+      row.className = 'browse-item';
+      row.setAttribute('data-add-key', k);
+      var main = document.createElement('div');
+      main.className = 'browse-item-main';
+      main.innerHTML = '<div class="browse-item-name">' + it.name + ' ' + itemBasisBadge(it) + '</div>' +
+        '<div class="browse-item-meta">' + it.packLabel + ' · ' + formatWon(it.coupang) + '원~ · ' + (it.priceNote || it.note || '') + '</div>';
+      row.appendChild(main);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      if (planSet[k]) {
+        btn.className = 'browse-item-btn plan';
+        btn.textContent = '식단 재료';
+        btn.disabled = true;
+      } else if (isExtraItem(k)) {
+        btn.className = 'browse-item-btn on';
+        btn.textContent = '담김 ✓ 빼기';
+        btn.addEventListener('click', function () { lsDel('ws_extra_' + k); renderAll(); });
+      } else {
+        btn.className = 'browse-item-btn';
+        btn.textContent = '＋ 담기';
+        btn.addEventListener('click', function () { lsSet('ws_extra_' + k, '1'); renderAll(); });
+      }
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+    if (!n) { var emp = document.createElement('div'); emp.className = 'small'; emp.textContent = '검색 결과가 없어요.'; list.appendChild(emp); }
   }
 
   // ---- 렌더: 일수·하루 끼니 칩 동기화 (식단 탭 컨트롤 + 예산·도시락 탭) ----
@@ -3019,18 +3353,21 @@ body {
 
     var ec = document.getElementById('excludeChips');
     ec.innerHTML = '';
-    EXCLUDE_OPTIONS.forEach(function (opt) {
+    // v2.7.0: 빠른 제외 칩 = 알레르기·취향 그룹(계란·유제품·해산물 등) — 기본 화면은 가볍게
+    EXCLUDE_GROUPS.forEach(function (grp) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'chip excl' + (isExcluded(opt.key) ? ' active' : '');
-      btn.textContent = (isExcluded(opt.key) ? '제외됨 · ' : '') + opt.label;
+      btn.className = 'chip excl' + (isExcluded(grp.key) ? ' active' : '');
+      btn.setAttribute('data-excl-group', grp.key);
+      btn.textContent = (isExcluded(grp.key) ? '제외됨 · ' : '') + grp.label;
       btn.addEventListener('click', function () {
-        lsSet('ws_excl_' + opt.key, isExcluded(opt.key) ? '0' : '1');
+        lsSet('ws_excl_' + grp.key, isExcluded(grp.key) ? '0' : '1');
         clearDoneMarks();
         renderAll();
       });
       ec.appendChild(btn);
     });
+    renderExcludeBrowser();
 
     // v2.3: 제외 조건으로 남는 메뉴가 너무 적으면 바로 알려 줍니다.
     var eh = document.getElementById('excludeHint');
@@ -3579,7 +3916,8 @@ body {
 
   // ---- v2.3: 제외 재료 초기화 / 탭 이동 헬퍼 ----
   function clearAllExclusions() {
-    EXCLUDE_OPTIONS.forEach(function (o) { lsDel('ws_excl_' + o.key); });
+    Object.keys(ITEMS).forEach(function (k) { lsDel('ws_excl_' + k); });
+    EXCLUDE_GROUPS.forEach(function (g) { lsDel('ws_excl_' + g.key); });
     clearDoneMarks();
     state.rerollMsg = '';
     renderAll();
@@ -3720,7 +4058,8 @@ body {
 
   document.getElementById('resetBtn').addEventListener('click', function () {
     clearDoneMarks();
-    Object.keys(ITEMS).forEach(function (k) { lsDel('ws_buy_' + k); });
+    Object.keys(ITEMS).forEach(function (k) { lsDel('ws_buy_' + k); lsDel('ws_extra_' + k); lsDel('ws_excl_' + k); });
+    EXCLUDE_GROUPS.forEach(function (g) { lsDel('ws_excl_' + g.key); });
     lsDel('ws_buy_containers');
     renderAll();
   });
