@@ -1,4 +1,4 @@
-/* 흰둥이 초간단 식단 v2.8.0 — worker.js (Web Worker)
+/* 흰둥이 초간단 식단 v2.8.1 — worker.js (Web Worker)
  * ─────────────────────────────────────────────────────────────────────────────
  * 「200선 × 151종」 식단 조합(buildPlan) · 예산 최적화(optimizePlanForBudget) ·
  * 장바구니 계산(calcCart) 을 메인 스레드 밖에서 실행해 UI 멈춤(main-thread blocking)을 없앱니다.

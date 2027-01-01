@@ -1,4 +1,4 @@
-/* 흰둥이 초간단 식단 v2.8.0 — sw.js (Service Worker)
+/* 흰둥이 초간단 식단 v2.8.1 — sw.js (Service Worker)
  * ─────────────────────────────────────────────────────────────────────────────
  * PWA(홈 화면 설치형 앱) 오프라인 캐시 + 새 배포 시 자동 갱신.
  *
@@ -11,9 +11,9 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'v2.8.0';
+var CACHE_VERSION = 'v2.8.1';
 var CACHE_PREFIX = 'heendungi-meal-';
-var CACHE_NAME = 'heendungi-meal-v2.8.0';   // = CACHE_PREFIX + CACHE_VERSION (새 배포 때 버전을 올리면 구버전 캐시는 activate 에서 삭제)
+var CACHE_NAME = 'heendungi-meal-v2.8.1';   // = CACHE_PREFIX + CACHE_VERSION (새 배포 때 버전을 올리면 구버전 캐시는 activate 에서 삭제)
 
 var PRECACHE_URLS = [
   './',
@@ -24,6 +24,7 @@ var PRECACHE_URLS = [
   './heendungi.png',
   './assets/intro_loop_v02.webp',
   './assets/intro_static_v02.webp',
+  './assets/heendungi_apron.webp',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-192.png',

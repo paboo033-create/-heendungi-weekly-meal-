@@ -73,9 +73,9 @@ def asset_checks():
 def html_checks():
     print('== HTML·CSS 검증 ==')
     html = open(HTML_PATH, encoding='utf-8').read()
-    check('<meta name="app-version" content="v2.8.0">' in html, 'meta app-version v2.8.0')
-    check('id="appVersionText">v2.8.0<' in html, '푸터 버전 v2.8.0')
-    check("verEl.textContent = 'v2.8.0'" in html, 'applyData 버전 표시 v2.8.0')
+    check('<meta name="app-version" content="v2.8.1">' in html, 'meta app-version v2.8.1')
+    check('id="appVersionText">v2.8.1<' in html, '푸터 버전 v2.8.1')
+    check("verEl.textContent = 'v2.8.1'" in html, 'applyData 버전 표시 v2.8.1')
     # 첫인사 화면 마크업
     m = re.search(r'<section class="intro" id="introScreen".*?</section>', html, re.S)
     check(bool(m), '첫인사 화면 섹션 존재')
@@ -301,9 +301,9 @@ def live_checks():
         return
     text = body.decode('utf-8', 'replace')
     check(st == 200, '라이브 HTTP 200')
-    check('<meta name="app-version" content="v2.8.0">' in text, '라이브 HTML v2.8.0')
+    check('<meta name="app-version" content="v2.8.1">' in text, '라이브 HTML v2.8.1')
     check('id="introScreen"' in text and '나그네로 입장' in text, '라이브 HTML 에 첫인사 화면 포함')
-    check('id="appVersionText">v2.8.0<' in text, '라이브 푸터 v2.8.0')
+    check('id="appVersionText">v2.8.1<' in text, '라이브 푸터 v2.8.1')
     for rel, local in (('assets/intro_loop_v02.webp', LOOP_PATH), ('assets/intro_static_v02.webp', STATIC_PATH)):
         try:
             st2, hd2, b2 = fetch(LIVE_URL + rel)

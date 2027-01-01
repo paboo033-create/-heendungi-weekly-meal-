@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""흰둥이 초간단 식단 v2.8.0 검증 스크립트 — 속도 최적화(지연 렌더링·Web Worker·디바운스·캐시) + PWA.
+"""흰둥이 초간단 식단 v2.8.1 검증 스크립트 — 속도 최적화(지연 렌더링·Web Worker·디바운스·캐시) + PWA.
 
 1) 파일: manifest.webmanifest · sw.js · worker.js · assets/icons/*.png(192/512/maskable/apple-touch)
-2) HTML: 버전 v2.8.0(meta·푸터·applyData) · manifest/theme-color/apple-touch-icon 링크 · SW 등록 코드
+2) HTML: 버전 v2.8.1(meta·푸터·applyData) · manifest/theme-color/apple-touch-icon 링크 · SW 등록 코드
    · calcBusy 진행 표시 · Worker('worker.js') 와 메인 스레드 폴백 · 디바운스 상수(120~180ms)
    · 외부 라이브러리/유료 API 없음 · 가짜 로그인 폼 없음 · localStorage 키 목록 무변경 · 데이터 바이트 무변경
 3) 앱 로직 A (quickjs + 가짜 DOM, Worker 없음 = 폴백 경로):
@@ -16,7 +16,7 @@
    · 결과 캐싱: 같은 설정을 다시 계산하면 Worker 호출 0회
    · 디바운스: 연속 호출을 합쳐 Worker 요청 1회 (150ms 창) · 예산 입력은 160ms
 5) 앱 로직 C (폴백): Worker 생성이 실패(예: file://)하거나 onerror 가 나면 메인 스레드 계산으로 자동 폴백
-6) --live: 라이브(https://heendungi-meal.pages.dev) HTTP 200 · v2.8.0 · manifest · sw.js · worker.js · 아이콘 200
+6) --live: 라이브(https://heendungi-meal.pages.dev) HTTP 200 · v2.8.1 · manifest · sw.js · worker.js · 아이콘 200
 
 레이아웃(360/390 가로 overflow 0)은 브라우저 실측으로 별도 확인한다 (calcBusy 가로 넘침 방지 CSS 는 여기서 검사).
 """
@@ -128,8 +128,8 @@ def file_checks():
 
     # 서비스 워커
     sw = open(SW_PATH, encoding='utf-8').read()
-    check("CACHE_NAME = 'heendungi-meal-v2.8.0'" in sw, "sw.js CACHE_NAME = 'heendungi-meal-v2.8.0'")
-    check("CACHE_VERSION = 'v2.8.0'" in sw, "sw.js CACHE_VERSION = 'v2.8.0'")
+    check("CACHE_NAME = 'heendungi-meal-v2.8.1'" in sw, "sw.js CACHE_NAME = 'heendungi-meal-v2.8.1'")
+    check("CACHE_VERSION = 'v2.8.1'" in sw, "sw.js CACHE_VERSION = 'v2.8.1'")
     check('self.skipWaiting()' in sw, 'sw.js install → skipWaiting()')
     check('self.clients.claim()' in sw, 'sw.js activate → clients.claim()')
     check('caches.delete' in sw and "key.indexOf(CACHE_PREFIX) === 0" in sw, 'sw.js activate → 구버전 캐시(같은 prefix) 삭제')
@@ -176,9 +176,9 @@ def file_checks():
 def html_checks():
     print('== HTML·CSS·버전 검증 ==')
     html = open(HTML_PATH, encoding='utf-8').read()
-    check('<meta name="app-version" content="v2.8.0">' in html, 'meta app-version v2.8.0')
-    check('id="appVersionText">v2.8.0<' in html, '푸터 버전 v2.8.0')
-    check("verEl.textContent = 'v2.8.0'" in html, 'applyData 버전 표시 v2.8.0')
+    check('<meta name="app-version" content="v2.8.1">' in html, 'meta app-version v2.8.1')
+    check('id="appVersionText">v2.8.1<' in html, '푸터 버전 v2.8.1')
+    check("verEl.textContent = 'v2.8.1'" in html, 'applyData 버전 표시 v2.8.1')
     check('<link rel="manifest" href="manifest.webmanifest">' in html, '<link rel="manifest">')
     check('<meta name="theme-color" content="#FBF6EE">' in html, 'theme-color #FBF6EE')
     check('<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">' in html, 'apple-touch-icon 링크')
@@ -679,8 +679,8 @@ def live_checks():
         return
     text = body.decode('utf-8', 'replace')
     check(st == 200, '라이브 HTTP 200')
-    check('<meta name="app-version" content="v2.8.0">' in text, '라이브 HTML v2.8.0')
-    check('id="appVersionText">v2.8.0<' in text, '라이브 푸터 v2.8.0')
+    check('<meta name="app-version" content="v2.8.1">' in text, '라이브 HTML v2.8.1')
+    check('id="appVersionText">v2.8.1<' in text, '라이브 푸터 v2.8.1')
     check('<link rel="manifest" href="manifest.webmanifest">' in text, '라이브 HTML manifest 링크')
     check('id="calcBusy"' in text and "new Worker('worker.js')" in text, '라이브 HTML calcBusy·Worker 코드')
     check('id="introScreen"' in text, '라이브 HTML 첫인사 화면 유지')
@@ -705,7 +705,7 @@ def live_checks():
             check(st3 == 200, '%s HTTP 200' % rel)
             check(b3 == open(path, 'rb').read(), '%s 라이브 = 로컬 파일' % rel)
             if rel == 'sw.js':
-                check("heendungi-meal-v2.8.0" in b3.decode('utf-8', 'replace'), '라이브 sw.js CACHE_NAME heendungi-meal-v2.8.0')
+                check("heendungi-meal-v2.8.1" in b3.decode('utf-8', 'replace'), '라이브 sw.js CACHE_NAME heendungi-meal-v2.8.1')
                 check('javascript' in (hd3.get('Content-Type') or ''), 'sw.js Content-Type javascript (%s)' % hd3.get('Content-Type'))
         except Exception as e:
             check(False, '%s 요청 실패: %s' % (rel, e))

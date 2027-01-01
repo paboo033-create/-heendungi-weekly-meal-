@@ -5,8 +5,8 @@
 1) privacy.html: 사실 기반 문구(시행일 2027-01-01 · 서비스명 · 운영자 글빛공방 · 문의 이메일 · 6개 조항)
    · 크림(#FBF6EE)·밤색(#4F2817)·벽돌색(#B84438) 톤 · 상단 `← 앱으로 돌아가기`(/ 링크)
    · 입력 폼·외부 스크립트·쿠키 없음 · 모바일 대응 viewport
-2) index.html: 푸터 `개인정보처리방침` 링크(/privacy) 추가 · 버전 v2.8.0 유지 · 기존 데이터/기능 무변경
-3) sw.js: 프리캐시에 ./privacy.html 포함 · CACHE_NAME heendungi-meal-v2.8.0 유지 (HTML 은 network-first)
+2) index.html: 푸터 `개인정보처리방침` 링크(/privacy) 추가 · 버전 v2.8.1 유지 · 기존 데이터/기능 무변경
+3) sw.js: 프리캐시에 ./privacy.html 포함 · CACHE_NAME heendungi-meal-v2.8.1 유지 (HTML 은 network-first)
 4) --live: https://heendungi-meal.pages.dev/privacy 와 /privacy.html 모두 HTTP 200 · 라이브 본문 확인
 
 사용법: python3 scripts/verify_privacy.py [--live]
@@ -123,16 +123,16 @@ def local_checks():
     idx = open(HTML_PATH, encoding='utf-8').read()
     check('<a class="app-foot-link" href="/privacy">개인정보처리방침</a>' in idx, '푸터 개인정보처리방침 링크(/privacy)')
     foot = idx[idx.rfind('id="appFoot"') - 60: idx.rfind('id="appFoot"') + 600]
-    check('id="appVersionText">v2.8.0<' in foot, '기존 푸터 버전 v2.8.0 유지')
+    check('id="appVersionText">v2.8.1<' in foot, '기존 푸터 버전 v2.8.1 유지')
     check('href="/privacy"' in foot, '링크가 푸터(#appFoot) 안에 위치')
-    check('id="appVersionText">v2.8.0<' in idx, '푸터 버전 v2.8.0(문자열) 유지')
+    check('id="appVersionText">v2.8.1<' in idx, '푸터 버전 v2.8.1(문자열) 유지')
     check(".app-foot-link {" in idx, '.app-foot-link 스타일 정의')
     check('id="appRecipeCount"' in idx and 'id="appSkuCount"' in idx, '레시피·SKU 개수 표시 유지')
 
     print('== sw.js 프리캐시 ==')
     sw = open(SW_PATH, encoding='utf-8').read()
-    check("CACHE_NAME = 'heendungi-meal-v2.8.0'" in sw, 'CACHE_NAME heendungi-meal-v2.8.0 유지')
-    check("CACHE_VERSION = 'v2.8.0'" in sw, 'CACHE_VERSION v2.8.0 유지')
+    check("CACHE_NAME = 'heendungi-meal-v2.8.1'" in sw, 'CACHE_NAME heendungi-meal-v2.8.1 유지')
+    check("CACHE_VERSION = 'v2.8.1'" in sw, 'CACHE_VERSION v2.8.1 유지')
     m = re.search(r'var PRECACHE_URLS = \[(.*?)\];', sw, re.S)
     pre = re.findall(r"'([^']+)'", m.group(1)) if m else []
     check("./privacy.html" in pre, 'PRECACHE_URLS 에 ./privacy.html 포함')
@@ -175,11 +175,11 @@ def live_checks():
     status, _, body = fetch(BASE + '/')
     check(status == 200, 'GET / → HTTP 200 (실제 %s)' % status)
     check('<a class="app-foot-link" href="/privacy">개인정보처리방침</a>' in body, '라이브 index.html 푸터 privacy 링크')
-    check('id="appVersionText">v2.8.0<' in body, '라이브 index.html v2.8.0 유지')
+    check('id="appVersionText">v2.8.1<' in body, '라이브 index.html v2.8.1 유지')
 
     status, _, body = fetch(BASE + '/sw.js')
     check(status == 200 and './privacy.html' in body, '라이브 sw.js 프리캐시에 privacy.html 포함')
-    check('heendungi-meal-v2.8.0' in body, '라이브 sw.js CACHE_NAME v2.8.0')
+    check('heendungi-meal-v2.8.1' in body, '라이브 sw.js CACHE_NAME v2.8.1')
 
 
 def main():
