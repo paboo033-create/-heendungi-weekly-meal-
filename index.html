@@ -1242,12 +1242,15 @@ body {
   color: var(--amber);
 }
 .leftover-safety b { color: inherit; }
+.leftover-safety > b:first-child { display: block; font-size: 12.5px; line-height: 1.4; }
+.leftover-safety details.more > summary { min-height: 28px; }
 .leftover-row {
   padding: 10px 0;
   border-bottom: 1px solid #E3E7EE;
 }
 .leftover-shelf-full { font-size: 12px; color: var(--quiet); line-height: 1.45; }
 .leftover-row details.more { margin-top: 0; }
+.leftover-row details.more > summary { min-height: 28px; }
 .leftover-row:last-child { border-bottom: 0; }
 .leftover-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .leftover-name { font-size: 15px; font-weight: 700; }
@@ -1643,7 +1646,7 @@ details.more > .more-body { margin-top: 2px; }
       <div class="copy-toast" id="rerollToast" style="margin-top:2px;"></div>
     </div>
     <div class="days-grid" id="daysContainer"></div>
-    <div class="small" id="planHint" style="padding:2px 4px 8px;">메뉴를 누르면 레시피가 열려요 · 오른쪽 네모 = 완료 체크</div>
+    <div class="small" id="planHint" style="padding:2px 4px 8px;">메뉴를 누르면 레시피 · 네모 = 완료 체크</div>
   </section>
 
   <!-- 예상 최저가 장바구니 (참고용) -->
@@ -3182,7 +3185,7 @@ details.more > .more-body { margin-top: 2px; }
     document.getElementById('planSeedText').textContent = '식단 #' + plan.seed;
     document.getElementById('planTabBtn').textContent = shape.tabLabel;
     document.getElementById('scopeBadge').textContent = '총 ' + shape.meals + '끼';
-    document.getElementById('doneBadge').textContent = '완료 ' + countDone(plan) + ' / ' + plan.cells.length + '끼';
+    document.getElementById('doneBadge').textContent = countDone(plan) + '/' + plan.cells.length + ' 완료';
     document.getElementById('planCheer').textContent = plan.empty
       ? '⚠️ 선택한 제외 재료 때문에 만들 수 있는 메뉴가 없어요. 제외 조건을 하나 이상 풀어 주세요!'
       : goal.line;
@@ -3267,7 +3270,7 @@ details.more > .more-body { margin-top: 2px; }
         top.innerHTML =
           '<div class="meal-main">' +
             '<div class="meal-slot">' + slotHtml + '</div>' +
-            '<div class="meal-title">' + cell.title + '</div>' +
+            '<div class="meal-title">' + r.title + '</div>' +
             '<div class="meal-sub">' + r.time + ' · <span class="meal-cost">재료비 약 ' + formatWon(r.cost) + '원</span></div>' +
           '</div>';
 
