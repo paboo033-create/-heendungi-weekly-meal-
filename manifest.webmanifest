@@ -1,0 +1,21 @@
+{
+  "name": "흰둥이 초간단 식단",
+  "short_name": "흰둥이 식단",
+  "description": "예산만 입력하면 1끼부터 일주일까지 초간단 식단·장보기·도시락 그릇 수까지 한 번에 계산해 드려요! (무료 · 가입 없음)",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#FBF6EE",
+  "background_color": "#FBF6EE",
+  "categories": ["food", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

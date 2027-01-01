@@ -26,3 +26,17 @@
 # v2.7.2 첫인사 화면 에셋(애니메이션 WebP · 정적 대체 이미지) — 7일 캐시
 /assets/*
   Cache-Control: public, max-age=604800
+
+# v2.8.0 PWA — Service Worker 는 항상 새 스크립트를 확인 (구버전이 끼지 않게)
+/sw.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+
+# v2.8.0 PWA — 앱 매니페스트
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
+
+# v2.8.0 — Web Worker 스크립트는 HTML 껍데기처럼 항상 재검증 (새 배포 즉시 반영)
+/worker.js
+  Cache-Control: public, max-age=0, must-revalidate

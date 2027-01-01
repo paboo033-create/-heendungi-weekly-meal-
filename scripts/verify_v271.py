@@ -234,8 +234,8 @@ def logic_checks(rec_doc, sk_doc):
         check(False, 'quickjs import 실패: %s' % e)
         return
     html = open(HTML_PATH, encoding='utf-8').read()
-    check('<meta name="app-version" content="v2.7.2">' in html, 'index.html app-version v2.7.2 (v2.7.1 검증의 버전 문자열만 갱신)')
-    check('id="appVersionText">v2.7.2<' in html, 'index.html 푸터에 v2.7.2 표시')
+    check('<meta name="app-version" content="v2.8.0">' in html, 'index.html app-version v2.8.0 (v2.7.2 기준 검증의 버전 문자열만 갱신)')
+    check('id="appVersionText">v2.8.0<' in html, 'index.html 푸터에 v2.8.0 표시')
     check('id="leftoverTabBtn"' in html and '>남은 재료</button>' in html and 'data-tab="leftover"' in html, '남은 재료 탭 버튼 존재')
     check('<section class="panel" id="panel-leftover">' in html, 'panel-leftover 패널 존재')
     check(html.count('class="tab-btn') == 5, '메인 탭 버튼 5개 (기존 4 + 남은 재료)')
@@ -576,7 +576,7 @@ def logic_checks(rec_doc, sk_doc):
     # [L7] 남은 재료 탭도 실제 푸터·버전 갱신 확인
     ctx.eval('__reset({ws_budget:30000, ws_plan_days:7, ws_meals_per_day:3, ws_lunch_count:4, ws_buy_rice:"0", ws_goal:"budget", ws_plan_seed:"1"})')
     ver_txt = ctx.eval('document.getElementById("appVersionText").textContent')
-    check(ver_txt == 'v2.7.2', '푸터 버전 표시 v2.7.2 (%s)' % ver_txt)
+    check(ver_txt == 'v2.8.0', '푸터 버전 표시 v2.8.0 (%s)' % ver_txt)
 
     # 9) 모든 레시피를 하나씩 단독 식단(1일 1끼)으로 돌려 NaN·오류 없이 렌더되는지 빠른 스모크 (직접 계산)
     #    buildPlan 은 랜덤 픽이므로 여기서는 각 레시피의 need 로 computeCartCore 를 간접 검증하지 않고,
