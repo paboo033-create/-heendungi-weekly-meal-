@@ -1,0 +1,4 @@
+# 흰둥이 초간단 식단 — Cloudflare Pages 리다이렉트/리라이트
+# Cloudflare Pages 의 기본 pretty URL 처리에서는 /privacy.html 이 /privacy 로 308 리다이렉트됩니다.
+# Google Play 등록·검사 도구가 /privacy.html 도 바로 HTTP 200 으로 받을 수 있도록 내부 리라이트(200)합니다.
+/privacy.html /privacy 200

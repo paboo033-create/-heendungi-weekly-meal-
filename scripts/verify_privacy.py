@@ -34,13 +34,20 @@ def check(cond, msg):
         FAILS.append(msg)
 
 
-def fetch(url):
+def fetch(url, follow_redirects=False):
+    """follow_redirects=False 이면 3xx 를 따라가지 않고 그 상태코드를 그대로 돌려준다."""
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (verify-privacy)'})
+    opener = urllib.request.build_opener() if follow_redirects else urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with opener.open(req, timeout=30) as r:
             return r.status, dict(r.headers), r.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read().decode('utf-8', 'replace')
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def local_checks():
@@ -133,6 +140,13 @@ def local_checks():
     check("request.mode === 'navigate'" in sw and 'function networkFirst' in sw, 'HTML(navigate) network-first 규칙 유지')
     check(os.path.isfile(PRIVACY_PATH), '프리캐시 대상 privacy.html 실제 파일 존재')
 
+    print('== _redirects (/privacy.html 200 리라이트) ==')
+    rp = os.path.join(REPO, '_redirects')
+    check(os.path.isfile(rp), '_redirects 존재')
+    if os.path.isfile(rp):
+        rtxt = open(rp, encoding='utf-8').read()
+        check('/privacy.html /privacy 200' in rtxt, '_redirects: /privacy.html → /privacy 200 리라이트')
+
 
 def live_checks():
     print('== 라이브 검증 (%s) ==' % BASE)
@@ -148,7 +162,7 @@ def live_checks():
             except Exception as e:
                 print('  .. retry %d %s (%s)' % (attempt + 1, path, e))
                 time.sleep(5)
-        check(status == 200, 'GET %s → HTTP 200 (실제 %s)' % (path, status))
+        check(status == 200, 'GET %s → HTTP 200, 리다이렉트 없음 (실제 %s)' % (path, status))
         ct = headers.get('Content-Type') or headers.get('content-type') or ''
         check('text/html' in ct, '%s Content-Type text/html (%s)' % (path, ct))
         cc = headers.get('Cache-Control') or headers.get('cache-control') or ''
