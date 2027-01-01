@@ -18,6 +18,7 @@ var CACHE_NAME = 'heendungi-meal-v2.8.0';   // = CACHE_PREFIX + CACHE_VERSION (ì
 var PRECACHE_URLS = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.webmanifest',
   './worker.js',
   './heendungi.png',

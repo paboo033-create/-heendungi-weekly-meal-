@@ -1113,6 +1113,8 @@ body {
 .data-gate-card .btn { margin-top: 16px; }
 /* ---- v2.7.0: 전체 식재료 둘러보기(취향 제외 · 추가 담기) · 가격 기준 배지 · 버전 푸터 ---- */
 .app-foot { text-align: center; padding: 14px 8px 4px; color: var(--quiet); }
+.app-foot-link { display: inline-block; margin-top: 4px; padding: 6px 4px; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.app-foot-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .browse-toggle {
   width: 100%;
   margin-top: 10px;
@@ -1812,7 +1814,10 @@ html.intro-seen .intro { display: none !important; }
     </div>
   </section>
   <div class="intro-back-row"><button class="intro-back-btn" id="introBackFoot" type="button" aria-label="첫인사 화면으로 돌아가기">← 첫 화면</button></div>
-  <div class="app-foot small" id="appFoot">흰둥이 초간단 식단 <b id="appVersionText">v2.8.0</b> · 레시피 <span id="appRecipeCount">200</span>선 · 식재료 SKU <span id="appSkuCount">151</span>종(실측 12 · 추정 참고가 139)</div>
+  <div class="app-foot small" id="appFoot">
+    <div>흰둥이 초간단 식단 <b id="appVersionText">v2.8.0</b> · 레시피 <span id="appRecipeCount">200</span>선 · 식재료 SKU <span id="appSkuCount">151</span>종(실측 12 · 추정 참고가 139)</div>
+    <div><a class="app-foot-link" href="/privacy">개인정보처리방침</a></div>
+  </div>
 </div>
 
 <!-- v2.8.0: 계산 중 진행 표시 (Web Worker 계산 동안 UI는 계속 부드럽게 반응) -->

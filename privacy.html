@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EE">
+<title>개인정보처리방침 · 흰둥이 초간단 식단</title>
+<meta name="description" content="흰둥이 초간단 식단(https://heendungi-meal.pages.dev) 공식 개인정보처리방침 — 시행일 2027-01-01. 회원가입·로그인·결제가 없고, 입력한 내용은 내 기기 브라우저 안에만 저장됩니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="개인정보처리방침 · 흰둥이 초간단 식단">
+<meta property="og:description" content="흰둥이 초간단 식단 개인정보처리방침 (시행일 2027-01-01)">
+<meta property="og:url" content="https://heendungi-meal.pages.dev/privacy">
+<style>
+:root {
+  --cream: #FBF6EE;
+  --card: #FFFCF7;
+  --brown: #4F2817;
+  --brown-soft: #6A3A22;
+  --brown-quiet: #8A5A44;
+  --line: #E4C9AE;
+  --brick: #B84438;
+  --brick-deep: #A3392E;
+  --brick-soft: #FBE1D9;
+  --chip: #F5EBDD;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: Pretendard, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 16px 20px;
+  min-width: 0;
+}
+.topbar { display: flex; align-items: center; margin: 2px 0 14px; }
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid #C2544A;
+  background: var(--card);
+  color: var(--brown);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform .08s ease, background-color .15s ease;
+}
+.back-btn:active { transform: scale(.98); }
+.back-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+
+.hero { text-align: center; padding: 6px 2px 14px; }
+.hero-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--brick-soft);
+  color: var(--brick-deep);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.hero h1 {
+  margin: 12px 0 0;
+  font-size: clamp(25px, 7.2vw, 34px);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.24;
+  color: var(--brown);
+}
+.hero-sub {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brown-quiet);
+  line-height: 1.45;
+}
+.summary {
+  margin: 4px 0 14px;
+  padding: 16px 16px;
+  border-radius: 20px;
+  background: var(--brick);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(184, 68, 56, .22);
+}
+.summary p { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.65; }
+.summary p + p { margin-top: 6px; }
+.summary .em { color: #FFE9E2; font-weight: 800; }
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 16px 16px 14px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.card h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  color: var(--brown);
+}
+.num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--brick);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+.card p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.7; color: var(--brown-soft); }
+.card p:last-child { margin-bottom: 0; }
+.card ul { margin: 0 0 8px; padding-left: 18px; }
+.card ul:last-child { margin-bottom: 0; }
+.card li { margin: 5px 0; font-size: 14.5px; line-height: 1.68; color: var(--brown-soft); }
+.card li::marker { color: var(--brick); }
+.card strong { color: var(--brown); font-weight: 800; }
+.hl { color: var(--brick-deep); font-weight: 800; }
+.note {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--chip);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--brown-soft);
+}
+.note strong { color: var(--brown); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--brown);
+  overflow-wrap: anywhere;
+}
+a.link { color: var(--brick-deep); font-weight: 800; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
+a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; border-radius: 4px; }
+
+.docfoot {
+  text-align: center;
+  padding: 14px 4px 4px;
+  color: var(--brown-quiet);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.docfoot p { margin: 0 0 4px; }
+.docfoot .foot-name { color: var(--brown); font-weight: 800; }
+.foot-back-row { display: flex; justify-content: center; margin: 14px 0 0; }
+
+@media (max-width: 370px) {
+  .wrap { padding: 12px 13px 18px; }
+  .card { padding: 14px 13px 12px; }
+  .card p, .card li { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="back-btn" href="/" aria-label="앱으로 돌아가기">← 앱으로 돌아가기</a>
+  </header>
+
+  <main class="doc">
+    <div class="hero">
+      <span class="hero-badge">🔒 개인정보처리방침</span>
+      <h1>흰둥이 초간단 식단<br>개인정보처리방침</h1>
+      <p class="hero-sub">시행일: 2027-01-01 · 운영자: 글빛공방</p>
+    </div>
+
+    <div class="summary">
+      <p>흰둥이 초간단 식단은 <span class="em">회원가입·로그인·결제 없이</span> 누구나 무료로 쓰는 식단 계산 웹앱이에요.</p>
+      <p>입력하신 내용은 서버가 아니라 <span class="em">사용자 본인 기기(브라우저) 안에만</span> 저장돼요.</p>
+    </div>
+
+    <section class="card">
+      <h2><span class="num">1</span>수집·저장하는 개인정보</h2>
+      <ul>
+        <li>현재 본 서비스는 <strong>회원가입·로그인·결제 기능을 제공하지 않습니다.</strong></li>
+        <li>서버에 이름·이메일·전화번호 등 <strong>개인정보를 수집·저장하지 않습니다.</strong></li>
+        <li>앱에서 입력하는 예산·식단 조건 등은 외부 서버로 전송되지 않으며, 기기 안에서만 계산에 사용됩니다.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>기기 내 저장소(localStorage / sessionStorage)</h2>
+      <p>사용자가 선택한 <strong>예산·식단 조건·제외 식재료·추가 담은 재료·보유 체크 상태·장바구니 확인 상태·누적 기록·첫인사 화면 확인 여부</strong> 등은 <span class="hl">사용자 본인 기기(브라우저) 안에만 저장</span>되며 외부 서버로 전송되지 않습니다.</p>
+      <ul>
+        <li><code>localStorage</code> — 예산, 식단 기간·하루 끼니 수·식단 유형·도시락 횟수, 제외 식재료, 추가 담은 재료, 보유·구매 체크 상태, 주·월·분기·연 누적 기록 등 (기기별 저장)</li>
+        <li><code>sessionStorage</code> — 현재 탭에서 첫인사 화면을 확인했는지 여부</li>
+      </ul>
+      <div class="note"><strong>언제든 지울 수 있어요.</strong> 브라우저의 사이트 데이터 삭제 또는 앱·브라우저 삭제로 저장된 내용을 바로 지울 수 있습니다. 기기를 바꾸면 저장 내용은 자동으로 옮겨지지 않습니다.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>방문 통계(Cloudflare Web Analytics)</h2>
+      <p>서비스 개선을 위해 <strong>쿠키를 사용하지 않는 익명 집계 방문 통계(Cloudflare Web Analytics)</strong>가 수집될 수 있으며, 개인을 식별하는 정보는 포함되지 않습니다.</p>
+      <p>본 서비스는 자체 쿠키를 사용하거나 광고·추적용 쿠키를 설치하지 않습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">4</span>제3자 제공 및 외부 링크</h2>
+      <ul>
+        <li>개인정보를 제3자에게 제공·판매하지 않습니다.</li>
+        <li>앱에 있는 쿠팡 인플루언서·유튜브 등 외부 쇼핑·참고 링크를 누르면 해당 사이트로 이동하며, 그때부터는 해당 사이트의 개인정보처리방침이 적용됩니다.</li>
+        <li>외부 링크를 통해 구매하셔도 본 서비스는 결제 정보를 받지 않습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">5</span>식품 안전 및 참고 정보 고지</h2>
+      <ul>
+        <li>식단·가격·유통기한/남은 재료 안내는 <strong>참고용 추정치</strong>입니다.</li>
+        <li>실제 섭취·보관 판단은 <span class="hl">제품 포장의 소비기한 및 보관 상태가 우선</span>입니다.</li>
+        <li>가격·배송비는 시점과 판매처에 따라 달라질 수 있는 <strong>예상 최저가(참고)</strong>이며, 달걀·밀·우유·대두 등 알레르기 성분은 제품 표시를 직접 확인해 주세요.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">6</span>개인정보처리방침 변경</h2>
+      <p>추후 회원가입·결제·광고·외부 분석 SDK 등이 추가될 경우 본 방침을 사전에 업데이트하고 앱 내에서 공지합니다.</p>
+      <p>변경된 방침은 이 페이지에 시행일과 함께 반영됩니다.</p>
+    </section>
+  </main>
+
+  <footer class="docfoot">
+    <p><span class="foot-name">흰둥이 초간단 식단</span> · 운영자: 글빛공방</p>
+    <p>문의: <a class="link" href="mailto:paboo033@gmail.com">paboo033@gmail.com</a></p>
+    <p>서비스: <a class="link" href="https://heendungi-meal.pages.dev/">https://heendungi-meal.pages.dev</a></p>
+    <p>시행일: 2027-01-01</p>
+    <div class="foot-back-row">
+      <a class="back-btn" href="/" aria-label="앱으로 돌아가기">← 앱으로 돌아가기</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
