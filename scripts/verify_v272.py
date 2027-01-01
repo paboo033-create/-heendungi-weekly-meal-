@@ -284,7 +284,7 @@ def fetch(url, timeout=20):
 
 
 def live_checks():
-    print('== 라이브 검증 (%s) ==')
+    print('== 라이브 검증 (%s) ==' % LIVE_URL)
     print('  info ' + LIVE_URL)
     ok = False
     last = None
