@@ -419,6 +419,12 @@ body {
   gap: 8px;
   margin-top: 12px;
 }
+/* v2.8.0: 리포트의 긴 배지 문구가 390·360px 화면에서 가로로 넘치지 않도록 줄바꿈 허용 */
+.meta-row .tag {
+  white-space: normal;
+  max-width: 100%;
+  text-align: left;
+}
 
 .tabs {
   display: grid;
