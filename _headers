@@ -22,3 +22,7 @@
 # 흰둥이 마스코트 이미지 — 7일 캐시
 /heendungi.png
   Cache-Control: public, max-age=604800
+
+# v2.7.2 첫인사 화면 에셋(애니메이션 WebP · 정적 대체 이미지) — 7일 캐시
+/assets/*
+  Cache-Control: public, max-age=604800
