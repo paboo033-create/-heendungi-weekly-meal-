@@ -1,0 +1,23 @@
+{
+  "_note": "HD ID → YouTube Shorts 영상 ID(11자) 매핑. 새 영상이 공개되면 \"HDxxx\": \"youtube_id\" 한 줄만 추가하고 python3 scripts/build_recipes.py 를 실행하세요. (기존 ep01~ep22 영상은 data/recipes_featured.json 에도 있음)",
+  "HD01": "B0YvKBlaIuk",
+  "HD02": "sDUnmcxs5r0",
+  "HD03": "kkZxuSR4UxI",
+  "HD04": "RLx0x63xI6w",
+  "HD05": "xZgMNpIzpFI",
+  "HD06": "C4392RC79A8",
+  "HD07": "9Q05dFvJq5I",
+  "HD09": "8fAqmtVTkjQ",
+  "HD23": "5pL4wYe1ue4",
+  "HD31": "lEO1zbIdZ-I",
+  "HD35": "xm3ff81iNqw",
+  "HD36": "JKof6X90Py0",
+  "HD48": "GXtOi5rlbTc",
+  "HD51": "YJWkVr4vqX4",
+  "HD53": "Lkvq5xShgJ0",
+  "HD65": "A60VspW6ooY",
+  "HD113": "hkD2UU9B4Jw",
+  "HD193": "pDOJUP4JyQI",
+  "HD264": "A_p019H1lus",
+  "HD603": "yFhSRt71_U0"
+}

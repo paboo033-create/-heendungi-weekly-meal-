@@ -40,3 +40,11 @@
 # v2.8.0 — Web Worker 스크립트는 HTML 껍데기처럼 항상 재검증 (새 배포 즉시 반영)
 /worker.js
   Cache-Control: public, max-age=0, must-revalidate
+
+# v2.9.0-2 — 레시피 백과 목록 인덱스는 5분 캐시(새 영상 매핑·레시피 추가가 빨리 반영)
+/recipes/recipes_index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=60
+
+# 레시피 백과 공용 CSS — 7일 캐시
+/recipes/recipes.css
+  Cache-Control: public, max-age=604800

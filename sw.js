@@ -33,7 +33,8 @@ var PRECACHE_URLS = [
   './data/skus.json',
   './data/recipes_core.json',
   './recipes/index.html',
-  './recipes/recipes.css'
+  './recipes/recipes.css',
+  './recipes/recipes_index.json'
 ];
 
 self.addEventListener('install', function (event) {

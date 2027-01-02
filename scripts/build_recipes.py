@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""흰둥이 초간단 식단 — /recipes/ 레시피 백과 정적 페이지 생성 스크립트 (1단계: 22편)
+"""흰둥이 초간단 식단 — /recipes/ 레시피 백과 정적 페이지 생성 스크립트 (2단계: v6.1 main 549 확장)
 
 입력
-  - data/recipes_featured.json   (큐레이션된 22편 — 재료·계량·조리법·원가·영양·안전 안내·영상 ID)
-  - data/recipes_featured.json 의 `site_url` · `updated_at` · `categories` · `disclaimer`
+  - data/recipes_featured.json   (기존 유튜브 22편 — ep01~ep22, URL 100% 보존)
+  - data/recipes_catalog.json    (v6.1-unified DB 의 알짜 main 549건 → prepare_recipes_catalog.py 로 생성)
+  - data/recipes_youtube_map.json ("HDxxx": "youtube_id" 한 줄 매핑 — 여기만 고치고 다시 실행)
 
 출력 (저장소 루트 기준)
-  - recipes/recipes.css                  (전 페이지 공용 스타일 — 크림·밤색·벽돌색 v2.8.1 브랜드 톤)
-  - recipes/index.html                   (/recipes/ 목록 — 검색·카테고리 칩)
-  - recipes/<slug>/index.html            (상세 22편 — 유튜브 쇼츠 임베드 · 재료 · 조리법 · 안전 · JSON-LD)
-  - sitemap.xml                          (홈 + /privacy + /recipes/ + 상세 22)
+  - recipes/recipes.css          (전 페이지 공용 스타일 — v2.8.1 흰둥이 크림톤)
+  - recipes/recipes_index.json   (목록 검색·필터·더 보기용 경량 인덱스)
+  - recipes/index.html           (/recipes/ 목록 — 첫 36장 서버 렌더 + JS 가 전체 553건 필터)
+  - recipes/<slug>/index.html    (상세 553편 — 유튜브 영상 22편 + 영상 준비 중 531편)
+  - sitemap.xml                  (홈 + /privacy + /recipes/ + 전체 상세 URL)
+
+영상 연동
+  - 기존 ep01~ep22 는 data/recipes_featured.json 의 youtube_id 를 그대로 쓴다(맵에 같은 HD ID 가 있으면 맵 우선).
+  - 새 레시피에 영상을 붙이려면 data/recipes_youtube_map.json 에 "HDxxx": "<youtube_id>" 한 줄만 추가하고
+    이 스크립트를 다시 실행하면 영상 임베드·🎬 영상 있음 탭·썸네일·JSON-LD·sitemap 이 자동 반영된다.
 
 원칙
-  - 새 도메인/서버 없음. Cloudflare Pages 정적 사이트 안에만 만든다.
-  - 외부 스크립트·추적·폰트 CDN 없음 (인라인 CSS 1개 + 검색용 인라인 JS 뿐).
-  - 가격·영양 수치는 데이터 파일에 적힌 값만 그대로 표기한다 (스크립트가 새 숫자를 만들지 않음).
-  - 2단계(549편 확장)에서는 data/recipes_featured.json 의 items 에 같은 스키마 항목을 추가하고
-    이 스크립트를 다시 실행하면 된다 (페이지·sitemap·JSON-LD 가 모두 자동 생성됨).
+  - 새 도메인/서버 없음. 외부 스크립트·추적·폰트 CDN 없음.
+  - 가격·영양 수치는 데이터 파일에 적힌 값만 그대로 '약 ○○원 (추정)'으로 표기한다(새 숫자를 만들지 않음).
+  - 영상이 없는 레시피는 가짜 썸네일·깨진 iframe 없이 카테고리 카드 + '영상 준비 중' 안내만 둔다.
+  - sw.js 는 목록·CSS·인덱스 JSON 만 프리캐시한다(550+ HTML 프리캐시 금지).
 
 사용법
     python3 scripts/build_recipes.py            # 생성
@@ -32,16 +38,47 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-DATA_PATH = os.path.join(REPO, 'data', 'recipes_featured.json')
+FEATURED_PATH = os.path.join(REPO, 'data', 'recipes_featured.json')
+CATALOG_PATH = os.path.join(REPO, 'data', 'recipes_catalog.json')
+YTMAP_PATH = os.path.join(REPO, 'data', 'recipes_youtube_map.json')
 RECIPES_DIR = os.path.join(REPO, 'recipes')
+INDEX_JSON_PATH = os.path.join(RECIPES_DIR, 'recipes_index.json')
 SITEMAP_PATH = os.path.join(REPO, 'sitemap.xml')
 
 ALLOWED_CATS = ['덮밥·한그릇', '국·찜·반찬', '간편식·소스', '먹거리 정보']
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+HD_SLUG_RE = re.compile(r'^hd-\d{3}$')
 YTID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 THUMB = 'https://i.ytimg.com/vi/%s/hqdefault.jpg'
 EMBED = 'https://www.youtube-nocookie.com/embed/%s'
 WATCH = 'https://www.youtube.com/shorts/%s'
+LIST_PAGE_SIZE = 36
+
+BANDS = [
+    ('p1', '~2,000원'),
+    ('p2', '2,000~3,500원'),
+    ('p3', '3,500~5,000원'),
+    ('p4', '5,000원+'),
+]
+POPULAR_ING = [
+    ('계란', ['계란', '달걀', '메추리알']),
+    ('두부', ['두부']),
+    ('닭', ['닭']),
+    ('돼지', ['돼지', '삼겹살', '항정살', '목살', '앞다리', '뒷다리']),
+    ('김치', ['김치']),
+    ('애호박', ['애호박']),
+    ('참치', ['참치']),
+    ('버섯', ['버섯']),
+    ('해산물', ['새우', '오징어', '조개', '관자', '전복', '고등어', '연어', '꽁치',
+              '대구', '참치', '해물', '문어', '쭈꾸미']),
+    ('소고기', ['소고기', '차돌박이', '부채살', '등심', '양지', '사태', '불고기']),
+]
+CAT_KEY = {'덮밥·한그릇': 'bowl', '국·찜·반찬': 'side', '간편식·소스': 'quick', '먹거리 정보': 'info'}
+CAT_ICON = {'덮밥·한그릇': '🍚', '국·찜·반찬': '🥘', '간편식·소스': '🥪', '먹거리 정보': '💡'}
+PANTRY_FOR_MAIN_TAGS = {
+    '물', '소금', '설탕', '후추', '식용유', '올리브유', '간장', '참기름', '통깨', '대파',
+    '다진마늘', '맛술', '식초', '고추장', '된장', '조미김',
+}
 
 
 def esc(s):
@@ -67,24 +104,235 @@ def num_text(v):
     return ('%.1f' % f).rstrip('0').rstrip('.')
 
 
-def load_data():
-    with open(DATA_PATH, encoding='utf-8') as f:
+def unique(seq):
+    seen = set()
+    out = []
+    for x in seq:
+        if x is None:
+            continue
+        x = str(x).strip()
+        if not x or x in seen:
+            continue
+        seen.add(x)
+        out.append(x)
+    return out
+
+
+def band_of(cost):
+    if cost is None:
+        return None
+    if cost <= 2000:
+        return 'p1'
+    if cost <= 3500:
+        return 'p2'
+    if cost <= 5000:
+        return 'p3'
+    return 'p4'
+
+
+def band_label(key):
+    for k, label in BANDS:
+        if k == key:
+            return label
+    return ''
+
+
+CHIP_FALSE_FRIENDS = ['새우젓', '참치액', '멸치액', '액젓', '멸치다시마', '다시마물']
+
+
+def chip_matches(blob):
+    for w in CHIP_FALSE_FRIENDS:
+        blob = blob.replace(w, ' ')
+    return [name for name, tokens in POPULAR_ING if any(tok in blob for tok in tokens)]
+
+
+def load_json(path):
+    with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 
-def validate(doc):
+def catalog_to_item(c, yid, schema):
+    cost = int(c['cost_krw'])
+    time_txt = '약 %s분' % num_text(c['time_min'])
+    basis = c.get('nutrition_basis') or '1인분 기준'
+    if basis in ('1인분', '1인분 기준'):
+        basis = '1인분 기준'
+    keywords = unique((c.get('main_tags') or []) + (c.get('tags') or []) + [c.get('category', ''), c.get('method', '')])
+    role = c.get('role') or ''
+    servings = c.get('servings') or 1
+    return {
+        'ep': None,
+        'slug': c['slug'],
+        'youtube_id': yid,
+        'has_video': bool(yid),
+        'kind': 'recipe',
+        'category': c['category'],
+        'title': c['title'],
+        'summary': c['summary'],
+        'role_text': '%s인분 · %s' % (num_text(servings), role),
+        'role': role,
+        'method': c.get('method', ''),
+        'cuisine': c.get('cuisine') or '',
+        'time_chip': time_txt,
+        'time_detail': time_txt,
+        'time_note': '',
+        'time_min': int(c['time_min']),
+        'cost_krw': cost,
+        'cost_chip': '약 %s원' % comma(cost),
+        'cost_label': '약 %s원 (추정)' % comma(cost),
+        'kcal': c.get('kcal'),
+        'protein_g': c.get('protein_g'),
+        'db_id': c['db_id'],
+        'db_version': schema or 'v6.1-unified',
+        'ingredients': c['ingredients'],
+        'ingredient_note': c.get('ingredient_note', ''),
+        'steps': c['steps'],
+        'safety': c['safety'],
+        'keywords': keywords,
+        'nutrition_basis': basis,
+        'main_tags': c.get('main_tags') or [],
+        'search_tags': (c.get('tags') or [])[:16],
+        'chips': c.get('chips') or [],
+        'servings': servings,
+        'source': 'catalog',
+        'sort_num': int(c.get('number') or int(c['db_id'][2:])),
+    }
+
+
+def featured_main_tags(it):
+    names = [i['name'] for i in it.get('ingredients') or [] if i.get('name') not in PANTRY_FOR_MAIN_TAGS]
+    if not names:
+        names = [i['name'] for i in it.get('ingredients') or [] if i.get('name')]
+    names = unique(names)
+    if not names:
+        names = unique(it.get('keywords') or [])[:2]
+    return names[:3]
+
+
+def item_sort_key(it):
+    hv = bool(it.get('has_video'))
+    ep = it.get('ep')
+    if hv and ep is not None:
+        group = 0
+    elif hv:
+        group = 1
+    else:
+        group = 2
+    cost = it.get('cost_krw')
+    return (group, ep if ep is not None else 0, cost if cost is not None else 10 ** 9,
+            it.get('sort_num') or 0, it.get('slug') or '')
+
+
+def load_all():
+    featured = load_json(FEATURED_PATH)
+    catalog = load_json(CATALOG_PATH) if os.path.isfile(CATALOG_PATH) else {
+        'source': {}, 'items': []}
+    ytmap_raw = load_json(YTMAP_PATH) if os.path.isfile(YTMAP_PATH) else {}
+    ytmap = {}
+    for k, v in ytmap_raw.items():
+        if str(k).startswith('_'):
+            continue
+        ytmap[str(k).strip()] = str(v).strip()
+
+    items = []
+    featured_db = set()
+    for f in featured.get('items', []):
+        it = dict(f)
+        dbid = it.get('db_id')
+        if dbid:
+            featured_db.add(dbid)
+        yid = ytmap.get(dbid) if dbid else None
+        if not yid:
+            yid = it.get('youtube_id') or ''
+        it['youtube_id'] = yid
+        it['has_video'] = bool(yid)
+        it['source'] = 'featured'
+        m = re.search(r'(\d+)', it.get('time_detail') or '')
+        it['time_min'] = int(m.group(1)) if m else None
+        it['sort_num'] = it.get('ep') or 0
+        main_tags = featured_main_tags(it)
+        ing_names = unique([i.get('name') for i in it.get('ingredients') or []])
+        it['main_tags'] = main_tags
+        it['search_tags'] = unique(main_tags + ing_names + (it.get('keywords') or []))[:16]
+        blob = ' '.join(ing_names + main_tags + (it.get('keywords') or []) + [it.get('title') or ''])
+        it['chips'] = chip_matches(blob)
+        items.append(it)
+
+    schema = (catalog.get('source') or {}).get('schema_version') or 'v6.1-unified'
+    for c in catalog.get('items', []):
+        if c.get('db_id') in featured_db:
+            continue
+        yid = ytmap.get(c.get('db_id'), '')
+        items.append(catalog_to_item(c, yid, schema))
+
+    items.sort(key=item_sort_key)
+    return {'doc': featured, 'catalog': catalog, 'ytmap': ytmap, 'items': items,
+            'featured_db_ids': sorted(featured_db)}
+
+
+def validate_all(bundle):
     errs = []
-    items = doc.get('items') or []
-    if not items:
-        errs.append('items 가 비어 있음')
-    eps = [it.get('ep') for it in items]
-    if eps != list(range(1, len(items) + 1)):
-        errs.append('ep 번호가 1..N 연속이 아님: %r' % eps)
-    slugs = set()
-    yt_ids = set()
-    for it in items:
-        tag = '#%s %s' % (it.get('ep'), it.get('slug'))
+    doc = bundle['doc']
+    catalog = bundle['catalog']
+    items = bundle['items']
+
+    # 1) featured 원본 스키마 검사 (기존 22편 보존 확인)
+    f_items = doc.get('items') or []
+    if len(f_items) != 22:
+        errs.append('기존 유튜브 편이 22편이어야 하는데 %d편' % len(f_items))
+    eps = [it.get('ep') for it in f_items]
+    if eps != list(range(1, len(f_items) + 1)):
+        errs.append('featured ep 번호가 1..22 연속이 아님: %r' % eps)
+    for it in f_items:
+        tag = 'featured #%s %s' % (it.get('ep'), it.get('slug'))
         for k in ('ep', 'slug', 'youtube_id', 'kind', 'category', 'title', 'summary', 'keywords'):
+            if not it.get(k):
+                errs.append('%s: 필수 필드 %s 없음' % (tag, k))
+        if not SLUG_RE.match(it.get('slug', '')):
+            errs.append('%s: slug 형식 오류' % tag)
+        if not YTID_RE.match(it.get('youtube_id', '')):
+            errs.append('%s: youtube_id 형식 오류' % tag)
+        if it.get('youtube_id') == 'XRedYfcZoEs':
+            errs.append('%s: 삭제된 구 17편 영상 ID 사용 금지' % tag)
+        if it.get('category') not in doc.get('categories', ALLOWED_CATS):
+            errs.append('%s: 알 수 없는 카테고리 %r' % (tag, it.get('category')))
+        if it.get('kind') == 'recipe':
+            for k in ('title', 'summary', 'role_text', 'time_chip', 'time_detail', 'cost_chip',
+                      'cost_label', 'db_id', 'kcal', 'protein_g', 'cost_krw', 'ingredients',
+                      'steps', 'safety'):
+                if it.get(k) in (None, '', []):
+                    errs.append('%s: 요리 필수 필드 %s 없음' % (tag, k))
+            for ing in it.get('ingredients', []):
+                if not ing.get('name') or not ing.get('amount'):
+                    errs.append('%s: 재료 name/amount 누락' % tag)
+        elif it.get('kind') == 'info':
+            if not it.get('info_sections'):
+                errs.append('%s: 정보형 info_sections 없음' % tag)
+        else:
+            errs.append('%s: kind 는 recipe 또는 info 여야 함' % tag)
+
+    # 2) 카탈로그 원본 확인
+    src = catalog.get('source') or {}
+    if src.get('main') != 549:
+        errs.append('recipes_catalog.json main 이 549건이어야 하는데 %r' % src.get('main'))
+    cat_items = catalog.get('items') or []
+    if len(cat_items) != 549:
+        errs.append('recipes_catalog.json items 가 549건이어야 하는데 %d건' % len(cat_items))
+        if len(cat_items) == 549:
+            pass
+    return errs
+
+
+def validate_items(bundle):
+    """전체 553 항목(기존 22 + 신규 531) 검사."""
+    errs = []
+    items = bundle['items']
+    slugs = set()
+    yids = {}
+    dbids = set()
+    for it in items:
+        tag = '%s %s' % (it.get('ep') if it.get('ep') else 'new', it.get('slug'))
+        for k in ('slug', 'kind', 'category', 'title', 'summary'):
             if not it.get(k):
                 errs.append('%s: 필수 필드 %s 없음' % (tag, k))
         if not SLUG_RE.match(it.get('slug', '')):
@@ -92,37 +340,64 @@ def validate(doc):
         if it.get('slug') in slugs:
             errs.append('%s: slug 중복' % tag)
         slugs.add(it.get('slug'))
-        if not YTID_RE.match(it.get('youtube_id', '')):
-            errs.append('%s: youtube_id 형식 오류' % tag)
-        if it.get('youtube_id') in yt_ids:
-            errs.append('%s: youtube_id 중복' % tag)
-        yt_ids.add(it.get('youtube_id'))
-        if it.get('youtube_id') == 'XRedYfcZoEs':
-            errs.append('%s: 삭제된 구 17편 영상 ID(XRedYfcZoEs) 사용 금지' % tag)
-        if it.get('category') not in doc.get('categories', ALLOWED_CATS):
+        if it.get('category') not in ALLOWED_CATS:
             errs.append('%s: 알 수 없는 카테고리 %r' % (tag, it.get('category')))
+        if it.get('ep') is None and not HD_SLUG_RE.match(it.get('slug', '')):
+            errs.append('%s: 신규 slug 는 hd-### 형식이어야 함' % tag)
+        if it.get('ep') is not None and not it.get('slug', '').startswith('ep%02d-' % it['ep']):
+            errs.append('%s: 기존 ep slug 형식이 바뀜' % tag)
+        yid = it.get('youtube_id') or ''
+        if yid:
+            if not YTID_RE.match(yid):
+                errs.append('%s: youtube_id 형식 오류 (%s)' % (tag, yid))
+            if yid in yids:
+                errs.append('%s: youtube_id 중복 (%s ← %s)' % (tag, yid, yids[yid]))
+            yids[yid] = tag
+            if yid == 'XRedYfcZoEs':
+                errs.append('%s: 삭제된 구 17편 영상 ID 사용 금지' % tag)
+        if bool(yid) != bool(it.get('has_video')):
+            errs.append('%s: has_video 와 youtube_id 불일치' % tag)
+        if it.get('db_id'):
+            if it['db_id'] in dbids:
+                errs.append('%s: db_id 중복 (%s)' % (tag, it['db_id']))
+            dbids.add(it['db_id'])
         if it.get('kind') == 'recipe':
-            for k in ('title', 'summary', 'role_text', 'time_chip', 'time_detail', 'cost_chip', 'cost_label',
+            for k in ('role_text', 'time_detail', 'time_chip', 'cost_chip', 'cost_label',
                       'db_id', 'kcal', 'protein_g', 'cost_krw', 'ingredients', 'steps', 'safety'):
                 if it.get(k) in (None, '', []):
                     errs.append('%s: 요리 필수 필드 %s 없음' % (tag, k))
-            for ing in it.get('ingredients', []):
+            for ing in it.get('ingredients') or []:
                 if not ing.get('name') or not ing.get('amount'):
                     errs.append('%s: 재료 name/amount 누락' % tag)
-            if 'g' not in ' '.join(i.get('amount', '') for i in it.get('ingredients', [])) and \
-               '개' not in ' '.join(i.get('amount', '') for i in it.get('ingredients', [])):
-                errs.append('%s: 재료 계량에 g/mL 등 단위가 보이지 않음' % tag)
+            amounts = ' '.join(i.get('amount', '') for i in it.get('ingredients') or [])
+            if ('g' not in amounts) and ('mL' not in amounts) and ('개' not in amounts):
+                errs.append('%s: 재료 계량 단위(g/mL/개)가 보이지 않음' % tag)
         elif it.get('kind') == 'info':
             if not it.get('info_sections'):
                 errs.append('%s: 정보형 info_sections 없음' % tag)
-        else:
-            errs.append('%s: kind 는 recipe 또는 info 여야 함' % tag)
+            if not it.get('notes'):
+                errs.append('%s: 정보형 notes 없음' % tag)
         blob = json.dumps(it, ensure_ascii=False)
         if '배달 12,000원' in blob or '배달 12000원' in blob:
             errs.append('%s: 배달 가격 특정 숫자 단정 금지 위반' % tag)
         for m in re.findall(r'https?://[^\s"\']+', blob):
-            if 'coupang' in m.lower() or 'link.coupang' in m.lower():
+            if 'coupang' in m.lower():
                 errs.append('%s: 쿠팡 URL 삽입 금지 위반 (%s)' % (tag, m))
+
+    # 누락/중복 없는지: 카탈로그 549 = (featured 와 매칭된 main) + 신규 531
+    feat_db = set(i.get('db_id') for i in bundle['doc']['items'] if i.get('db_id'))
+    cat_items = bundle['catalog'].get('items') or []
+    cat_by_id = {c['db_id']: c for c in cat_items}
+    for c in cat_items:
+        if c['db_id'] in feat_db:
+            if c['db_id'] not in dbids:
+                errs.append('카탈로그 %s 가 featured 와 매칭 표시되지만 페이지가 없음' % c['db_id'])
+        else:
+            if c['slug'] not in slugs:
+                errs.append('카탈로그 %s (%s) 페이지 누락' % (c['db_id'], c['slug']))
+    for fid in feat_db:
+        if fid not in cat_by_id and fid not in dbids:
+            errs.append('featured %s 가 페이지에 없음' % fid)
     return errs
 
 
@@ -192,6 +467,9 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .badge.ep { background: var(--brown); color: #FFF8EF; }
 .badge.role { background: var(--chip); color: var(--brown-soft); }
 .badge.info { background: #E7F0E4; color: #2F5A36; }
+.badge.cat-bowl { background: #FFEBD6; color: #9A4F12; }
+.badge.cat-side { background: #E7F0E4; color: #2F5A36; }
+.badge.cat-quick { background: var(--brick-soft); color: var(--brick-deep); }
 .cta-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px;
   padding: 0 22px; border-radius: 999px; background: var(--brick); color: #FFFFFF;
@@ -206,15 +484,15 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 /* ---------- 목록: 히어로 ---------- */
 .page-hero { text-align: center; padding: 4px 2px 10px; }
 .page-hero h1 { margin: 10px 0 0; font-size: clamp(24px, 6.6vw, 34px); font-weight: 900; letter-spacing: -.03em; line-height: 1.22; color: var(--brown); }
-.hero-sub { margin: 8px auto 0; max-width: 560px; font-size: 14px; font-weight: 600; color: var(--brown-soft); line-height: 1.55; }
+.hero-sub { margin: 8px auto 0; max-width: 600px; font-size: 14px; font-weight: 600; color: var(--brown-soft); line-height: 1.55; }
 .hero-cta { display: flex; justify-content: center; margin: 14px 0 0; }
 
-/* ---------- 목록: 검색·카테고리 ---------- */
-.tools { position: sticky; top: 0; z-index: 20; background: var(--cream); padding: 8px 0 10px; margin: 2px 0 2px; box-shadow: 0 10px 10px -8px rgba(79, 40, 23, .08); }
+/* ---------- 목록: 검색·분류 칩 ---------- */
+.tools { position: relative; z-index: 20; background: var(--cream); padding: 4px 0 8px; margin: 2px 0 2px; }
 .search-box { position: relative; }
 .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 17px; opacity: .65; pointer-events: none; }
 .search-input {
-  width: 100%; min-height: 50px; padding: 0 46px 0 42px; border-radius: 16px; border: 2px solid var(--line);
+  width: 100%; min-height: 48px; padding: 0 46px 0 42px; border-radius: 16px; border: 2px solid var(--line);
   background: var(--card); color: var(--brown); font-size: 16px; font-weight: 600; outline: none;
   -webkit-appearance: none; appearance: none;
 }
@@ -226,17 +504,29 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   cursor: pointer; display: none; align-items: center; justify-content: center;
 }
 .search-clear.show { display: inline-flex; }
-.cat-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
-.cat-chip {
-  display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 13px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--card); color: var(--brown-soft);
-  font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+.chip-row {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-top: 7px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 1px 1px 3px;
+  max-width: 100%;
 }
-.cat-chip .n { font-size: 11.5px; font-weight: 700; opacity: .7; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip-label { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--brown-quiet); padding-right: 1px; }
+.cat-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 38px; padding: 0 12px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--brown-soft);
+  font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.cat-chip .n { font-size: 11px; font-weight: 700; opacity: .7; }
 .cat-chip[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #FFF8EF; }
+.cat-chip.price-chip[aria-pressed="true"] { background: #9A5B12; border-color: #9A5B12; color: #FFF8EF; }
+.cat-chip.ing-chip[aria-pressed="true"] { background: var(--brick); border-color: var(--brick); color: #FFFFFF; }
 .cat-chip:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
-.result-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 2px 10px; font-size: 12.5px; font-weight: 700; color: var(--brown-quiet); }
+.result-line {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px;
+  margin: 8px 2px 10px; font-size: 12.5px; font-weight: 700; color: var(--brown-quiet); line-height: 1.5;
+}
 .result-line b { color: var(--brick-deep); font-weight: 900; }
+.result-line .shown { font-weight: 700; color: var(--brown-quiet); }
 
 /* ---------- 목록: 카드 그리드 ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -253,7 +543,7 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   .r-link:hover { border-color: #D9AE89; box-shadow: 0 6px 16px rgba(79, 40, 23, .10); }
 }
 .r-thumb { position: relative; aspect-ratio: 4 / 3; background: #EFE4D4; overflow: hidden; }
-.r-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.r-thumb > img:not(.r-art-dog) { width: 100%; height: 100%; object-fit: cover; }
 .r-ep {
   position: absolute; left: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
   background: rgba(47, 22, 11, .82); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: .02em;
@@ -268,6 +558,40 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .r-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: auto 0 0; padding: 4px 0 0; list-style: none; }
 .r-chips li { padding: 3px 7px; border-radius: 8px; background: var(--chip); color: var(--brown-soft); font-size: 10.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .r-chips li.kcal { background: var(--gold-soft); color: #7A4A12; }
+.r-soon {
+  align-self: flex-start; padding: 2px 7px; border-radius: 999px; background: var(--chip);
+  color: var(--brown-quiet); font-size: 10px; font-weight: 800; line-height: 1.4; white-space: nowrap;
+}
+
+/* ---------- 목록: 영상 없는 레시피 카드(카테고리 아트) ---------- */
+.r-card-novid .r-cat { color: var(--brown-quiet); }
+.r-art { display: flex; align-items: center; justify-content: center; background: linear-gradient(140deg, #FFF3E2, #FFE1C2); }
+.r-art.art-side { background: linear-gradient(140deg, #F0F6E9, #DCECD0); }
+.r-art.art-quick { background: linear-gradient(140deg, #FDEEE7, #F9D9CF); }
+.r-art.art-info { background: linear-gradient(140deg, #EEF3FA, #DCE7F5); }
+.r-art-ico { font-size: 44px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(79, 40, 23, .16)); }
+.r-art-cat {
+  position: absolute; left: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
+  background: #C96A1E; color: #FFFFFF; font-size: 10.5px; font-weight: 800; line-height: 1.3; max-width: 52%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.r-art.art-side .r-art-cat { background: #4E7A3A; }
+.r-art.art-quick .r-art-cat { background: var(--brick); }
+.r-art.art-info .r-art-cat { background: #3F5F8A; }
+.r-art-cost {
+  position: absolute; right: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 252, 247, .94); border: 1.5px solid rgba(79, 40, 23, .12);
+  color: #7A4A12; font-size: 10px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+}
+.r-art-time {
+  position: absolute; left: 7px; bottom: 7px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 252, 247, .9); color: var(--brown-soft); font-size: 10.5px; font-weight: 800; line-height: 1.3;
+}
+.r-art-dog {
+  position: absolute; right: 6px; bottom: 4px; width: 38px; height: 38px; object-fit: contain;
+  opacity: .95; pointer-events: none;
+}
+
 .empty {
   display: none; text-align: center; padding: 28px 14px; border: 2px dashed var(--line); border-radius: 18px;
   color: var(--brown-quiet); font-size: 14px; font-weight: 700; line-height: 1.6;
@@ -277,6 +601,14 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   margin-top: 10px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid #C2544A;
   background: var(--card); color: var(--brown); font-size: 13px; font-weight: 800; cursor: pointer;
 }
+.more-wrap { display: flex; justify-content: center; margin: 14px 0 2px; }
+.more-btn {
+  min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #C2544A; background: var(--card);
+  color: var(--brown); font-size: 14px; font-weight: 800; cursor: pointer; letter-spacing: -.01em;
+}
+.more-btn[hidden] { display: none; }
+.more-btn:active { transform: scale(.985); }
+.more-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 
 .disclaimer { margin: 16px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--chip); color: var(--brown-soft); font-size: 12.5px; line-height: 1.65; }
 .bottom-cta { display: flex; justify-content: center; margin: 16px 0 0; }
@@ -299,7 +631,7 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .fact-chips li.cost { border-color: #E3B48F; background: var(--gold-soft); }
 .fine { margin: 8px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--brown-quiet); line-height: 1.55; }
 
-/* ---------- 상세: 영상 ---------- */
+/* ---------- 상세: 영상 / 준비 중 안내 ---------- */
 .video-card { margin: 12px 0; padding: 12px; border-radius: 22px; background: var(--card); border: 2px solid var(--line); }
 .video-frame { width: min(100%, 350px); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #000; }
 .video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -311,6 +643,12 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .yt-btn:active { transform: scale(.985); }
 .yt-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 .video-src { font-size: 12px; font-weight: 700; color: var(--brown-quiet); }
+.soon-box {
+  display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 13px; border-radius: 14px;
+  background: var(--chip); border: 1.5px dashed var(--line); color: var(--brown-soft);
+  font-size: 12.5px; font-weight: 700; line-height: 1.5;
+}
+.soon-box b { color: var(--brown); font-weight: 900; }
 
 /* ---------- 상세: 카드 ---------- */
 .card {
@@ -351,6 +689,19 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .info-meta { display: inline-block; margin-left: 4px; font-size: 12.5px; font-weight: 800; color: var(--brick-deep); }
 .info-desc { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--brown-soft); }
 
+.related .rel-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.rel-item {
+  display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 14px;
+  background: var(--cream); border: 1.5px solid var(--line-soft); text-decoration: none; min-width: 0;
+  transition: transform .08s ease, border-color .15s ease;
+}
+.rel-item:active { transform: scale(.985); }
+.rel-item:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+@media (hover: hover) { .rel-item:hover { border-color: #D9AE89; } }
+.rel-cat { font-size: 10.5px; font-weight: 800; color: var(--brick-deep); }
+.rel-title { font-size: 13.5px; font-weight: 800; line-height: 1.4; color: var(--brown); }
+.rel-meta { font-size: 11.5px; font-weight: 700; color: var(--brown-quiet); }
+
 .cta-row { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
 .pager a, .pager .spacer { min-width: 0; border-radius: 16px; }
@@ -389,6 +740,7 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   .r-chips li { font-size: 11px; }
   .cta-row { flex-direction: row; justify-content: center; flex-wrap: wrap; }
   .cta-row .cta-btn { min-width: 220px; }
+  .related .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 960px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -401,7 +753,7 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .r-link, .cta-btn, .back-btn, .pager a { transition: none; }
+  .r-link, .cta-btn, .back-btn, .pager a, .rel-item { transition: none; }
 }
 '''
 
@@ -468,36 +820,77 @@ def fact_chips_html(it):
     return '\n      '.join(chips)
 
 
-def video_card(it, ep):
+def video_card(it):
     yid = it['youtube_id']
+    if it.get('ep'):
+        src = '흰둥이 먹거리정보 #%02d' % it['ep']
+        title = '%s 유튜브 쇼츠 영상' % it['title']
+    else:
+        src = '흰둥이 먹거리정보 · 유튜브 쇼츠'
+        title = '%s 유튜브 쇼츠 영상' % it['title']
     return f'''  <section class="video-card" aria-label="유튜브 쇼츠 영상">
     <div class="video-frame">
-      <iframe src="{EMBED % yid}" title="{esc(it['title'])} 유튜브 쇼츠 영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <iframe src="{EMBED % yid}" title="{esc(title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
     <div class="video-actions">
       <a class="yt-btn" href="{WATCH % yid}" target="_blank" rel="noopener">▶ YouTube에서 열기</a>
-      <span class="video-src">흰둥이 먹거리정보 #{ep:02d}</span>
+      <span class="video-src">{src}</span>
     </div>
   </section>'''
 
 
-def build_detail(it, items, doc):
+def soon_box():
+    return '''  <section class="soon-box" aria-label="영상 안내">
+    <span aria-hidden="true">🎬</span>
+    <span><b>영상 준비 중</b> · 유튜브에서 순차 공개</span>
+  </section>'''
+
+
+def related_for(it, recipes):
+    if it['kind'] != 'recipe':
+        return []
+    a_band = band_of(it.get('cost_krw'))
+    a_cost = it.get('cost_krw') or 0
+    a_tags = set(it.get('main_tags') or [])
+    a_cat = it.get('category')
+
+    def score(b):
+        b_tags = set(b.get('main_tags') or [])
+        shared = len(a_tags & b_tags)
+        b_band = band_of(b.get('cost_krw'))
+        same_band = 1 if (a_band and b_band == a_band) else 0
+        same_cat = 1 if b.get('category') == a_cat else 0
+        vid = 1 if b.get('has_video') else 0
+        match = 1 if (shared > 0 or same_band) else 0
+        diff = abs(a_cost - (b.get('cost_krw') or 0))
+        return (match, vid, shared, same_band, same_cat, -diff, -(b.get('sort_num') or 0))
+
+    cands = [b for b in recipes if b['slug'] != it['slug']]
+    cands.sort(key=score, reverse=True)
+    # 같은 1순위(같은 재료·가격대, 영상 우선) 안에서 카테고리·비용이 비슷한 순으로 4개
+    return cands[:4]
+
+
+def build_detail(it, items, doc, related):
     site = doc['site_url'].rstrip('/')
-    ep = it['ep']
     slug = it['slug']
+    is_recipe = it['kind'] == 'recipe'
+    has_video = bool(it.get('has_video'))
     canonical = f'{site}/recipes/{slug}/'
-    thumb = THUMB % it['youtube_id']
+    if has_video:
+        og_image = THUMB % it['youtube_id']
+    else:
+        og_image = site + '/heendungi.png'
     title_tag = '%s · 흰둥이 레시피 백과' % it['title']
     desc = it['summary']
-    if it['kind'] == 'recipe':
+    if is_recipe:
         desc = '%s 재료비 %s · 시간 %s' % (it['summary'], it['cost_label'], it['time_detail'])
     if len(desc) > 155:
         desc = desc[:152].rstrip() + '…'
 
     jsonlds = []
-    if it['kind'] == 'recipe':
-        m = re.search(r'(\d+)', it['time_detail'])
-        mins = int(m.group(1)) if m else None
+    if is_recipe:
+        mins = it.get('time_min')
         ing = ['%s %s' % (i['name'], i['amount']) for i in it['ingredients']]
         instr = [{'@type': 'HowToStep', 'position': n, 'text': s} for n, s in enumerate(it['steps'], 1)]
         nutrition = {'@type': 'NutritionInformation'}
@@ -513,20 +906,22 @@ def build_detail(it, items, doc):
             'description': it['summary'],
             'url': canonical,
             'mainEntityOfPage': canonical,
-            'image': [thumb],
+            'image': [og_image],
             'inLanguage': 'ko',
             'recipeCategory': it['category'],
-            'recipeCuisine': '한식',
-            'keywords': ', '.join(it['keywords'][:12]),
-            'recipeYield': it['role_text'].split('·')[0].strip() if '·' in it['role_text'] else '1인분',
+            'keywords': ', '.join((it.get('keywords') or [])[:12]),
+            'recipeYield': (it.get('role_text') or '1인분').split('·')[0].strip(),
             'recipeIngredient': ing,
             'recipeInstructions': instr,
             'nutrition': nutrition,
             'author': {'@type': 'Organization', 'name': doc['channel']['name'], 'url': doc['channel']['url']},
             'publisher': {'@type': 'Organization', 'name': '흰둥이 초간단 식단', 'url': site + '/'},
         }
+        cuisine = it.get('cuisine') or '한식'
+        if cuisine:
+            rec['recipeCuisine'] = cuisine
         if mins:
-            rec['totalTime'] = 'PT%dM' % mins
+            rec['totalTime'] = 'PT%dM' % int(mins)
         jsonlds.append(rec)
     jsonlds.append({
         '@context': 'https://schema.org',
@@ -538,16 +933,24 @@ def build_detail(it, items, doc):
         ],
     })
 
-    prev_it = items[ep - 2] if ep > 1 else None
-    next_it = items[ep] if ep < len(items) else None
+    idx = next(i for i, x in enumerate(items) if x['slug'] == slug)
+    prev_it = items[idx - 1] if idx > 0 else None
+    next_it = items[idx + 1] if idx < len(items) - 1 else None
+
+    cat_key = CAT_KEY.get(it['category'], 'bowl')
+    cat_icon = CAT_ICON.get(it['category'], '🍲')
+    ep = it.get('ep')
 
     body = []
-    body.append(head_common(title_tag, desc, canonical, thumb, 'article', jsonlds))
+    body.append(head_common(title_tag, desc, canonical, og_image, 'article', jsonlds))
     body.append('<body>')
     body.append('<div class="wrap narrow">')
     body.append('  <header class="topbar">')
     body.append('    <a class="back-btn" href="/recipes/">← 레시피 백과</a>')
-    body.append(f'    <span class="badge ep">#{ep:02d}</span>')
+    if ep:
+        body.append(f'    <span class="badge ep">#{ep:02d}</span>')
+    elif has_video:
+        body.append('    <span class="badge ep">🎬 영상</span>')
     body.append('  </header>')
     body.append('  <nav class="crumbs" aria-label="현재 위치">')
     body.append('    <a href="/">홈</a><span class="sep">/</span><a href="/recipes/">레시피 백과</a><span class="sep">/</span><span aria-current="page">%s</span>' % esc(it['title']))
@@ -556,39 +959,50 @@ def build_detail(it, items, doc):
     body.append('  <article>')
     body.append('    <div class="d-hero">')
     body.append('      <div class="d-badges">')
-    body.append('        <span class="badge">%s</span>' % esc(it['category']))
-    if it['kind'] == 'recipe':
+    if is_recipe:
+        body.append('        <span class="badge cat-%s">%s %s</span>' % (cat_key, cat_icon, esc(it['category'])))
         body.append('        <span class="badge role">%s</span>' % esc(it['role_text']))
+        if it.get('method'):
+            body.append('        <span class="badge role">%s</span>' % esc(it['method']))
     else:
         body.append('        <span class="badge info">정보형</span>')
+        body.append('        <span class="badge">%s</span>' % esc(it['category']))
     body.append('      </div>')
     body.append('      <h1>%s</h1>' % esc(it['title']))
     body.append('      <p class="d-summary">%s</p>' % esc(it['summary']))
     body.append('      <ul class="fact-chips">')
     body.append('      %s' % fact_chips_html(it))
     body.append('      </ul>')
-    if it['kind'] == 'recipe':
+    if is_recipe:
         fine_bits = []
         if it.get('time_note'):
             fine_bits.append('⏱ %s' % it['time_note'])
+        elif it.get('source') == 'catalog':
+            fine_bits.append('⏱ 시간은 1인분 손질·조리 목표치(미실측)이며 기기·화력·재료 상태에 따라 달라져요.')
         basis = it.get('nutrition_basis')
         if basis and basis != '1인분 기준':
             fine_bits.append('영양·재료비는 %s 기준이에요.' % basis)
+        elif it.get('source') == 'catalog':
+            fine_bits.append('영양·재료비는 1인분 기준이에요.')
         fine_bits.append('가격·영양 수치는 추정치예요. 실제 가격·소비기한은 구매처와 제품 포장을 확인하세요.')
         body.append('      <p class="fine">%s</p>' % esc(' '.join(fine_bits)))
     body.append('    </div>')
     body.append('')
-    body.append(video_card(it, ep))
+    if has_video:
+        body.append(video_card(it))
+    else:
+        body.append(soon_box())
     body.append('')
 
-    if it['kind'] == 'recipe':
+    if is_recipe:
         body.append('    <section class="card" aria-labelledby="sec-ing">')
         body.append('      <h2 id="sec-ing"><span class="num">1</span>재료 · 계량 <span class="sub">%s</span></h2>' % esc(it['role_text']))
         body.append('      <ul class="ing-list">')
         for ing in it['ingredients']:
             body.append('        <li><span class="ing-name">%s</span><span class="ing-amt">%s</span></li>' % (esc(ing['name']), esc(ing['amount'])))
         body.append('      </ul>')
-        body.append('      <p class="note">%s</p>' % esc(it.get('ingredient_note', '')))
+        if it.get('ingredient_note'):
+            body.append('      <p class="note">%s</p>' % esc(it['ingredient_note']))
         body.append('    </section>')
         body.append('')
         body.append('    <section class="card" aria-labelledby="sec-steps">')
@@ -605,7 +1019,13 @@ def build_detail(it, items, doc):
         for s in it['safety']:
             body.append('        <li>%s</li>' % esc(s))
         body.append('      </ul>')
-        body.append('      <p class="source-line">재료·계량·영양: 흰둥이 초간단 레시피 DB %s (%s) · 영상: 흰둥이 먹거리정보 #%02d · 알레르기·교차오염 여부는 보장하지 않아요.</p>' % (esc(it['db_version']), esc(it['db_id']), ep))
+        if ep:
+            vid_src = '흰둥이 먹거리정보 #%02d' % ep
+        elif has_video:
+            vid_src = '흰둥이 먹거리정보 (유튜브 쇼츠)'
+        else:
+            vid_src = '흰둥이 먹거리정보 유튜브에서 순차 공개'
+        body.append('      <p class="source-line">재료·계량·영양: 흰둥이 초간단 레시피 DB %s (%s) · 영상: %s · 알레르기·교차오염 여부는 보장하지 않아요.</p>' % (esc(it['db_version']), esc(it['db_id']), esc(vid_src)))
         body.append('    </section>')
     else:
         for n, sec in enumerate(it['info_sections'], 1):
@@ -631,6 +1051,23 @@ def build_detail(it, items, doc):
         body.append('      <p class="source-line">정보 출처: 흰둥이 먹거리정보 #%02d 영상과 설명란 · 페이지 정리: 흰둥이 초간단 식단</p>' % ep)
         body.append('    </section>')
     body.append('')
+
+    if related:
+        body.append('    <section class="card related" aria-labelledby="sec-related">')
+        body.append('      <h2 id="sec-related">🍲 함께 보면 좋은 레시피</h2>')
+        body.append('      <div class="rel-grid">')
+        for r in related:
+            r_icon = CAT_ICON.get(r['category'], '🍲')
+            r_vid = ' · 🎬 영상' if r.get('has_video') else ''
+            body.append('        <a class="rel-item" href="/recipes/%s/">' % r['slug'])
+            body.append('          <span class="rel-cat">%s %s%s</span>' % (r_icon, esc(r['category']), r_vid))
+            body.append('          <span class="rel-title">%s</span>' % esc(r['title']))
+            body.append('          <span class="rel-meta">%s · %s</span>' % (esc(r['cost_label']), esc(r['time_detail'])))
+            body.append('        </a>')
+        body.append('      </div>')
+        body.append('    </section>')
+        body.append('')
+
     body.append('    <nav class="cta-row" aria-label="이어서 하기">')
     body.append('      <a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>')
     body.append('      <a class="cta-btn ghost" href="/recipes/">전체 레시피 보기</a>')
@@ -638,11 +1075,13 @@ def build_detail(it, items, doc):
     body.append('')
     body.append('    <nav class="pager" aria-label="이전·다음 레시피">')
     if prev_it:
-        body.append('      <a class="prev" href="/recipes/%s/"><span class="dir">← 이전 · #%02d</span><span class="t">%s</span></a>' % (prev_it['slug'], prev_it['ep'], esc(prev_it['title'])))
+        pdir = ('← 이전 · #%02d' % prev_it['ep']) if prev_it.get('ep') else '← 이전 레시피'
+        body.append('      <a class="prev" href="/recipes/%s/"><span class="dir">%s</span><span class="t">%s</span></a>' % (prev_it['slug'], pdir, esc(prev_it['title'])))
     else:
         body.append('      <span class="spacer" aria-hidden="true"></span>')
     if next_it:
-        body.append('      <a class="next" href="/recipes/%s/"><span class="dir">다음 · #%02d →</span><span class="t">%s</span></a>' % (next_it['slug'], next_it['ep'], esc(next_it['title'])))
+        ndir = ('다음 · #%02d →' % next_it['ep']) if next_it.get('ep') else '다음 레시피 →'
+        body.append('      <a class="next" href="/recipes/%s/"><span class="dir">%s</span><span class="t">%s</span></a>' % (next_it['slug'], ndir, esc(next_it['title'])))
     else:
         body.append('      <span class="spacer" aria-hidden="true"></span>')
     body.append('    </nav>')
@@ -652,62 +1091,325 @@ def build_detail(it, items, doc):
     return '\n'.join(body) + '\n'
 
 
+def card_html(it):
+    """목록 카드 1장 — JS cardHtml() 과 같은 마크업."""
+    slug = it['slug']
+    has_video = bool(it.get('has_video'))
+    title = it['title']
+    if has_video:
+        ep = it.get('ep')
+        ep_label = ('#%02d' % ep) if ep else '🎬'
+        kind_badge = '<span class="r-kind">정보</span>' if it['kind'] == 'info' else ''
+        if it['kind'] == 'info':
+            meta = (it.get('info_meta') or '먹거리 정보').split(' · ')[0]
+            chips = '<li>%s</li>' % esc(meta)
+        else:
+            chips = ('<li>%s</li><li>%s</li>'
+                     '<li class="kcal">%s kcal</li><li>단백질 %s g</li>') % (
+                esc(it['time_chip']), esc(it['cost_chip']), num_text(it['kcal']), num_text(it['protein_g']))
+        return (
+            '<article class="r-card" data-slug="%s">\n'
+            '        <a class="r-link" href="/recipes/%s/">\n'
+            '          <div class="r-thumb">\n'
+            '            <img src="%s" alt="%s 유튜브 쇼츠 썸네일" width="480" height="360" loading="lazy" decoding="async">\n'
+            '            <span class="r-ep">%s</span>%s\n'
+            '          </div>\n'
+            '          <div class="r-body">\n'
+            '            <span class="r-cat">%s</span>\n'
+            '            <h2 class="r-title">%s</h2>\n'
+            '            <ul class="r-chips">%s</ul>\n'
+            '          </div>\n'
+            '        </a>\n'
+            '      </article>'
+        ) % (esc(slug), slug, THUMB % it['youtube_id'], esc(title), ep_label,
+             kind_badge, esc(it['category']), esc(title), chips)
+    ck = CAT_KEY.get(it['category'], 'bowl')
+    icon = CAT_ICON.get(it['category'], '🍲')
+    band_lbl = band_label(band_of(it['cost_krw']))
+    role = it.get('role') or it['category']
+    tags = it.get('main_tags') or []
+    chip_items = ''.join('<li>%s</li>' % esc(t) for t in tags[:3])
+    chip_items += '<li class="kcal">%s kcal</li>' % num_text(it['kcal'])
+    return (
+        '<article class="r-card r-card-novid" data-slug="%s">\n'
+        '        <a class="r-link" href="/recipes/%s/">\n'
+        '          <div class="r-thumb r-art art-%s">\n'
+        '            <span class="r-art-ico" aria-hidden="true">%s</span>\n'
+        '            <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">\n'
+        '            <span class="r-art-cat">%s %s</span>\n'
+        '            <span class="r-art-cost">%s</span>\n'
+        '            <span class="r-art-time">⏱ %s</span>\n'
+        '          </div>\n'
+        '          <div class="r-body">\n'
+        '            <span class="r-cat">%s</span>\n'
+        '            <h2 class="r-title">%s</h2>\n'
+        '            <ul class="r-chips">%s</ul>\n'
+        '            <span class="r-soon">🎬 영상 준비 중</span>\n'
+        '          </div>\n'
+        '        </a>\n'
+        '      </article>'
+    ) % (esc(slug), slug, ck, icon, icon, esc(role), esc(band_lbl), esc(it['time_chip']),
+         esc(it['category']), esc(title), chip_items)
+
+
 LIST_JS = r'''<script>
 (function () {
+  var INDEX_URL = '/recipes/recipes_index.json';
+  var PAGE = 36;
+  var BAND_LABEL = {};
+  var CAT_ICON = {'덮밥·한그릇': '🍚', '국·찜·반찬': '🥘', '간편식·소스': '🥪', '먹거리 정보': '💡'};
+  var CAT_KEY = {'덮밥·한그릇': 'bowl', '국·찜·반찬': 'side', '간편식·소스': 'quick', '먹거리 정보': 'info'};
+  var state = { cat: 'all', price: 'all', ing: '', q: '', shown: PAGE };
+  var ALL = null;
+
   var input = document.getElementById('recipeSearch');
   var clearBtn = document.getElementById('searchClear');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.cat-chip'));
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.r-card'));
+  var catChips = Array.prototype.slice.call(document.querySelectorAll('#catTabs .cat-chip'));
+  var priceChips = Array.prototype.slice.call(document.querySelectorAll('#priceChips .cat-chip'));
+  var ingChips = Array.prototype.slice.call(document.querySelectorAll('#ingChips .cat-chip'));
+  var grid = document.getElementById('recipeGrid');
   var countEl = document.getElementById('resultCount');
+  var videoCountEl = document.getElementById('videoCount');
+  var shownEl = document.getElementById('shownText');
+  var moreBtn = document.getElementById('moreBtn');
   var emptyEl = document.getElementById('emptyState');
   var emptyReset = document.getElementById('emptyReset');
-  var cat = 'all';
-  function norm(s) { return (s || '').toLowerCase().replace(/\s+/g, ''); }
-  function apply() {
-    var q = norm(input.value);
-    var shown = 0;
-    cards.forEach(function (c) {
-      var okCat = cat === 'all' || c.getAttribute('data-cat') === cat;
-      var okQ = !q || norm(c.getAttribute('data-search')).indexOf(q) >= 0;
-      var on = okCat && okQ;
-      c.hidden = !on;
-      if (on) shown++;
-    });
-    countEl.textContent = String(shown);
-    emptyEl.classList.toggle('show', shown === 0);
-    clearBtn.classList.toggle('show', input.value.length > 0);
+
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  input.addEventListener('input', apply);
-  clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
-  chips.forEach(function (ch) {
-    ch.addEventListener('click', function () {
-      cat = ch.getAttribute('data-cat') || 'all';
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === ch ? 'true' : 'false'); });
-      apply();
+  function comma(n) { return Number(n).toLocaleString('ko-KR'); }
+  function numText(v) {
+    if (v == null) return '';
+    var f = Number(v);
+    if (f === Math.floor(f)) return String(f);
+    return String(Math.round(f * 10) / 10);
+  }
+
+  function cardHtml(it) {
+    var href = '/recipes/' + it.slug + '/';
+    if (it.hasVideo && it.youtubeId) {
+      var epLabel = it.ep ? ('#' + (it.ep < 10 ? '0' + it.ep : it.ep)) : '🎬';
+      var kindBadge = it.kind === 'info' ? '<span class="r-kind">정보</span>' : '';
+      var chips;
+      if (it.kind === 'info') {
+        chips = '<li>' + esc(it.meta || '먹거리 정보') + '</li>';
+      } else {
+        chips = '<li>' + esc(it.timeText || ('약 ' + it.time + '분')) + '</li>' +
+                '<li>' + esc(it.priceText || ('약 ' + comma(it.price) + '원')) + '</li>' +
+                (it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '') +
+                (it.protein != null ? '<li>단백질 ' + esc(numText(it.protein)) + ' g</li>' : '');
+      }
+      return '<article class="r-card" data-slug="' + esc(it.slug) + '">' +
+        '<a class="r-link" href="' + href + '">' +
+          '<div class="r-thumb">' +
+            '<img src="https://i.ytimg.com/vi/' + esc(it.youtubeId) + '/hqdefault.jpg" alt="' + esc(it.title) + ' 유튜브 쇼츠 썸네일" width="480" height="360" loading="lazy" decoding="async">' +
+            '<span class="r-ep">' + epLabel + '</span>' + kindBadge +
+          '</div>' +
+          '<div class="r-body">' +
+            '<span class="r-cat">' + esc(it.cat) + '</span>' +
+            '<h2 class="r-title">' + esc(it.title) + '</h2>' +
+            '<ul class="r-chips">' + chips + '</ul>' +
+          '</div>' +
+        '</a>' +
+      '</article>';
+    }
+    var icon = CAT_ICON[it.cat] || '🍲';
+    var ck = CAT_KEY[it.cat] || 'bowl';
+    var role = it.role || it.cat;
+    var tags = (it.tags || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var kcalChip = it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '';
+    return '<article class="r-card r-card-novid" data-slug="' + esc(it.slug) + '">' +
+      '<a class="r-link" href="' + href + '">' +
+        '<div class="r-thumb r-art art-' + ck + '">' +
+          '<span class="r-art-ico" aria-hidden="true">' + icon + '</span>' +
+          '<img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">' +
+          '<span class="r-art-cat">' + icon + ' ' + esc(role) + '</span>' +
+          '<span class="r-art-cost">' + esc(BAND_LABEL[it.band] || '') + '</span>' +
+          '<span class="r-art-time">⏱ ' + esc(it.timeText || ('약 ' + it.time + '분')) + '</span>' +
+        '</div>' +
+        '<div class="r-body">' +
+          '<span class="r-cat">' + esc(it.cat) + '</span>' +
+          '<h2 class="r-title">' + esc(it.title) + '</h2>' +
+          '<ul class="r-chips">' + tags + kcalChip + '</ul>' +
+          '<span class="r-soon">🎬 영상 준비 중</span>' +
+        '</div>' +
+      '</a>' +
+    '</article>';
+  }
+
+  function filtered() {
+    var q = norm(state.q);
+    return ALL.filter(function (it) {
+      if (state.cat === 'video') {
+        if (!it.hasVideo) return false;
+      } else if (state.cat !== 'all' && it.cat !== state.cat) {
+        return false;
+      }
+      if (state.price !== 'all') {
+        if (it.kind !== 'recipe' || it.band !== state.price) return false;
+      }
+      if (state.ing) {
+        if (!it.ing || it.ing.indexOf(state.ing) < 0) return false;
+      }
+      if (q) {
+        var blob = norm(it.title + ' ' + it.cat + ' ' + (it.tags || []).join(' '));
+        if (blob.indexOf(q) < 0) return false;
+      }
+      return true;
     });
+  }
+
+  function render() {
+    if (!ALL) return;
+    var list = filtered();
+    var slice = list.slice(0, state.shown);
+    grid.innerHTML = slice.map(cardHtml).join('');
+    if (countEl) countEl.textContent = String(list.length);
+    if (shownEl) shownEl.textContent = list.length ? ('지금 ' + slice.length + '개 표시 중') : '';
+    emptyEl.classList.toggle('show', list.length === 0);
+    var remain = list.length - slice.length;
+    if (remain > 0) {
+      moreBtn.hidden = false;
+      moreBtn.textContent = '더 보기 (남은 ' + remain + '개)';
+    } else {
+      moreBtn.hidden = true;
+    }
+    if (clearBtn) clearBtn.classList.toggle('show', input.value.length > 0);
+  }
+
+  function setPressed(chips, attr, active) {
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute(attr) === active ? 'true' : 'false'); });
+  }
+
+  input.addEventListener('input', function () {
+    state.q = input.value;
+    state.shown = PAGE;
+    render();
+  });
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    state.q = '';
+    state.shown = PAGE;
+    render();
+    input.focus();
+  });
+  catChips.forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      state.cat = ch.getAttribute('data-cat') || 'all';
+      setPressed(catChips, 'data-cat', state.cat);
+      state.shown = PAGE;
+      render();
+    });
+  });
+  priceChips.forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      state.price = ch.getAttribute('data-price') || 'all';
+      setPressed(priceChips, 'data-price', state.price);
+      state.shown = PAGE;
+      render();
+    });
+  });
+  ingChips.forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      var v = ch.getAttribute('data-ing') || '';
+      state.ing = (state.ing === v) ? '' : v;
+      ingChips.forEach(function (c) { c.setAttribute('aria-pressed', (state.ing && c.getAttribute('data-ing') === state.ing) ? 'true' : 'false'); });
+      state.shown = PAGE;
+      render();
+    });
+  });
+  moreBtn.addEventListener('click', function () {
+    state.shown += PAGE;
+    render();
   });
   emptyReset.addEventListener('click', function () {
     input.value = '';
-    cat = 'all';
-    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === 'all' ? 'true' : 'false'); });
-    apply();
+    state = { cat: 'all', price: 'all', ing: '', q: '', shown: PAGE };
+    setPressed(catChips, 'data-cat', 'all');
+    setPressed(priceChips, 'data-price', 'all');
+    ingChips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+    render();
+    input.focus();
   });
-  apply();
+
+  if (window.fetch) {
+    fetch(INDEX_URL, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      BAND_LABEL = {};
+      (data.bands || []).forEach(function (b) { BAND_LABEL[b.key] = b.label; });
+      ALL = data.items || [];
+      if (videoCountEl && data.videos != null) videoCountEl.textContent = String(data.videos);
+      render();
+    }).catch(function () {
+      // 인덱스를 못 불러오면 서버가 그린 첫 36장을 그대로 둔다.
+    });
+  }
 })();
 </script>'''
 
 
-def build_list(doc):
+def build_index_json(bundle):
+    doc = bundle['doc']
+    items = bundle['items']
+    recipes = [i for i in items if i['kind'] == 'recipe']
+    video_n = sum(1 for i in items if i.get('has_video'))
+    out_items = []
+    for it in items:
+        o = {'slug': it['slug'], 'title': it['title'], 'cat': it['category'], 'kind': it['kind']}
+        if it['kind'] == 'recipe':
+            o['price'] = int(it['cost_krw'])
+            o['band'] = band_of(it['cost_krw'])
+            o['priceText'] = it['cost_chip']
+            o['time'] = it.get('time_min')
+            o['timeText'] = it['time_chip']
+            o['kcal'] = it.get('kcal')
+            o['protein'] = it.get('protein_g')
+            if it.get('role'):
+                o['role'] = it['role']
+            # 검색용 태그: 핵심 재료·원재료 이름 + 인기 칩 동의어(달걀→계란 등) — 카드 표시는 앞 3개
+            o['tags'] = unique(list(it.get('search_tags') or []) + list(it.get('chips') or []))[:18]
+            o['ing'] = it.get('chips', [])
+        else:
+            o['meta'] = (it.get('info_meta') or '먹거리 정보').split(' · ')[0]
+        o['hasVideo'] = bool(it.get('has_video'))
+        if it.get('has_video'):
+            o['youtubeId'] = it['youtube_id']
+        if it.get('ep'):
+            o['ep'] = it['ep']
+        if it.get('db_id'):
+            o['dbId'] = it['db_id']
+        out_items.append(o)
+    return {
+        'schema': 'heendungi-recipes-index-v1',
+        'updated_at': doc.get('updated_at', ''),
+        'total': len(items),
+        'recipes': len(recipes),
+        'videos': video_n,
+        'cats': doc.get('categories', ALLOWED_CATS),
+        'bands': [{'key': k, 'label': l} for k, l in BANDS],
+        'popular': [n for n, _ in POPULAR_ING],
+        'items': out_items,
+    }
+
+
+def build_list(bundle):
+    doc = bundle['doc']
     site = doc['site_url'].rstrip('/')
-    items = doc['items']
+    items = bundle['items']
     cats = doc['categories']
     total = len(items)
     recipe_n = sum(1 for i in items if i['kind'] == 'recipe')
     info_n = total - recipe_n
+    video_n = sum(1 for i in items if i.get('has_video'))
     canonical = site + '/recipes/'
-    title = '흰둥이 레시피 백과 — 초간단 레시피 %d편' % total
-    desc = ('유튜브 흰둥이 먹거리정보의 초간단 레시피 %d편을 한곳에. 재료·계량·만드는 법·예상 재료비와 영양을 '
-            '영상과 함께 확인하고, 식단 계산기로 7일 식단까지 짜 보세요. (요리 %d편 + 먹거리 정보 %d편)' % (total, recipe_n, info_n))
+    title = '흰둥이 레시피 백과 — 초간단 레시피 %d편' % recipe_n
+    desc = ('유튜브 흰둥이 먹거리정보의 초간단 레시피와 식단 DB 알짜 레시피 %d편을 한곳에. 재료·계량·만드는 법·'
+            '예상 재료비와 영양을 확인하고, 식단 계산기로 7일 식단까지 짜 보세요. (요리 %d편 + 먹거리 정보 %d편 · 영상 공개 %d편)'
+            % (recipe_n, recipe_n, info_n, video_n))
     jsonlds = [{
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -720,8 +1422,8 @@ def build_list(doc):
             '@type': 'ItemList',
             'numberOfItems': total,
             'itemListElement': [
-                {'@type': 'ListItem', 'position': it['ep'], 'name': it['title'], 'url': '%s/recipes/%s/' % (site, it['slug'])}
-                for it in items
+                {'@type': 'ListItem', 'position': i + 1, 'name': it['title'], 'url': '%s/recipes/%s/' % (site, it['slug'])}
+                for i, it in enumerate(items)
             ],
         },
     }]
@@ -740,9 +1442,9 @@ def build_list(doc):
     out.append('')
     out.append('  <main>')
     out.append('    <div class="page-hero">')
-    out.append('      <span class="badge">🍲 유튜브 영상 연동 · %d편</span>' % total)
+    out.append('      <span class="badge">🍲 초간단 레시피 %d편 · 영상 공개 %d편</span>' % (recipe_n, video_n))
     out.append('      <h1>한 그릇 뚝딱,<br>흰둥이 레시피 백과</h1>')
-    out.append('      <p class="hero-sub">영상으로 본 그 레시피, 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 %d편 + 먹거리 정보 %d편.</p>' % (recipe_n, info_n))
+    out.append('      <p class="hero-sub">영상으로 본 레시피부터 식단 DB의 알짜 레시피까지 — 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 %d편 + 먹거리 정보 %d편, 영상은 차근차근 늘어나요.</p>' % (recipe_n, info_n))
     out.append('      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a></div>')
     out.append('    </div>')
     out.append('')
@@ -752,45 +1454,41 @@ def build_list(doc):
     out.append('        <input class="search-input" id="recipeSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="메뉴·재료로 찾기 (예: 두부)" aria-label="레시피 검색 (메뉴 이름·재료)">')
     out.append('        <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">✕</button>')
     out.append('      </div>')
-    out.append('      <div class="cat-chips" role="group" aria-label="카테고리">')
+    out.append('      <div class="chip-row" id="catTabs" role="group" aria-label="종류">')
     out.append('        <button class="cat-chip" type="button" data-cat="all" aria-pressed="true">전체 <span class="n">%d</span></button>' % total)
+    out.append('        <button class="cat-chip" type="button" data-cat="video" aria-pressed="false">🎬 영상 있음 <span class="n">%d</span></button>' % video_n)
     for c in cats:
         n = sum(1 for i in items if i['category'] == c)
         out.append('        <button class="cat-chip" type="button" data-cat="%s" aria-pressed="false">%s <span class="n">%d</span></button>' % (esc(c), esc(c), n))
     out.append('      </div>')
+    out.append('      <div class="chip-row" id="priceChips" role="group" aria-label="1인분 예상 재료비">')
+    out.append('        <span class="chip-label" aria-hidden="true">금액</span>')
+    out.append('        <button class="cat-chip price-chip" type="button" data-price="all" aria-pressed="true">전체</button>')
+    for key, label in BANDS:
+        n = sum(1 for i in items if i['kind'] == 'recipe' and band_of(i['cost_krw']) == key)
+        out.append('        <button class="cat-chip price-chip" type="button" data-price="%s" aria-pressed="false">%s <span class="n">%d</span></button>' % (key, esc(label), n))
+    out.append('      </div>')
+    out.append('      <div class="chip-row" id="ingChips" role="group" aria-label="주재료">')
+    out.append('        <span class="chip-label" aria-hidden="true">재료</span>')
+    for name, _tokens in POPULAR_ING:
+        out.append('        <button class="cat-chip ing-chip" type="button" data-ing="%s" aria-pressed="false">%s</button>' % (esc(name), esc(name)))
+    out.append('      </div>')
     out.append('    </section>')
     out.append('')
-    out.append('    <div class="result-line"><span>총 <b id="resultCount">%d</b>편</span><span>#01 → #%02d 순서</span></div>' % (total, total))
+    out.append('    <div class="result-line">')
+    out.append('      <span>총 <b id="resultCount">%d</b>개 레시피 · 영상 공개 <b id="videoCount">%d</b>편</span>' % (total, video_n))
+    out.append('      <span class="shown" id="shownText">지금 %d개 표시 중</span>' % min(LIST_PAGE_SIZE, total))
+    out.append('    </div>')
     out.append('')
     out.append('    <section class="grid" id="recipeGrid" aria-label="레시피 목록">')
-    for it in items:
-        search_blob = ' '.join([it['title'], it['category'], it.get('summary', '')] + list(it.get('keywords', [])) + [it['slug']]).lower()
-        if it['kind'] == 'recipe':
-            chips = ['<li>%s</li>' % esc(it['time_chip']),
-                     '<li>%s</li>' % esc(it['cost_chip']),
-                     '<li class="kcal">%s kcal</li>' % num_text(it['kcal']),
-                     '<li>단백질 %s g</li>' % num_text(it['protein_g'])]
-            kind_badge = ''
-        else:
-            chips = ['<li>%s</li>' % esc(it.get('info_meta', '먹거리 정보').split(' · ')[0])]
-            kind_badge = '<span class="r-kind">정보</span>'
-        alt = '%s 유튜브 쇼츠 썸네일' % it['title']
-        out.append('      <article class="r-card" data-cat="%s" data-search="%s">' % (esc(it['category']), esc(search_blob)))
-        out.append('        <a class="r-link" href="/recipes/%s/">' % it['slug'])
-        out.append('          <div class="r-thumb">')
-        out.append('            <img src="%s" alt="%s" width="480" height="360" loading="lazy" decoding="async">' % (THUMB % it['youtube_id'], esc(alt)))
-        out.append('            <span class="r-ep">#%02d</span>' % it['ep'])
-        if kind_badge:
-            out.append('            ' + kind_badge)
-        out.append('          </div>')
-        out.append('          <div class="r-body">')
-        out.append('            <span class="r-cat">%s</span>' % esc(it['category']))
-        out.append('            <h2 class="r-title">%s</h2>' % esc(it['title']))
-        out.append('            <ul class="r-chips">%s</ul>' % ''.join(chips))
-        out.append('          </div>')
-        out.append('        </a>')
-        out.append('      </article>')
+    for it in items[:LIST_PAGE_SIZE]:
+        out.append('      ' + card_html(it))
     out.append('    </section>')
+    out.append('')
+    remain = total - LIST_PAGE_SIZE
+    out.append('    <div class="more-wrap">')
+    out.append('      <button class="more-btn" id="moreBtn" type="button"%s>더 보기 (남은 %d개)</button>' % ('' if remain > 0 else ' hidden', max(0, remain)))
+    out.append('    </div>')
     out.append('')
     out.append('    <div class="empty" id="emptyState" role="status" aria-live="polite">')
     out.append('      검색 결과가 없어요.<br>다른 재료 이름이나 카테고리로 찾아보세요.')
@@ -805,7 +1503,8 @@ def build_list(doc):
     return '\n'.join(out) + '\n'
 
 
-def build_sitemap(doc):
+def build_sitemap(bundle):
+    doc = bundle['doc']
     site = doc['site_url'].rstrip('/')
     lastmod = doc.get('updated_at', '')
     urls = [
@@ -813,7 +1512,7 @@ def build_sitemap(doc):
         (site + '/privacy', lastmod, '0.3', 'yearly'),
         (site + '/recipes/', lastmod, '0.9', 'weekly'),
     ]
-    for it in doc['items']:
+    for it in bundle['items']:
         urls.append(('%s/recipes/%s/' % (site, it['slug']), lastmod, '0.8', 'monthly'))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, lm, pr, cf in urls:
@@ -827,53 +1526,61 @@ def build_sitemap(doc):
     return '\n'.join(lines) + '\n'
 
 
-def build(doc, quiet=False):
-    items = doc['items']
+def build(bundle, quiet=False):
+    doc = bundle['doc']
+    items = bundle['items']
+    recipes = [i for i in items if i['kind'] == 'recipe']
     os.makedirs(RECIPES_DIR, exist_ok=True)
-    written = []
     css_path = os.path.join(RECIPES_DIR, 'recipes.css')
     with open(css_path, 'w', encoding='utf-8') as f:
         f.write(CSS)
-    written.append(css_path)
-
     list_path = os.path.join(RECIPES_DIR, 'index.html')
     with open(list_path, 'w', encoding='utf-8') as f:
-        f.write(build_list(doc))
-    written.append(list_path)
-
+        f.write(build_list(bundle))
+    idx_obj = build_index_json(bundle)
+    with open(INDEX_JSON_PATH, 'w', encoding='utf-8') as f:
+        json.dump(idx_obj, f, ensure_ascii=False, separators=(',', ':'))
     for it in items:
         d = os.path.join(RECIPES_DIR, it['slug'])
         os.makedirs(d, exist_ok=True)
         p = os.path.join(d, 'index.html')
         with open(p, 'w', encoding='utf-8') as f:
-            f.write(build_detail(it, items, doc))
-        written.append(p)
-
+            f.write(build_detail(it, items, doc, related_for(it, recipes)))
     with open(SITEMAP_PATH, 'w', encoding='utf-8') as f:
-        f.write(build_sitemap(doc))
-    written.append(SITEMAP_PATH)
+        f.write(build_sitemap(bundle))
     if not quiet:
-        for p in written:
-            print('wrote %-70s %7d B' % (os.path.relpath(p, REPO), os.path.getsize(p)))
-        print('총 %d개 HTML (%d편 상세 + 목록 1) · sitemap %d URL' % (len(items) + 1, len(items), 3 + len(items)))
-    return written
+        print('recipes/index.html          %8d B' % os.path.getsize(list_path))
+        print('recipes/recipes.css         %8d B' % os.path.getsize(css_path))
+        print('recipes/recipes_index.json  %8d B' % os.path.getsize(INDEX_JSON_PATH))
+        print('sitemap.xml                 %8d B' % os.path.getsize(SITEMAP_PATH))
+        print('상세 HTML %d편 (기존 22 + 신규 %d)' % (len(items), len(items) - 22))
+        print('총 HTML %d개 (목록 1 + 상세 %d) · sitemap %d URL' % (len(items) + 1, len(items), 3 + len(items)))
 
 
 def main():
     ap = argparse.ArgumentParser(description='흰둥이 레시피 백과 /recipes/ 정적 페이지 생성')
     ap.add_argument('--check', action='store_true', help='생성하지 않고 데이터 검증만')
     args = ap.parse_args()
-    doc = load_data()
-    errs = validate(doc)
+    bundle = load_all()
+    errs = validate_all(bundle) + validate_items(bundle)
     if errs:
         print('데이터 검증 실패 %d건:' % len(errs))
-        for e in errs:
+        for e in errs[:60]:
             print('  -', e)
         sys.exit(1)
-    print('데이터 검증 OK · %d편 (%s)' % (len(doc['items']), ', '.join('%s %d' % (c, sum(1 for i in doc['items'] if i['category'] == c)) for c in doc['categories'])))
+    items = bundle['items']
+    recipes = [i for i in items if i['kind'] == 'recipe']
+    info = [i for i in items if i['kind'] == 'info']
+    videos = [i for i in items if i.get('has_video')]
+    print('데이터 검증 OK · 전체 %d편 (요리 %d + 정보 %d) · 영상 %d편 · 영상 준비 중 %d편' % (
+        len(items), len(recipes), len(info), len(videos), len(items) - len(videos)))
+    for c in ALLOWED_CATS:
+        print('  · %s %d' % (c, sum(1 for i in items if i['category'] == c)))
+    for k, label in BANDS:
+        print('  · %s %d' % (label, sum(1 for i in recipes if band_of(i['cost_krw']) == k)))
     if args.check:
         return
-    build(doc)
+    build(bundle)
 
 
 if __name__ == '__main__':

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""흰둥이 초간단 식단 — /recipes/ 레시피 백과 (1단계 22편) 검증 스크립트.
+"""흰둥이 초간단 식단 — /recipes/ 레시피 백과 (v6.1 main 549 확장) 검증 스크립트.
 
 검사 항목
-  1) 생성 파일 23개 HTML + recipes.css + sitemap.xml 존재
-  2) 목록 /recipes/ : 헤더·검색·카테고리 칩 5개·카드 22장·썸네일(hqdefault·lazy)·안내문·privacy 링크·CTA
-  3) 상세 22편 : 브레드크럼 · youtube-nocookie 임베드(9:16) · YouTube 열기 · 재료/단계 수 · 안전 안내
-                 · canonical/OG/description · 이전/다음 · JSON-LD Recipe(요리 20편만) · 정보형 2편 구성
-  4) 금지/정직 표기 : 삭제된 구 17편 ID(XRedYfcZoEs)·배달 12,000원·쿠팡 링크 없음
-  5) sitemap.xml 25 URL · robots.txt · _redirects(/recipes 301) · sw.js(프리캐시·오프라인 폴백) · index.html 진입 링크
-  6) --live : https://heendungi-meal.pages.dev 라이브 HTTP 200 · 본문 · /recipes → /recipes/ 이동 · 썸네일 200
+  1) 데이터: recipes_featured.json(22편) + recipes_catalog.json(알짜 main 549) + recipes_youtube_map.json
+     → 전체 553편(요리 551 + 먹거리 정보 2) · 영상 22 · 영상 준비 중 531 · 중복 0
+  2) 파일: 목록 1 + 상세 553 = HTML 554개, recipes_index.json(경량 인덱스), recipes.css, sitemap.xml
+  3) 목록 /recipes/ : 검색·종류 탭(전체/🎬 영상 있음/4 카테고리)·금액 칩 5·주재료 칩 10·첫 36장·더 보기·인덱스 fetch
+  4) 상세 553편: 기존 ep01~ep22 URL 100% 보존(유튜브 임베드·썸네일·#NN),
+                 신규 hd-### 531편(영상 준비 중 안내·가짜 썸네일/iframe 없음),
+                 JSON-LD Recipe(요리 551편) · BreadcrumbList · 관련 레시피 4개 · 이전/다음
+  5) 금지/정직 표기: 삭제된 구 17편 ID·배달 12,000원·쿠팡 링크 없음, 모든 요리 페이지에 (추정)
+  6) sitemap 556 URL · robots · _redirects · sw.js(프리캐시는 목록·CSS·인덱스만) · _headers · 앱 v2.8.1 유지
+  7) --live: 라이브 HTTP 200 · /recipes/ · recipes_index.json 200 · 샘플 12편 이상 · 썸네일 22/22 200 · sitemap
 
 사용법: python3 scripts/verify_recipes.py [--live]
 """
@@ -26,11 +29,14 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import build_recipes as B  # noqa: E402
 
-DATA_PATH = os.path.join(REPO, 'data', 'recipes_featured.json')
 RECIPES_DIR = os.path.join(REPO, 'recipes')
+INDEX_HTML = os.path.join(RECIPES_DIR, 'index.html')
+INDEX_JSON = os.path.join(RECIPES_DIR, 'recipes_index.json')
+CSS_PATH = os.path.join(RECIPES_DIR, 'recipes.css')
 SITEMAP_PATH = os.path.join(REPO, 'sitemap.xml')
-INDEX_PATH = os.path.join(REPO, 'index.html')
+APP_INDEX = os.path.join(REPO, 'index.html')
 SW_PATH = os.path.join(REPO, 'sw.js')
+HEADERS_PATH = os.path.join(REPO, '_headers')
 REDIRECTS_PATH = os.path.join(REPO, '_redirects')
 ROBOTS_PATH = os.path.join(REPO, 'robots.txt')
 BASE = 'https://heendungi-meal.pages.dev'
@@ -74,210 +80,375 @@ def fetch(url, follow=True, timeout=30):
         return e.code, dict(e.headers), e.read().decode('utf-8', 'replace')
 
 
-def local_checks(doc):
-    items = doc['items']
+def local_checks(bundle):
+    doc = bundle['doc']
+    items = bundle['items']
     recipes = [i for i in items if i['kind'] == 'recipe']
     infos = [i for i in items if i['kind'] == 'info']
+    videos = [i for i in items if i.get('has_video')]
+    news = [i for i in items if i.get('ep') is None]
     site = doc['site_url'].rstrip('/')
+    cat_items = bundle['catalog'].get('items') or []
+    featured_db = set(i.get('db_id') for i in doc['items'] if i.get('db_id'))
 
     print('== 1) 데이터 · 생성 파일 ==')
-    errs = B.validate(doc)
-    check(not errs, 'data/recipes_featured.json 검증 (%s)' % ('오류 없음' if not errs else '; '.join(errs)))
-    check(len(items) == 22 and len(recipes) == 20 and len(infos) == 2,
-          '22편 = 요리 20 + 정보 2 (실제 %d = %d + %d)' % (len(items), len(recipes), len(infos)))
+    errs = B.validate_all(bundle)
+    check(not errs, '기본 데이터 검증 (%s)' % ('오류 없음' if not errs else '; '.join(errs[:5])))
+    errs = B.validate_items(bundle)
+    check(not errs, '전체 553항목 검증 (%s)' % ('오류 없음' if not errs else '; '.join(errs[:5])))
+    check(len(cat_items) == 549 and (bundle['catalog'].get('source') or {}).get('main') == 549,
+          'v6.1-unified 알짜 main 549건 로드 (%d)' % len(cat_items))
+    matched = [c['db_id'] for c in cat_items if c['db_id'] in featured_db]
+    new_cat = [c for c in cat_items if c['db_id'] not in featured_db]
+    check(len(matched) == 18 and len(new_cat) == 531,
+          '중복 통합 18건 + 신규 531건 (실제 %d + %d)' % (len(matched), len(new_cat)))
+    check(len(doc['items']) == 22 and len(recipes) == 551 and len(infos) == 2 and len(items) == 553,
+          '전체 553편 = 요리 551 + 먹거리 정보 2 (기존 22편 + 신규 531편)')
+    check(len(videos) == 22 and len(news) == 531,
+          '영상 있음 22편 · 영상 준비 중 531편 (실제 %d · %d)' % (len(videos), len(news)))
+    check(all(i['slug'].startswith('ep%02d-' % i['ep']) for i in doc['items']),
+          '기존 ep01~ep22 slug 100% 보존')
+    check(all(B.HD_SLUG_RE.match(i['slug']) for i in news),
+          '신규 slug 는 hd-### ASCII 소문자 형식')
 
-    htmls = [os.path.join(RECIPES_DIR, 'index.html')] + [os.path.join(RECIPES_DIR, it['slug'], 'index.html') for it in items]
-    htmls += [os.path.join(RECIPES_DIR, 'recipes.css'), SITEMAP_PATH]
+    htmls = [INDEX_HTML] + [os.path.join(RECIPES_DIR, it['slug'], 'index.html') for it in items]
     missing = [os.path.relpath(p, REPO) for p in htmls if not os.path.isfile(p)]
-    check(not missing, '파일 %d개 존재 (누락: %s)' % (len(htmls), missing or '없음'))
+    check(not missing, '상세 HTML %d개 + 목록 1개 존재 (누락: %s)' % (len(items), missing[:3] or '없음'))
     n_html = sum(1 for p in htmls if p.endswith('.html'))
-    check(n_html == 23, 'HTML 파일 23개 (목록 1 + 상세 22) — 실제 %d' % n_html)
+    check(n_html == 554, 'HTML 파일 554개 (목록 1 + 상세 553) — 실제 %d' % n_html)
+    dirs = sorted(d for d in os.listdir(RECIPES_DIR) if os.path.isdir(os.path.join(RECIPES_DIR, d)))
+    check(len(dirs) == 553 and set(dirs) == set(i['slug'] for i in items),
+          'recipes/ 폴더 = 상세 553편과 정확히 일치 (%d개)' % len(dirs))
+    for p, name in ((INDEX_JSON, 'recipes_index.json'), (CSS_PATH, 'recipes.css'), (SITEMAP_PATH, 'sitemap.xml')):
+        check(os.path.isfile(p), '%s 존재 (%s B)' % (name, format(os.path.getsize(p), ',') if os.path.isfile(p) else '-'))
+    check(os.path.getsize(INDEX_JSON) < 300 * 1024, 'recipes_index.json 경량 (%d KB < 300 KB)' % (os.path.getsize(INDEX_JSON) // 1024))
+    # 사이트 파일 수·크기 (Cloudflare Pages 무료 20,000파일·25MB 안전)
+    total_files = 0
+    max_size = 0
+    for root, dnames, fnames in os.walk(REPO):
+        if '.git' in dnames:
+            dnames.remove('.git')
+        for fn in fnames:
+            total_files += 1
+            max_size = max(max_size, os.path.getsize(os.path.join(root, fn)))
+    check(total_files < 20000 and max_size < 25 * 1024 * 1024,
+          '배포 파일 %d개 · 최대 파일 %.1f KB (Pages 한도 20,000개·25MB 이내)' % (total_files, max_size / 1024.0))
 
-    print('== 2) 목록 /recipes/index.html ==')
-    lst = read(os.path.join(RECIPES_DIR, 'index.html'))
-    check('흰둥이 레시피 백과' in lst, '헤더: 흰둥이 레시피 백과')
+    print('== 2) recipes_index.json ==')
+    idx = json.loads(read(INDEX_JSON))
+    check(idx.get('total') == 553 and idx.get('recipes') == 551 and idx.get('videos') == 22,
+          '인덱스 total 553 · recipes 551 · videos 22')
+    check(len(idx.get('items') or []) == 553, '인덱스 items 553개')
+    check([x['slug'] for x in idx['items']] == [i['slug'] for i in items], '인덱스 순서 = 생성 목록 순서')
+    ok = True
+    for x in idx['items']:
+        for k in ('slug', 'title', 'cat', 'kind', 'hasVideo'):
+            if k not in x:
+                ok = False
+        if x['kind'] == 'recipe':
+            for k in ('price', 'band', 'time', 'kcal', 'protein', 'tags', 'ing'):
+                if k not in x:
+                    ok = False
+        if x['hasVideo'] and not x.get('youtubeId'):
+            ok = False
+        if (not x['hasVideo']) and x.get('youtubeId'):
+            ok = False
+    check(ok, '인덱스 항목 필수 키(가격·밴드·시간·kcal·단백질·태그·hasVideo·youtubeId) 완비')
+    check(sum(1 for x in idx['items'] if x['hasVideo']) == 22 and
+          sum(1 for x in idx['items'] if x.get('youtubeId')) == 22,
+          '인덱스 영상 보유 22편 · youtubeId 22개')
+    check(all(x['ing'] for x in idx['items'] if x['slug'] in ('ep01-egg-rice', 'hd-013', 'hd-700')),
+          '인기 재료 칩 매칭 데이터 포함')
+
+    print('== 3) 목록 /recipes/index.html ==')
+    lst = read(INDEX_HTML)
+    check('<title>흰둥이 레시피 백과 — 초간단 레시피 551편</title>' in lst, '제목: 초간단 레시피 551편')
+    check('<link rel="canonical" href="%s/recipes/">' % site in lst, 'canonical /recipes/')
     check('<img class="brand-avatar" src="/assets/heendungi_apron.webp"' in lst, '헤더: 흰둥이 아바타')
     check('class="back-btn" href="/">← 식단 계산기</a>' in lst, '헤더: ← 식단 계산기 (/ 링크)')
-    check('id="recipeSearch"' in lst and 'type="search"' in lst, '검색 입력창 존재')
-    chip_cats = re.findall(r'class="cat-chip" type="button" data-cat="([^"]+)"', lst)
-    check(chip_cats == ['all'] + doc['categories'], '카테고리 칩 5종: %s' % ', '.join(chip_cats))
-    cards = re.findall(r'<article class="r-card" data-cat="([^"]+)"', lst)
-    check(len(cards) == 22, '카드 22장 (실제 %d)' % len(cards))
-    for it in items:
-        ok = ('href="/recipes/%s/"' % it['slug']) in lst
-        ok_img = ('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst
-        if not (ok and ok_img):
-            check(False, '카드/썸네일 누락: %s' % it['slug'])
-    check(all(('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst for it in items),
-          '카드 썸네일 22개 = https://i.ytimg.com/vi/<ID>/hqdefault.jpg')
-    check(lst.count('loading="lazy" decoding="async"') == 22, '썸네일 22개 모두 loading="lazy"')
-    check(lst.count('class="r-chips"') == 22, '카드마다 핵심 수치 chips')
-    check(('약 %s원' % format(recipes[2]['cost_krw'], ',')) in lst, '카드 재료비 표기 예: 약 %s원' % format(recipes[2]['cost_krw'], ','))
-    check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내 문구')
+    check('id="recipeSearch"' in lst and 'type="search"' in lst and 'id="searchClear"' in lst, '검색창 + 지우기 버튼')
+    tabs = re.findall(r'<button class="cat-chip" type="button" data-cat="([^"]+)"', lst)
+    check(tabs == ['all', 'video'] + doc['categories'], '종류 탭 6종: %s' % ', '.join(tabs))
+    check('🎬 영상 있음 <span class="n">22</span>' in lst, '🎬 영상 있음(22) 탭')
+    price_chips = re.findall(r'class="cat-chip price-chip" type="button" data-price="([^"]+)"', lst)
+    check(price_chips == ['all', 'p1', 'p2', 'p3', 'p4'], '금액 칩 5종: %s' % ', '.join(price_chips))
+    for lbl in ('~2,000원', '2,000~3,500원', '3,500~5,000원', '5,000원+'):
+        check(lbl in lst, '금액 칩 라벨: ' + lbl)
+    ing_chips = re.findall(r'class="cat-chip ing-chip" type="button" data-ing="([^"]+)"', lst)
+    check(ing_chips == ['계란', '두부', '닭', '돼지', '김치', '애호박', '참치', '버섯', '해산물', '소고기'],
+          '인기 주재료 칩 10종: %s' % ', '.join(ing_chips))
+    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">22</b>편' in lst,
+          '카운트 표시: 총 553개 레시피 · 영상 공개 22편')
+    grid_html = lst[lst.find('<section class="grid" id="recipeGrid"'):lst.find('<div class="more-wrap">')]
+    cards = re.findall(r'<article class="r-card( r-card-novid)?" data-slug="([^"]+)"', grid_html)
+    check(len(cards) == 36, '첫 화면 카드 36장만 서버 렌더 (실제 %d)' % len(cards))
+    check(sum(1 for nv, _ in cards if nv) == 14 and sum(1 for nv, _ in cards if not nv) == 22,
+          '첫 36장 = 영상 22 + 영상 없는 카드 14')
+    check([s for nv, s in cards][:22] == [i['slug'] for i in doc['items']],
+          '영상 22편이 기본 우선 정렬(ep01→ep22)')
+    check(all(('href="/recipes/%s/"' % s) in grid_html for _, s in cards), '첫 36장 링크 href 정상')
+    check(all(('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst for it in doc['items']),
+          '영상 22편 실제 유튜브 썸네일 22/22')
+    check(lst.count('loading="lazy" decoding="async"') >= 22, '썸네일 lazy 로딩')
+    check(lst.count('🎬 영상 준비 중') >= 14, '영상 없는 카드에 영상 준비 중 표시')
+    check('id="moreBtn"' in lst and '더 보기 (남은 517개)' in lst, '더 보기 버튼 (남은 517개)')
+    check("var INDEX_URL = '/recipes/recipes_index.json';" in lst and 'fetch(INDEX_URL' in lst,
+          '목록 JS가 recipes_index.json 을 불러와 전체 553건 필터')
+    check("state.cat === 'video'" in lst and 'state.price' in lst and 'state.ing' in lst, 'JS 필터: 영상 탭·금액·재료')
+    check('grid.innerHTML = slice.map(cardHtml).join' in lst, 'JS 렌더: 36장씩 다시 그리기')
+    check('id="emptyReset"' in lst, '검색 결과 없음 + 초기화 버튼')
+    check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내')
     check('href="/privacy">개인정보처리방침</a>' in lst, '개인정보처리방침(/privacy) 링크')
-    check(lst.count('href="/">7일 식단 자동 계산하기 →</a>') == 2, '상단·하단 CTA 2곳 (7일 식단 자동 계산하기 →)')
-    check('id="recipeSearch"' in lst and 'function apply()' in lst, '검색·필터 인라인 JS 존재')
     lds = ld_blocks(lst)
     check(len(lds) == 1 and lds[0].get('@type') == 'CollectionPage' and '__parse_error__' not in lds[0], '목록 JSON-LD CollectionPage 파싱 OK')
+    if lds and lds[0].get('mainEntity'):
+        check(lds[0]['mainEntity'].get('numberOfItems') == 553 and len(lds[0]['mainEntity'].get('itemListElement', [])) == 553,
+              '목록 JSON-LD ItemList 553개')
 
-    print('== 3) 상세 22편 ==')
-    for idx, it in enumerate(items):
+    print('== 4) 상세 553편 전수 검사 ==')
+    all_slugs = set(i['slug'] for i in items)
+    count_recipe_pages = 0
+    count_soon = 0
+    count_video = 0
+    related_bad = []
+    jsonld_bad = []
+    for idx_i, it in enumerate(items):
         h = read(os.path.join(RECIPES_DIR, it['slug'], 'index.html'))
-        tag = '#%02d %s' % (it['ep'], it['slug'])
+        tag = '%s %s' % ('#%02d' % it['ep'] if it.get('ep') else 'new', it['slug'])
         canon = '%s/recipes/%s/' % (site, it['slug'])
-        # 공통
         if '<link rel="canonical" href="%s">' % canon not in h:
-            check(False, '%s canonical' % tag)
+            jsonld_bad.append(tag + ' canonical')
         if ('<meta property="og:title" content="%s">' % B.esc('%s · 흰둥이 레시피 백과' % it['title'])) not in h:
-            check(False, '%s og:title' % tag)
-        if '<meta property="og:description"' not in h or '<meta name="description"' not in h:
-            check(False, '%s description' % tag)
-        if ('<meta property="og:image" content="https://i.ytimg.com/vi/%s/hqdefault.jpg">' % it['youtube_id']) not in h:
-            check(False, '%s og:image' % tag)
-        if ('src="https://www.youtube-nocookie.com/embed/%s"' % it['youtube_id']) not in h or 'loading="lazy"' not in h:
-            check(False, '%s youtube-nocookie 임베드' % tag)
-        if ('href="https://www.youtube.com/shorts/%s" target="_blank" rel="noopener">▶ YouTube에서 열기</a>' % it['youtube_id']) not in h:
-            check(False, '%s YouTube에서 열기' % tag)
-        if 'class="breadcrumbs"' in h or not ('<nav class="crumbs"' in h and '<a href="/">홈</a>' in h and '<a href="/recipes/">레시피 백과</a>' in h):
-            check(False, '%s 브레드크럼' % tag)
+            jsonld_bad.append(tag + ' og:title')
+        if '<h1>%s</h1>' % B.esc(it['title']) not in h:
+            jsonld_bad.append(tag + ' h1')
+        if '<nav class="crumbs"' not in h or '<a href="/">홈</a>' not in h or '<a href="/recipes/">레시피 백과</a>' not in h:
+            jsonld_bad.append(tag + ' 브레드크럼')
         if 'href="/">7일 식단 자동 계산하기 →</a>' not in h or 'href="/recipes/">전체 레시피 보기</a>' not in h:
-            check(False, '%s 하단 CTA' % tag)
-        # 이전/다음
-        if idx > 0 and ('href="/recipes/%s/"' % items[idx - 1]['slug']) not in h:
-            check(False, '%s 이전 링크' % tag)
-        if idx < len(items) - 1 and ('href="/recipes/%s/"' % items[idx + 1]['slug']) not in h:
-            check(False, '%s 다음 링크' % tag)
-        # JSON-LD
+            jsonld_bad.append(tag + ' 하단 CTA')
+        if it.get('has_video'):
+            count_video += 1
+            yid = it['youtube_id']
+            if ('<iframe src="https://www.youtube-nocookie.com/embed/%s"' % yid) not in h or 'loading="lazy"' not in h:
+                jsonld_bad.append(tag + ' youtube-nocookie 임베드')
+            if ('href="https://www.youtube.com/shorts/%s" target="_blank" rel="noopener">▶ YouTube에서 열기</a>' % yid) not in h:
+                jsonld_bad.append(tag + ' YouTube에서 열기')
+            if ('<meta property="og:image" content="https://i.ytimg.com/vi/%s/hqdefault.jpg">' % yid) not in h:
+                jsonld_bad.append(tag + ' og:image 썸네일')
+            if 'class="soon-box"' in h or '영상 준비 중' in h:
+                jsonld_bad.append(tag + ' 영상 있는데 준비 중 표시')
+            if it.get('ep') and ('<span class="badge ep">#%02d</span>' % it['ep']) not in h:
+                jsonld_bad.append(tag + ' ep 배지')
+        else:
+            count_soon += 1
+            if 'class="soon-box"' not in h or '영상 준비 중' not in h or '유튜브에서 순차 공개' not in h:
+                jsonld_bad.append(tag + ' 영상 준비 중 안내 누락')
+            if 'youtube-nocookie.com' in h or 'youtube.com/shorts/' in h or 'youtube-nocookie' in h:
+                jsonld_bad.append(tag + ' 영상 없는데 임베드/링크')
+            if 'i.ytimg.com' in h:
+                jsonld_bad.append(tag + ' 영상 없는데 유튜브 썸네일')
+            if '<!--' in h and 'iframe' in h:
+                jsonld_bad.append(tag + ' iframe 잔존')
+            if ('<meta property="og:image" content="%s/heendungi.png">' % site) not in h:
+                jsonld_bad.append(tag + ' og:image 기본 이미지')
+        if idx_i > 0 and ('href="/recipes/%s/"' % items[idx_i - 1]['slug']) not in h:
+            jsonld_bad.append(tag + ' 이전 링크')
+        if idx_i < len(items) - 1 and ('href="/recipes/%s/"' % items[idx_i + 1]['slug']) not in h:
+            jsonld_bad.append(tag + ' 다음 링크')
         lds = ld_blocks(h)
-        bad = [x for x in lds if '__parse_error__' in x]
-        if bad:
-            check(False, '%s JSON-LD 파싱 오류' % tag)
+        if any('__parse_error__' in x for x in lds):
+            jsonld_bad.append(tag + ' JSON-LD 파싱 오류')
+            continue
         rec = [x for x in lds if x.get('@type') == 'Recipe']
         bc = [x for x in lds if x.get('@type') == 'BreadcrumbList']
         if not bc or len(bc[0].get('itemListElement', [])) != 3:
-            check(False, '%s BreadcrumbList' % tag)
+            jsonld_bad.append(tag + ' BreadcrumbList')
         if it['kind'] == 'recipe':
+            count_recipe_pages += 1
             if len(rec) != 1:
-                check(False, '%s Recipe JSON-LD 없음' % tag)
+                jsonld_bad.append(tag + ' Recipe JSON-LD 없음')
                 continue
             r = rec[0]
-            ok = (r.get('name') == it['title'] and len(r.get('recipeIngredient', [])) == len(it['ingredients'])
+            img = ('https://i.ytimg.com/vi/%s/hqdefault.jpg' % it['youtube_id']) if it.get('has_video') else (site + '/heendungi.png')
+            ok = (r.get('name') == it['title']
+                  and len(r.get('recipeIngredient', [])) == len(it['ingredients'])
                   and len(r.get('recipeInstructions', [])) == len(it['steps'])
                   and r.get('nutrition', {}).get('calories') == '%s kcal' % B.num_text(it['kcal'])
                   and r.get('nutrition', {}).get('proteinContent') == '%s g' % B.num_text(it['protein_g'])
-                  and r.get('recipeCategory') == it['category'] and r.get('image') == ['https://i.ytimg.com/vi/%s/hqdefault.jpg' % it['youtube_id']]
-                  and r.get('url') == canon and 'totalTime' in r)
+                  and r.get('recipeCategory') == it['category']
+                  and r.get('image') == [img]
+                  and r.get('url') == canon
+                  and r.get('totalTime') == 'PT%dM' % int(it['time_min']))
             if not ok:
-                check(False, '%s Recipe JSON-LD 필드' % tag)
-            # 재료·단계가 HTML 본문에도 그대로
+                jsonld_bad.append(tag + ' Recipe JSON-LD 필드')
             if any(B.esc(x['name']) not in h or B.esc(x['amount']) not in h for x in it['ingredients']):
-                check(False, '%s 재료 본문 누락' % tag)
+                jsonld_bad.append(tag + ' 재료 본문 누락')
             if any(B.esc(s) not in h for s in it['steps']):
-                check(False, '%s 조리 단계 본문 누락' % tag)
+                jsonld_bad.append(tag + ' 조리 단계 본문 누락')
             if any(B.esc(s) not in h for s in it['safety']):
-                check(False, '%s 안전 안내 본문 누락' % tag)
-            if '보관 · 안전 안내' not in h or '재료 · 계량' not in h or '만드는 법' not in h:
-                check(False, '%s 섹션 제목' % tag)
+                jsonld_bad.append(tag + ' 안전 안내 본문 누락')
+            if '재료 · 계량' not in h or '만드는 법' not in h or '보관 · 안전 안내' not in h:
+                jsonld_bad.append(tag + ' 섹션 제목')
+            if it['cost_label'] not in h or '(추정)' not in h:
+                jsonld_bad.append(tag + ' 재료비 (추정) 표기')
+            # 관련 레시피 4개
+            rel = re.findall(r'<a class="rel-item" href="/recipes/([^/]+)/">', h)
+            if len(rel) != 4 or len(set(rel)) != 4 or it['slug'] in rel or any(x not in all_slugs for x in rel):
+                related_bad.append('%s → %s' % (tag, rel))
+            if '함께 보면 좋은 레시피' not in h:
+                related_bad.append(tag + ' 관련 섹션 제목 없음')
         else:
             if rec:
-                check(False, '%s 정보형인데 Recipe JSON-LD가 있음' % tag)
-            if '정보형' not in h or '재료 · 계량' in h or '만드는 법' in h:
-                check(False, '%s 정보형 구성' % tag)
+                jsonld_bad.append(tag + ' 정보형인데 Recipe JSON-LD 있음')
+            if '재료 · 계량' in h or '만드는 법' in h:
+                jsonld_bad.append(tag + ' 정보형 구성 오류')
             for sec in it['info_sections']:
                 if B.esc(sec['heading']) not in h:
-                    check(False, '%s 정보 섹션 %s' % (tag, sec['heading']))
+                    jsonld_bad.append(tag + ' 정보 섹션 ' + sec['heading'])
                 for row in sec['items']:
                     if B.esc(row['title']) not in h or B.esc(row['desc']) not in h:
-                        check(False, '%s 정보 항목 %s' % (tag, row['title']))
+                        jsonld_bad.append(tag + ' 정보 항목 ' + row['title'])
             if any(B.esc(s) not in h for s in it['notes']):
-                check(False, '%s 정보형 안내 문구' % tag)
-    print('  → 22편 개별 항목 검사 완료')
+                jsonld_bad.append(tag + ' 정보형 안내 문구')
+        if len(jsonld_bad) > 12:
+            break
+    check(count_recipe_pages == 551 and count_soon == 531 and count_video == 22,
+          '상세 구성: 요리 551 · 영상 22 · 영상 준비 중 531 (실제 %d · %d · %d)' % (count_recipe_pages, count_video, count_soon))
+    check(not jsonld_bad, '상세 553편 전수 검사 (canonical·임베드·JSON-LD·본문·이전/다음) — %s' % (', '.join(jsonld_bad[:5]) if jsonld_bad else '모두 OK'))
+    check(not related_bad, '관련 레시피 4개(유효 slug·중복 없음) — %s' % (', '.join(related_bad[:5]) if related_bad else '553편 모두 OK'))
 
-    print('== 4) 금지/정직 표기 ==')
-    all_html = '\n'.join(read(p) for p in htmls if p.endswith('.html'))
+    print('== 5) 금지/정직 표기 ==')
+    all_html = '\n'.join(read(p) for p in htmls)
     check('XRedYfcZoEs' not in all_html, '삭제된 구 17편 ID(XRedYfcZoEs) 미사용')
     check('배달 12,000원' not in all_html and '배달 12000원' not in all_html, '배달 가격 특정 숫자(12,000원) 미표기')
     check('link.coupang' not in all_html and 'coupang.com' not in all_html, '쿠팡 URL 미삽입')
-    check(all_html.count('(추정)') >= 20, '재료비 (추정) 표기')
-    css = read(os.path.join(RECIPES_DIR, 'recipes.css'))
+    check(all_html.count('(추정)') >= 551, '재료비 (추정) 표기 %d회' % all_html.count('(추정)'))
+    soon_pages = 0
+    for it in news:
+        if '영상 준비 중' in read(os.path.join(RECIPES_DIR, it['slug'], 'index.html')):
+            soon_pages += 1
+    check(soon_pages == 531, '영상 준비 중 문구가 531편 모두에 표시 (실제 %d)' % soon_pages)
+    css = read(CSS_PATH)
     check('aspect-ratio: 9 / 16' in css, '임베드 9:16 반응형 컨테이너 CSS')
     check('repeat(2, minmax(0, 1fr))' in css and 'repeat(3, minmax(0, 1fr))' in css and 'repeat(4, minmax(0, 1fr))' in css, '카드 그리드 2·3·4열 CSS')
-    check('overflow-x' in css or 'min-width: 0' in css, '가로 넘침 방지 CSS')
+    check('overflow-x: auto' in css and 'min-width: 0' in css, '칩 가로 스크롤 + 가로 넘침 방지 CSS')
+    for cls in ('.chip-row', '.r-art', '.r-card-novid', '.r-soon', '.more-btn', '.soon-box', '.rel-grid'):
+        check(cls in css, 'CSS 클래스 ' + cls)
 
-    print('== 5) sitemap · robots · _redirects · sw.js · index.html ==')
+    print('== 6) sitemap · robots · _redirects · sw.js · _headers · 앱 유지 ==')
     tree = ET.parse(SITEMAP_PATH)
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     locs = [el.text for el in tree.getroot().findall('s:url/s:loc', ns)]
     want = [site + '/', site + '/privacy', site + '/recipes/'] + ['%s/recipes/%s/' % (site, it['slug']) for it in items]
-    check(locs == want, 'sitemap URL %d개 = 홈+privacy+/recipes/+상세 22' % len(locs))
+    check(locs == want and len(locs) == 556, 'sitemap URL %d개 = 홈+privacy+/recipes/+상세 553' % len(locs))
     check(os.path.isfile(ROBOTS_PATH) and 'Sitemap: %s/sitemap.xml' % site in read(ROBOTS_PATH), 'robots.txt + Sitemap 줄')
     rd = read(REDIRECTS_PATH)
     check('/privacy.html /privacy 200' in rd, '_redirects 기존 privacy 리라이트 유지')
     check('/recipes /recipes/ 301' in rd, '_redirects /recipes → /recipes/ 301')
     sw = read(SW_PATH)
-    check("'./recipes/index.html'" in sw and "'./recipes/recipes.css'" in sw, 'sw.js 프리캐시에 ./recipes/index.html · recipes.css')
-    check("CACHE_NAME = 'heendungi-meal-v2.8.1'" in sw, 'sw.js CACHE_NAME v2.8.1 유지')
+    check("'./recipes/index.html'" in sw and "'./recipes/recipes.css'" in sw and "'./recipes/recipes_index.json'" in sw,
+          'sw.js 프리캐시에 recipes/index.html · recipes.css · recipes_index.json')
+    m = re.search(r'var PRECACHE_URLS = \[(.*?)\];', sw, re.S)
+    pre = re.findall(r"'([^']+)'", m.group(1)) if m else []
+    recipe_pre = [u for u in pre if '/recipes/' in u]
+    check(len(recipe_pre) == 3, 'sw.js 레시피 프리캐시는 3개만(상세 HTML 프리캐시 금지) — 실제 %d' % len(recipe_pre))
+    check("CACHE_NAME = 'heendungi-meal-v2.8.1'" in sw, 'sw.js CACHE_NAME v2.8.1 유지(기존 앱 검증 호환)')
     check("caches.match('./recipes/index.html')" in sw, 'sw.js 오프라인 레시피 하위 페이지 → 레시피 목록 폴백')
-    idx = read(INDEX_PATH)
-    check('<a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과 구경하기 →</a>' in idx, 'index.html 인트로에 레시피 백과 링크')
-    check('<a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과</a>' in idx, 'index.html 앱 상단 바에 레시피 백과 링크')
-    check('<a class="app-foot-link" href="/privacy">개인정보처리방침</a>' in idx, 'index.html 푸터 privacy 링크 유지')
-    check('id="appVersionText">v2.8.1<' in idx and '<meta name="app-version" content="v2.8.1">' in idx, 'index.html 버전 v2.8.1 유지')
+    hd = read(HEADERS_PATH)
+    check('/recipes/recipes_index.json' in hd and '/recipes/recipes.css' in hd, '_headers 레시피 인덱스·CSS 캐시 규칙')
+    aidx = read(APP_INDEX)
+    check('<a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과 구경하기 →</a>' in aidx, 'index.html 인트로에 레시피 백과 링크')
+    check('<a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과</a>' in aidx, 'index.html 앱 상단 바에 레시피 백과 링크')
+    check('<a class="app-foot-link" href="/privacy">개인정보처리방침</a>' in aidx, 'index.html 푸터 privacy 링크 유지')
+    check('id="appVersionText">v2.8.1<' in aidx and '<meta name="app-version" content="v2.8.1">' in aidx, 'index.html 버전 v2.8.1 유지')
 
 
-def live_checks(doc):
-    items = doc['items']
-    print('== 6) 라이브 검증 (https://heendungi-meal.pages.dev) ==')
+def live_checks(bundle):
+    doc = bundle['doc']
+    items = bundle['items']
+    site = doc['site_url'].rstrip('/')
+    videos = [i for i in items if i.get('has_video')]
+    print('== 7) 라이브 검증 (%s) ==' % BASE)
     st, hdr, body = fetch(BASE + '/')
     check(st == 200 and '흰둥이 초간단 식단' in body, '홈 / HTTP %d' % st)
     check('href="/recipes/"' in body, '홈에 /recipes/ 링크 노출')
     st, hdr, body = fetch(BASE + '/recipes/')
     check(st == 200 and '흰둥이 레시피 백과' in body and 'id="recipeSearch"' in body, '/recipes/ HTTP %d · 목록 본문' % st)
+    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">22</b>편' in body,
+          '라이브 /recipes/ 카운트 553·22')
+    check(body.count('data-slug="') >= 36 and 'id="moreBtn"' in body, '라이브 /recipes/ 첫 36장 + 더 보기 버튼')
     st2, hdr2, _ = fetch(BASE + '/recipes', follow=False)
     check(st2 in (301, 308) and hdr2.get('Location', '').endswith('/recipes/'), '/recipes → %d %s' % (st2, hdr2.get('Location')))
+    st, hdr, body = fetch(BASE + '/recipes/recipes_index.json')
+    ok_idx = False
+    size_idx = 0
+    if st == 200:
+        size_idx = len(body.encode('utf-8'))
+        try:
+            live_idx = json.loads(body)
+            ok_idx = (live_idx.get('total') == 553 and len(live_idx.get('items', [])) == 553 and live_idx.get('videos') == 22)
+        except Exception:
+            ok_idx = False
+    check(st == 200 and ok_idx, '/recipes/recipes_index.json HTTP %d · 553건 · %.1f KB' % (st, size_idx / 1024.0))
     st, hdr, body = fetch(BASE + '/recipes/recipes.css')
-    check(st == 200 and 'aspect-ratio: 9 / 16' in body, '/recipes/recipes.css HTTP %d' % st)
-    for slug in ('ep03-soft-tofu-egg-custard', 'ep17-shrimp-zucchini-rice-bowl', 'ep05-cvs-new-releases', 'ep08-empty-stomach-foods'):
-        st, hdr, body = fetch('%s/recipes/%s/' % (BASE, slug))
-        it = next(i for i in items if i['slug'] == slug)
-        check(st == 200 and B.esc(it['title']) in body and ('embed/%s' % it['youtube_id']) in body, '/recipes/%s/ HTTP %d' % (slug, st))
-    # 22편 전부 200 + canonical 확인
+    check(st == 200 and 'aspect-ratio: 9 / 16' in body and '.chip-row' in body, '/recipes/recipes.css HTTP %d' % st)
+    # 샘플 12편 (기존 ep 6 + 신규 6)
+    new_samples = [i for i in items if i.get('ep') is None][:6]
+    samples = [i for i in doc['items'] if i['slug'] in (
+        'ep01-egg-rice', 'ep17-shrimp-zucchini-rice-bowl', 'ep05-cvs-new-releases',
+        'ep08-empty-stomach-foods', 'ep21-zucchini-cheddar-pan-toast', 'ep22-chicken-cabbage-rice-bowl')] + new_samples
     bad = []
-    for it in items:
-        st, hdr, body = fetch('%s/recipes/%s/' % (BASE, it['slug']), timeout=20)
-        if st != 200 or ('rel="canonical" href="%s/recipes/%s/"' % (doc['site_url'].rstrip('/'), it['slug'])) not in body:
-            bad.append('%s:%d' % (it['slug'], st))
-    check(not bad, '상세 22편 HTTP 200 + canonical (%s)' % (', '.join(bad) if bad else '모두 OK'))
-    st, hdr, body = fetch(BASE + '/sitemap.xml')
-    check(st == 200 and '<loc>%s/recipes/</loc>' % doc['site_url'].rstrip('/') in body, '/sitemap.xml HTTP %d' % st)
-    st, hdr, body = fetch(BASE + '/sw.js')
-    check(st == 200 and './recipes/' in body and "heendungi-meal-v2.8.1" in body, '/sw.js HTTP %d · recipes 프리캐시' % st)
-    bad = []
-    for it in items:
-        st, hdr, _ = fetch('https://i.ytimg.com/vi/%s/hqdefault.jpg' % it['youtube_id'], timeout=20)
-        if st != 200:
-            bad.append('%s:%d' % (it['youtube_id'], st))
-    check(not bad, '유튜브 썸네일 22개 HTTP 200 (%s)' % (', '.join(bad) if bad else '모두 OK'))
-    # JSON-LD 라이브 파싱 (대표 + 전편 Recipe)
-    bad = []
-    for it in items:
-        st, hdr, body = fetch('%s/recipes/%s/' % (BASE, it['slug']), timeout=20)
+    for it in samples:
+        slug = it['slug']
+        st, hdr, body = fetch('%s/recipes/%s/' % (BASE, slug), timeout=25)
+        if st != 200 or ('rel="canonical" href="%s/recipes/%s/"' % (site, slug)) not in body or B.esc(it['title']) not in body:
+            bad.append('%s:%d' % (slug, st))
+            continue
         lds = ld_blocks(body)
         rec = [x for x in lds if x.get('@type') == 'Recipe']
         if it['kind'] == 'recipe' and len(rec) != 1:
-            bad.append(it['slug'])
+            bad.append(slug + ':no-recipe-jsonld')
         if it['kind'] == 'info' and rec:
-            bad.append(it['slug'])
-    check(not bad, '라이브 JSON-LD Recipe 20편 + 정보형 2편 제외 (%s)' % (', '.join(bad) if bad else 'OK'))
+            bad.append(slug + ':info-has-jsonld')
+        if it.get('has_video'):
+            if ('embed/%s' % it['youtube_id']) not in body or 'class="soon-box"' in body:
+                bad.append(slug + ':video')
+        else:
+            if 'class="soon-box"' not in body or '영상 준비 중' not in body:
+                bad.append(slug + ':soon')
+            if 'youtube-nocookie.com' in body or 'i.ytimg.com' in body:
+                bad.append(slug + ':fake-video')
+    check(not bad, '라이브 샘플 %d편 HTTP 200 · canonical · 임베드/준비 중 · JSON-LD (%s)' % (
+        len(samples), ', '.join(bad) if bad else '모두 OK'))
+    st, hdr, body = fetch(BASE + '/sitemap.xml')
+    try:
+        root = ET.fromstring(body)
+        ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        locs = [el.text for el in root.findall('s:url/s:loc', ns)]
+    except Exception:
+        locs = []
+    check(st == 200 and len(locs) == 556 and ('%s/recipes/' % site) in locs and ('%s/recipes/ep01-egg-rice/' % site) in locs and ('%s/recipes/hd-013/' % site) in locs,
+          '/sitemap.xml HTTP %d · URL %d개' % (st, len(locs)))
+    st, hdr, body = fetch(BASE + '/sw.js')
+    check(st == 200 and './recipes/recipes_index.json' in body and 'heendungi-meal-v2.8.1' in body,
+          '/sw.js HTTP %d · recipes_index 프리캐시' % st)
+    bad = []
+    for it in videos:
+        st, hdr, _ = fetch('https://i.ytimg.com/vi/%s/hqdefault.jpg' % it['youtube_id'], timeout=20)
+        if st != 200:
+            bad.append('%s:%d' % (it['youtube_id'], st))
+    check(not bad, '유튜브 썸네일 %d개 HTTP 200 (%s)' % (len(videos), ', '.join(bad) if bad else '모두 OK'))
+    st, hdr, body = fetch(BASE + '/recipes/hd-013/')
+    check(st == 200 and '영상 준비 중' in body and 'youtube-nocookie' not in body and 'i.ytimg.com' not in body,
+          '라이브 신규 영상 없는 상세(hd-013) HTTP %d · 가짜 영상 없음' % st)
 
 
 def main():
     live = '--live' in sys.argv
-    with open(DATA_PATH, encoding='utf-8') as f:
-        doc = json.load(f)
-    local_checks(doc)
+    bundle = B.load_all()
+    local_checks(bundle)
     if live:
-        live_checks(doc)
+        live_checks(bundle)
     print()
     if FAILS:
         print('실패 %d건:' % len(FAILS))
