@@ -56,6 +56,10 @@
     <span><b>영상 준비 중</b> · 유튜브에서 순차 공개</span>
   </section>
 
+  <div class="share-row">
+    <button class="share-btn" type="button" data-share-url="https://heendungi-meal.pages.dev/recipes/hd-608/" data-share-title="김치 팽이버섯 두부 비빔밥 · 흰둥이 레시피 백과" data-share-text="김치 팽이버섯 두부 비빔밥 · 재료비 약 2,376원 (추정) · 시간 약 10분">📤 공유하기</button>
+  </div>
+
     <section class="card" aria-labelledby="sec-ing">
       <h2 id="sec-ing"><span class="num">1</span>재료 · 계량 <span class="sub">1인분 · 한끼</span></h2>
       <ul class="ing-list">
@@ -131,6 +135,74 @@
     <p><a href="/recipes/">레시피 백과</a><span class="dot">·</span><a href="/">식단 계산기</a><span class="dot">·</span><a href="/privacy">개인정보처리방침</a></p>
     <p><span class="foot-name">흰둥이 초간단 식단</span> · 영상 <a href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보</a></p>
   </footer>
+  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 </div>
+<script>
+(function () {
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById('shareToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+  function legacyCopy(url) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    showToast(ok ? '링크를 복사했어요!' : '주소창의 링크를 복사해 주세요.');
+    return ok;
+  }
+  function copyUrl(url) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(url).then(function () {
+          showToast('링크를 복사했어요!');
+        }).catch(function () {
+          legacyCopy(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(url);
+  }
+  function shareFrom(btn) {
+    var url = btn.getAttribute('data-share-url') || '';
+    if (!url && typeof location !== 'undefined') url = location.href;
+    var title = btn.getAttribute('data-share-title') || document.title;
+    var text = btn.getAttribute('data-share-text') || title;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyUrl(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    copyUrl(url);
+  }
+  var btns = document.querySelectorAll('.share-btn[data-share-url]');
+  Array.prototype.forEach.call(btns, function (btn) {
+    btn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      shareFrom(btn);
+    });
+  });
+})();
+</script>
 </body>
 </html>

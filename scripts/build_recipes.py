@@ -488,12 +488,29 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .cta-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
 .cta-btn.ghost { background: var(--card); color: var(--brown); border: 2px solid #C2544A; box-shadow: none; }
 .cta-btn.sm { min-height: 44px; padding: 0 16px; font-size: 13.5px; }
+/* v2.9.0-2: 공유하기 버튼 · 토스트 */
+.share-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 0 16px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--brown-soft);
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.share-btn:active { transform: scale(.985); }
+.share-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+.share-row { display: flex; justify-content: center; margin: 0 0 12px; }
+.share-toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 95; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px;
+  background: var(--brown); color: #FFF8EF; font-size: 13px; font-weight: 800; line-height: 1.3; text-align: center;
+  box-shadow: 0 8px 22px rgba(79, 40, 23, .28); opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.share-toast.show { opacity: 1; }
 
 /* ---------- 목록: 히어로 ---------- */
 .page-hero { text-align: center; padding: 4px 2px 10px; }
 .page-hero h1 { margin: 10px 0 0; font-size: clamp(24px, 6.6vw, 34px); font-weight: 900; letter-spacing: -.03em; line-height: 1.22; color: var(--brown); }
 .hero-sub { margin: 8px auto 0; max-width: 600px; font-size: 14px; font-weight: 600; color: var(--brown-soft); line-height: 1.55; }
-.hero-cta { display: flex; justify-content: center; margin: 14px 0 0; }
+.hero-cta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 
 /* ---------- 목록: 검색·분류 칩 ---------- */
 .tools { position: relative; z-index: 20; background: var(--cream); padding: 4px 0 8px; margin: 2px 0 2px; }
@@ -808,7 +825,9 @@ def foot(site, include_disclaimer=True, disclaimer=''):
     rows.append('    <p><a href="/recipes/">레시피 백과</a><span class="dot">·</span><a href="/">식단 계산기</a><span class="dot">·</span><a href="/privacy">개인정보처리방침</a></p>')
     rows.append('    <p><span class="foot-name">흰둥이 초간단 식단</span> · 영상 <a href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보</a></p>')
     rows.append('  </footer>')
+    rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
+    rows.append(SHARE_JS)
     rows.append('</body>')
     rows.append('</html>')
     return '\n'.join(rows)
@@ -828,20 +847,32 @@ def fact_chips_html(it):
     return '\n      '.join(chips)
 
 
-def video_card(it):
+def share_button(canonical, title, text, label='📤 공유하기', extra_class=''):
+    cls = 'share-btn' + ((' ' + extra_class) if extra_class else '')
+    return ('<button class="%s" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">%s</button>'
+            % (cls, esc(canonical), esc(title), esc(text), esc(label)))
+
+
+def detail_share_text(it):
+    if it['kind'] == 'recipe':
+        return '%s · 재료비 %s · 시간 %s' % (it['title'], it['cost_label'], it['time_detail'])
+    return '%s · %s' % (it['title'], it['summary'])
+
+
+def video_card(it, canonical, share_text):
     yid = it['youtube_id']
     if it.get('ep'):
         src = '흰둥이 먹거리정보 #%02d' % it['ep']
-        title = '%s 유튜브 쇼츠 영상' % it['title']
     else:
         src = '흰둥이 먹거리정보 · 유튜브 쇼츠'
-        title = '%s 유튜브 쇼츠 영상' % it['title']
+    stitle = '%s · 흰둥이 레시피 백과' % it['title']
     return f'''  <section class="video-card" aria-label="유튜브 쇼츠 영상">
     <div class="video-frame">
-      <iframe src="{EMBED % yid}" title="{esc(title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <iframe src="{EMBED % yid}" title="{esc(it['title'])} 유튜브 쇼츠 영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
     <div class="video-actions">
       <a class="yt-btn" href="{WATCH % yid}" target="_blank" rel="noopener">▶ YouTube에서 열기</a>
+      {share_button(canonical, stitle, share_text)}
       <span class="video-src">{src}</span>
     </div>
   </section>'''
@@ -965,6 +996,8 @@ def build_detail(it, items, doc, related):
     body.append('  </nav>')
     body.append('  <main>')
     body.append('  <article>')
+    share_text = detail_share_text(it)
+    share_title = '%s · 흰둥이 레시피 백과' % it['title']
     body.append('    <div class="d-hero">')
     body.append('      <div class="d-badges">')
     if is_recipe:
@@ -997,9 +1030,13 @@ def build_detail(it, items, doc, related):
     body.append('    </div>')
     body.append('')
     if has_video:
-        body.append(video_card(it))
+        body.append(video_card(it, canonical, share_text))
     else:
         body.append(soon_box())
+        body.append('')
+        body.append('  <div class="share-row">')
+        body.append('    ' + share_button(canonical, share_title, share_text))
+        body.append('  </div>')
     body.append('')
 
     if is_recipe:
@@ -1226,7 +1263,7 @@ LIST_JS = r'''<script>
     var icon = CAT_ICON[it.cat] || '🍲';
     var ck = CAT_KEY[it.cat] || 'bowl';
     var role = it.role || it.cat;
-    var tags = (it.tags || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var tags = (it.mt || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var kcalChip = it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '';
     return '<article class="r-card r-card-novid" data-slug="' + esc(it.slug) + '">' +
       '<a class="r-link" href="' + href + '">' +
@@ -1360,6 +1397,75 @@ LIST_JS = r'''<script>
 </script>'''
 
 
+SHARE_JS = r'''<script>
+(function () {
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById('shareToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+  function legacyCopy(url) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    showToast(ok ? '링크를 복사했어요!' : '주소창의 링크를 복사해 주세요.');
+    return ok;
+  }
+  function copyUrl(url) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(url).then(function () {
+          showToast('링크를 복사했어요!');
+        }).catch(function () {
+          legacyCopy(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(url);
+  }
+  function shareFrom(btn) {
+    var url = btn.getAttribute('data-share-url') || '';
+    if (!url && typeof location !== 'undefined') url = location.href;
+    var title = btn.getAttribute('data-share-title') || document.title;
+    var text = btn.getAttribute('data-share-text') || title;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyUrl(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    copyUrl(url);
+  }
+  var btns = document.querySelectorAll('.share-btn[data-share-url]');
+  Array.prototype.forEach.call(btns, function (btn) {
+    btn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      shareFrom(btn);
+    });
+  });
+})();
+</script>'''
+
+
 def build_index_json(bundle):
     doc = bundle['doc']
     items = bundle['items']
@@ -1378,7 +1484,8 @@ def build_index_json(bundle):
             o['protein'] = it.get('protein_g')
             if it.get('role'):
                 o['role'] = it['role']
-            # 검색용 태그: 핵심 재료·원재료 이름 + 인기 칩 동의어(달걀→계란 등) — 카드 표시는 앞 3개
+            # 카드 표시용 핵심 재료 2~3개(mt)와 검색용 태그(원재료 이름 + 인기 칩 동의어) 분리
+            o['mt'] = (it.get('main_tags') or [])[:3]
             o['tags'] = unique(list(it.get('search_tags') or []) + list(it.get('chips') or []))[:18]
             o['ing'] = it.get('chips', [])
         else:
@@ -1453,7 +1560,9 @@ def build_list(bundle):
     out.append('      <span class="badge">🍲 초간단 레시피 %d편 · 영상 공개 %d편</span>' % (recipe_n, video_n))
     out.append('      <h1>한 그릇 뚝딱,<br>흰둥이 레시피 백과</h1>')
     out.append('      <p class="hero-sub">영상으로 본 레시피부터 식단 DB의 알짜 레시피까지 — 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 %d편 + 먹거리 정보 %d편, 영상은 차근차근 늘어나요.</p>' % (recipe_n, info_n))
-    out.append('      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a></div>')
+    out.append('      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>%s</div>' % share_button(
+        canonical, '흰둥이 레시피 백과 — 초간단 레시피 %d편' % recipe_n,
+        '흰둥이 레시피 백과 · 초간단 레시피 %d편 (영상 %d편)' % (recipe_n, video_n), label='📤 공유'))
     out.append('    </div>')
     out.append('')
     out.append('    <section class="tools" aria-label="레시피 검색과 분류">')

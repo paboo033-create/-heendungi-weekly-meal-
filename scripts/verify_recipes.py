@@ -146,7 +146,7 @@ def local_checks(bundle):
             if k not in x:
                 ok = False
         if x['kind'] == 'recipe':
-            for k in ('price', 'band', 'time', 'kcal', 'protein', 'tags', 'ing'):
+            for k in ('price', 'band', 'time', 'kcal', 'protein', 'mt', 'tags', 'ing'):
                 if k not in x:
                     ok = False
         if x['hasVideo'] and not x.get('youtubeId'):
@@ -192,6 +192,13 @@ def local_checks(bundle):
     check(lst.count('loading="lazy" decoding="async"') >= 22, '썸네일 lazy 로딩')
     check(lst.count('🎬 영상 준비 중') >= 14, '영상 없는 카드에 영상 준비 중 표시')
     check('id="moreBtn"' in lst and '더 보기 (남은 517개)' in lst, '더 보기 버튼 (남은 517개)')
+    lst_share = re.search(r'<button class="share-btn" type="button" data-share-url="([^"]+)" data-share-title="([^"]+)" data-share-text="([^"]+)">([^<]+)</button>', lst)
+    check(bool(lst_share) and lst_share.group(1) == site + '/recipes/' and '공유' in lst_share.group(4),
+          '목록 공유 버튼 (URL %s/recipes/)' % site)
+    check('id="shareToast"' in lst and 'role="status"' in lst, '공유 토스트 요소(#shareToast)')
+    check('navigator.share' in lst and 'navigator.clipboard.writeText' in lst and "execCommand('copy')" in lst
+          and '링크를 복사했어요!' in lst and "name === 'AbortError'" in lst,
+          '목록 공유 JS: navigator.share · clipboard · execCommand · AbortError 무시 · 2초 토스트')
     check("var INDEX_URL = '/recipes/recipes_index.json';" in lst and 'fetch(INDEX_URL' in lst,
           '목록 JS가 recipes_index.json 을 불러와 전체 553건 필터')
     check("state.cat === 'video'" in lst and 'state.price' in lst and 'state.ing' in lst, 'JS 필터: 영상 탭·금액·재료')
@@ -297,6 +304,17 @@ def local_checks(bundle):
                 related_bad.append('%s → %s' % (tag, rel))
             if '함께 보면 좋은 레시피' not in h:
                 related_bad.append(tag + ' 관련 섹션 제목 없음')
+            # 공유하기 버튼: 해당 페이지 canonical + 메뉴명·추정 원가/시간
+            stitle = B.esc('%s · 흰둥이 레시피 백과' % it['title'])
+            stext = B.esc(B.detail_share_text(it))
+            share_expect = ('<button class="share-btn" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">'
+                            % (canon, stitle, stext))
+            if share_expect not in h:
+                jsonld_bad.append(tag + ' 공유 버튼')
+            elif it['cost_label'] not in B.detail_share_text(it) or it['time_detail'] not in B.detail_share_text(it):
+                jsonld_bad.append(tag + ' 공유 문구(원가·시간)')
+            if h.count('class="share-btn"') < 1 or 'shareToast' not in h or '링크를 복사했어요!' not in h:
+                jsonld_bad.append(tag + ' 공유 토스트/JS')
         else:
             if rec:
                 jsonld_bad.append(tag + ' 정보형인데 Recipe JSON-LD 있음')
@@ -310,6 +328,12 @@ def local_checks(bundle):
                         jsonld_bad.append(tag + ' 정보 항목 ' + row['title'])
             if any(B.esc(s) not in h for s in it['notes']):
                 jsonld_bad.append(tag + ' 정보형 안내 문구')
+            stitle = B.esc('%s · 흰둥이 레시피 백과' % it['title'])
+            stext = B.esc(B.detail_share_text(it))
+            if ('data-share-url="%s" data-share-title="%s" data-share-text="%s"' % (canon, stitle, stext)) not in h:
+                jsonld_bad.append(tag + ' 정보형 공유 버튼')
+            if 'shareToast' not in h or '링크를 복사했어요!' not in h:
+                jsonld_bad.append(tag + ' 정보형 공유 토스트/JS')
         if len(jsonld_bad) > 12:
             break
     check(count_recipe_pages == 551 and count_soon == 531 and count_video == 22,
@@ -361,6 +385,14 @@ def local_checks(bundle):
     check('<a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과</a>' in aidx, 'index.html 앱 상단 바에 레시피 백과 링크')
     check('<a class="app-foot-link" href="/privacy">개인정보처리방침</a>' in aidx, 'index.html 푸터 privacy 링크 유지')
     check('id="appVersionText">v2.8.1<' in aidx and '<meta name="app-version" content="v2.8.1">' in aidx, 'index.html 버전 v2.8.1 유지')
+    check('id="introShareBtn"' in aidx and 'id="topShareBtn"' in aidx and 'id="shareToast"' in aidx,
+          'index.html 공유 버튼(첫인사 하단·앱 상단) + 토스트')
+    check('예산 맞춤 1끼~7일 식단 계산기' in aidx and 'navigator.share' in aidx
+          and 'navigator.clipboard.writeText' in aidx and "execCommand('copy')" in aidx
+          and '링크를 복사했어요!' in aidx and "name === 'AbortError'" in aidx,
+          'index.html 공유 JS(공유 시트·클립보드·구형 폴백·토스트 2초)')
+    check("location.origin + '/'" in aidx, 'index.html 공유 URL = 현재 사이트 루트(라이브 https://heendungi-meal.pages.dev/)')
+    check(aidx.count('<script') == 2, 'index.html script 태그 2개 유지(기존 검증 호환)')
 
 
 def live_checks(bundle):
@@ -444,19 +476,194 @@ def live_checks(bundle):
           '라이브 신규 영상 없는 상세(hd-013) HTTP %d · 가짜 영상 없음' % st)
 
 
+def _start_local_server():
+    import http.server
+    import socketserver
+    import threading
+    import functools
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=REPO))
+    httpd.daemon_threads = True
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, 'http://127.0.0.1:%d' % httpd.server_address[1]
+
+
+def mobile_checks(base, bundle, is_live):
+    """390·360px 모바일: 공유 버튼(공유 시트·클립보드 폴백) + 필터 3단 + 가로 넘침 0."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as e:
+        print('  SKIP Playwright 미설치: %s' % e)
+        return
+    print('== 8) 모바일 390·360px Playwright 검증 (%s) ==' % ('라이브 ' + base if is_live else '로컬 ' + base))
+    idx = B.build_index_json(bundle)['items']
+
+    def norm(s):
+        return ''.join(str(s).split()).lower()
+
+    def expect(cat='all', price='all', ing='', q=''):
+        qq = norm(q)
+        n = 0
+        for x in idx:
+            if cat == 'video' and not x['hasVideo']:
+                continue
+            if cat not in ('all', 'video') and x['cat'] != cat:
+                continue
+            if price != 'all' and (x['kind'] != 'recipe' or x['band'] != price):
+                continue
+            if ing and ing not in (x.get('ing') or []):
+                continue
+            if qq and qq not in norm(x['title'] + ' ' + x['cat'] + ' ' + ' '.join(x.get('tags') or [])):
+                continue
+            n += 1
+        return n
+
+    init_js = """
+      window.__shareCalls = [];
+      try { Object.defineProperty(navigator, 'share', { configurable: true, value: function (d) { window.__shareCalls.push(d); return Promise.resolve(); } }); } catch (e) {}
+    """
+    try:
+        p = sync_playwright().start()
+        browser = p.chromium.launch()
+    except Exception as e:
+        print('  SKIP Playwright 브라우저 실행 불가: %s' % str(e)[:120])
+        return
+    try:
+        for W, H in ((390, 844), (360, 800)):
+            ctx = browser.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, is_mobile=True, has_touch=True)
+            ctx.add_init_script(init_js)
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+
+            def overflow(label):
+                sw = page.evaluate('Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)')
+                iw = page.evaluate('window.innerWidth')
+                check(sw <= iw, '[%dpx] %s 가로 넘침 0 (%d/%d)' % (W, label, sw, iw))
+
+            # 레시피 목록
+            page.goto(base + '/recipes/', wait_until='networkidle', timeout=60000)
+            page.wait_for_function("document.querySelectorAll('#recipeGrid .r-card').length === 36", timeout=20000)
+            overflow('레시피 목록 초기')
+            check(page.locator('.hero-cta .share-btn').count() == 1 and page.locator('.hero-cta .share-btn').is_visible(),
+                  '[%dpx] 목록 공유 버튼 표시' % W)
+            page.click('.hero-cta .share-btn')
+            page.wait_for_timeout(150)
+            calls = page.evaluate('window.__shareCalls')
+            check(bool(calls) and calls[-1].get('url', '').endswith('/recipes/') and '흰둥이 레시피 백과' in calls[-1].get('text', ''),
+                  '[%dpx] 목록 공유 시트 호출(URL·문구)' % W)
+            page.click('#catTabs .cat-chip[data-cat="video"]')
+            page.wait_for_function("document.querySelectorAll('#recipeGrid .r-card').length === 22", timeout=5000)
+            check(page.inner_text('#resultCount') == '22', '[%dpx] 🎬 영상 있음 탭 22' % W)
+            page.click('#catTabs .cat-chip[data-cat="all"]')
+            page.click('#priceChips .cat-chip[data-price="p1"]')
+            page.wait_for_timeout(150)
+            exp_p1 = expect(price='p1')
+            check(page.inner_text('#resultCount') == str(exp_p1), '[%dpx] 금액 ~2,000원 칩 = %d' % (W, exp_p1))
+            overflow('금액 칩')
+            page.click('#priceChips .cat-chip[data-price="all"]')
+            page.click('#catTabs .cat-chip[data-cat="국·찜·반찬"]')
+            page.click('#ingChips .cat-chip[data-ing="두부"]')
+            page.wait_for_timeout(150)
+            exp_side = expect(cat='국·찜·반찬', ing='두부')
+            check(page.inner_text('#resultCount') == str(exp_side), '[%dpx] 국·찜·반찬 + 두부 = %d' % (W, exp_side))
+            overflow('카테고리·재료 칩')
+            page.click('#catTabs .cat-chip[data-cat="all"]')
+            page.click('#ingChips .cat-chip[data-ing="두부"]')
+            page.fill('#recipeSearch', '계란')
+            page.wait_for_timeout(150)
+            exp_q = expect(q='계란')
+            check(page.inner_text('#resultCount') == str(exp_q) and page.locator('#recipeGrid .r-card').count() <= 36,
+                  '[%dpx] 검색 계란 = %d (36장 페이징)' % (W, exp_q))
+            overflow('검색')
+            # 공유 미지원 → 클립보드 복사 + 토스트
+            page.fill('#recipeSearch', '')
+            page.wait_for_timeout(100)
+            page.evaluate("""
+              try { Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }); } catch (e) {}
+              window.__copied = [];
+              try { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: function (t) { window.__copied.push(t); return Promise.resolve(); } }); } catch (e) {}
+            """)
+            page.click('.hero-cta .share-btn')
+            page.wait_for_timeout(200)
+            copied = page.evaluate('window.__copied')
+            check(page.inner_text('#shareToast').strip() == '링크를 복사했어요!' and bool(copied) and copied[-1].endswith('/recipes/'),
+                  '[%dpx] 공유 미지원 → 클립보드 복사 + "링크를 복사했어요!" 토스트' % W)
+
+            # 영상 없는 상세
+            page.goto(base + '/recipes/hd-013/', wait_until='networkidle', timeout=60000)
+            overflow('hd-013 상세')
+            check(page.locator('.soon-box').is_visible() and page.locator('iframe').count() == 0,
+                  '[%dpx] hd-013 영상 준비 중 · iframe 0' % W)
+            check(page.locator('.share-btn').count() == 1 and page.locator('.share-btn').is_visible(),
+                  '[%dpx] hd-013 공유하기 버튼 표시' % W)
+            page.evaluate('window.__shareCalls = []')
+            page.click('.share-btn')
+            page.wait_for_timeout(150)
+            calls = page.evaluate('window.__shareCalls')
+            check(bool(calls) and calls[-1].get('url', '').endswith('/recipes/hd-013/')
+                  and '585원' in calls[-1].get('text', '') and '약 6분' in calls[-1].get('text', ''),
+                  '[%dpx] hd-013 공유 URL·메뉴명·추정 원가/시간' % W)
+            # 영상 있는 상세
+            page.goto(base + '/recipes/ep01-egg-rice/', wait_until='domcontentloaded', timeout=60000)
+            page.wait_for_timeout(700)
+            overflow('ep01 상세')
+            check(page.locator('iframe').count() == 1 and page.locator('.share-btn').count() == 1,
+                  '[%dpx] ep01 영상 임베드 + 공유하기 버튼' % W)
+            # 메인 식단 앱 첫인사·앱 상단
+            page.goto(base + '/', wait_until='networkidle', timeout=60000)
+            page.wait_for_timeout(400)
+            overflow('식단 앱 첫인사')
+            check(page.locator('#introShareBtn').is_visible(), '[%dpx] 첫인사 공유 버튼 표시' % W)
+            page.evaluate('window.__shareCalls = []')
+            page.click('#introShareBtn')
+            page.wait_for_timeout(150)
+            calls = page.evaluate('window.__shareCalls')
+            check(bool(calls) and calls[-1].get('text') == '흰둥이 초간단 식단 · 예산 맞춤 1끼~7일 식단 계산기'
+                  and calls[-1].get('url') == base.rstrip('/') + '/',
+                  '[%dpx] 첫인사 공유 시트 호출(URL·문구)' % W)
+            page.click('#introGuestBtn')
+            page.wait_for_function("document.getElementById('appWrap') && !document.getElementById('appWrap').hidden", timeout=20000)
+            page.wait_for_timeout(500)
+            overflow('식단 앱 본문')
+            check(page.locator('#topShareBtn').is_visible(), '[%dpx] 앱 상단 공유 버튼 표시' % W)
+            page.evaluate('window.__shareCalls = []')
+            page.click('#topShareBtn')
+            page.wait_for_timeout(150)
+            calls = page.evaluate('window.__shareCalls')
+            check(bool(calls) and calls[-1].get('text') == '흰둥이 초간단 식단 · 예산 맞춤 1끼~7일 식단 계산기',
+                  '[%dpx] 앱 상단 공유 시트 호출' % W)
+            check(not errors, '[%dpx] 페이지 JS 오류 없음 (%s)' % (W, '; '.join(errors[:2]) if errors else 'OK'))
+            ctx.close()
+    finally:
+        browser.close()
+        p.stop()
+
+
 def main():
     live = '--live' in sys.argv
     bundle = B.load_all()
     local_checks(bundle)
     if live:
         live_checks(bundle)
+        mobile_checks(BASE, bundle, True)
+    elif '--mobile' in sys.argv:
+        httpd, base = _start_local_server()
+        try:
+            mobile_checks(base, bundle, False)
+        finally:
+            httpd.shutdown()
     print()
     if FAILS:
         print('실패 %d건:' % len(FAILS))
         for x in FAILS:
             print('  -', x)
         sys.exit(1)
-    print('전체 통과!%s' % (' (로컬 + 라이브)' if live else ' (로컬)'))
+    print('전체 통과!%s' % (' (로컬 + 라이브 + 모바일)' if live else (' (로컬 + 모바일)' if '--mobile' in sys.argv else ' (로컬)')))
 
 
 if __name__ == '__main__':

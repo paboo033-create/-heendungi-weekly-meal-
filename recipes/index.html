@@ -38,7 +38,7 @@
       <span class="badge">🍲 초간단 레시피 551편 · 영상 공개 22편</span>
       <h1>한 그릇 뚝딱,<br>흰둥이 레시피 백과</h1>
       <p class="hero-sub">영상으로 본 레시피부터 식단 DB의 알짜 레시피까지 — 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 551편 + 먹거리 정보 2편, 영상은 차근차근 늘어나요.</p>
-      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a></div>
+      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a><button class="share-btn" type="button" data-share-url="https://heendungi-meal.pages.dev/recipes/" data-share-title="흰둥이 레시피 백과 — 초간단 레시피 551편" data-share-text="흰둥이 레시피 백과 · 초간단 레시피 551편 (영상 22편)">📤 공유</button></div>
     </div>
 
     <section class="tools" aria-label="레시피 검색과 분류">
@@ -627,7 +627,75 @@
     <p><a href="/recipes/">레시피 백과</a><span class="dot">·</span><a href="/">식단 계산기</a><span class="dot">·</span><a href="/privacy">개인정보처리방침</a></p>
     <p><span class="foot-name">흰둥이 초간단 식단</span> · 영상 <a href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보</a></p>
   </footer>
+  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 </div>
+<script>
+(function () {
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById('shareToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+  function legacyCopy(url) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    showToast(ok ? '링크를 복사했어요!' : '주소창의 링크를 복사해 주세요.');
+    return ok;
+  }
+  function copyUrl(url) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(url).then(function () {
+          showToast('링크를 복사했어요!');
+        }).catch(function () {
+          legacyCopy(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(url);
+  }
+  function shareFrom(btn) {
+    var url = btn.getAttribute('data-share-url') || '';
+    if (!url && typeof location !== 'undefined') url = location.href;
+    var title = btn.getAttribute('data-share-title') || document.title;
+    var text = btn.getAttribute('data-share-text') || title;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyUrl(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    copyUrl(url);
+  }
+  var btns = document.querySelectorAll('.share-btn[data-share-url]');
+  Array.prototype.forEach.call(btns, function (btn) {
+    btn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      shareFrom(btn);
+    });
+  });
+})();
+</script>
 </body>
 </html>
 <script>
@@ -696,7 +764,7 @@
     var icon = CAT_ICON[it.cat] || '🍲';
     var ck = CAT_KEY[it.cat] || 'bowl';
     var role = it.role || it.cat;
-    var tags = (it.tags || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var tags = (it.mt || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var kcalChip = it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '';
     return '<article class="r-card r-card-novid" data-slug="' + esc(it.slug) + '">' +
       '<a class="r-link" href="' + href + '">' +

@@ -1503,6 +1503,30 @@ details.more[open] > summary::after { content: "▴"; }
 details.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 details.more > .more-body { margin-top: 2px; }
 .note-box.more-body { margin-top: 4px; }
+/* ---- v2.9.0-2: 공유하기 버튼 · 토스트 ---- */
+.intro-link-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.intro-link-row .intro-recipe-link { margin-top: 0; }
+.share-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 42px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid #E4C9AE; background: #FFFCF7; color: #6A3A22;
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.share-btn:active { transform: scale(.97); }
+.share-btn:focus-visible { outline: 3px solid #B84438; outline-offset: 2px; }
+.intro-back-bar .intro-recipe-link { margin-right: auto; }
+.intro-back-bar .share-btn {
+  flex: 0 0 auto; min-height: 32px; padding: 0 11px; border-color: var(--fill);
+  color: var(--accent); font-size: 11.5px; font-weight: 800;
+}
+.share-toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 95; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px;
+  background: #4F2817; color: #FFF8EF; font-size: 13px; font-weight: 800; line-height: 1.3; text-align: center;
+  box-shadow: 0 8px 22px rgba(79, 40, 23, .28); opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.share-toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -1536,7 +1560,10 @@ details.more > .more-body { margin-top: 2px; }
       </button>
     </div>
     <p class="intro-foot">식비는 가볍게, 한 끼는 든든하게</p>
-    <a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과 구경하기 →</a>
+    <div class="intro-link-row">
+      <a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과 구경하기 →</a>
+      <button class="share-btn" id="introShareBtn" type="button" aria-label="흰둥이 초간단 식단 공유하기"><span aria-hidden="true">📤</span> 공유</button>
+    </div>
   </div>
 </section>
 
@@ -1556,7 +1583,7 @@ details.more > .more-body { margin-top: 2px; }
 <div class="wrap" id="appWrap" hidden>
 
   <!-- v2.7.2: 첫인사 화면으로 돌아가기 (상단) · v2.9.0-1: 레시피 백과 진입 링크 -->
-  <div class="intro-back-bar"><a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과</a><button class="intro-back-btn" id="introBackTop" type="button" aria-label="첫인사 화면으로 돌아가기">← 첫 화면</button></div>
+  <div class="intro-back-bar"><a class="intro-recipe-link" href="/recipes/">🍲 레시피 백과</a><button class="share-btn" id="topShareBtn" type="button" aria-label="흰둥이 초간단 식단 공유하기"><span aria-hidden="true">📤</span> 공유</button><button class="intro-back-btn" id="introBackTop" type="button" aria-label="첫인사 화면으로 돌아가기">← 첫 화면</button></div>
 
   <!-- v2.4 통합 히어로 카드: 흰둥이 1명 · 예산 입력 · 실시간 결과 한 줄 -->
   <header class="card hero-card" id="heroCard">
@@ -5097,8 +5124,80 @@ details.more > .more-body { margin-top: 2px; }
     else window.addEventListener('load', registerServiceWorker);
   }
 
+  // ---- v2.9.0-2: 공유하기 (모바일 공유 시트 → 클립보드 복사 폴백 → 토스트 2초) ----
+  var shareToastTimer = null;
+  function showShareToast(msg) {
+    var t = document.getElementById('shareToast');
+    if (!t) return;
+    t.textContent = msg;
+    if (t.classList && t.classList.add) t.classList.add('show');
+    if (shareToastTimer) clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(function () {
+      if (t.classList && t.classList.remove) t.classList.remove('show');
+    }, 2000);
+  }
+  function shareLegacyCopy(url) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    showShareToast(ok ? '링크를 복사했어요!' : '주소창의 링크를 복사해 주세요.');
+    return ok;
+  }
+  function shareCopyUrl(url) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(url).then(function () {
+          showShareToast('링크를 복사했어요!');
+        }).catch(function () {
+          shareLegacyCopy(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    shareLegacyCopy(url);
+  }
+  function shareApp() {
+    var url = '';
+    try {
+      if (typeof location !== 'undefined' && location.origin && location.origin !== 'null') url = location.origin + '/';
+    } catch (e) {}
+    if (!url) {
+      try { url = location.href || ''; } catch (e2) { url = ''; }
+    }
+    var title = '흰둥이 초간단 식단';
+    var text = '흰둥이 초간단 식단 · 예산 맞춤 1끼~7일 식단 계산기';
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          shareCopyUrl(url);
+        });
+        return;
+      }
+    } catch (e) {}
+    shareCopyUrl(url);
+  }
+  function bindShareButton(id) {
+    var b = document.getElementById(id);
+    if (b && b.addEventListener) b.addEventListener('click', function () { shareApp(); });
+  }
+  bindShareButton('introShareBtn');
+  bindShareButton('topShareBtn');
+
   loadData();
 })();
 </script>
+<div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 </body>
 </html>
