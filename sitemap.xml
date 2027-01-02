@@ -157,6 +157,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://heendungi-meal.pages.dev/recipes/hd-110/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://heendungi-meal.pages.dev/recipes/hd-079/</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
@@ -2426,12 +2432,6 @@
   </url>
   <url>
     <loc>https://heendungi-meal.pages.dev/recipes/hd-633/</loc>
-    <lastmod>2027-01-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://heendungi-meal.pages.dev/recipes/hd-110/</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
