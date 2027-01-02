@@ -177,7 +177,10 @@ def local_checks(bundle):
     check('<title>흰둥이 레시피 백과 — 초간단 레시피 551편</title>' in lst, '제목: 초간단 레시피 551편')
     check('<link rel="canonical" href="%s/recipes/">' % site in lst, 'canonical /recipes/')
     check('<img class="brand-avatar" src="/assets/heendungi_apron.webp"' in lst, '헤더: 흰둥이 아바타')
-    check('class="back-btn" href="/">← 식단 계산기</a>' in lst, '헤더: ← 식단 계산기 (/ 링크)')
+    check('id="authNav"' in lst and 'data-auth-action="login">친구로 입장</button>' in lst
+          and 'data-auth-action="register">친구되기</button>' in lst,
+          '헤더: 친구로 입장 / 친구되기 친구 계정 버튼 (authNav)')
+    check('← 식단 계산기' not in lst, '헤더의 ← 식단 계산기 제거 (중앙 CTA 가 계산기로 연결)')
     check('id="recipeSearch"' in lst and 'type="search"' in lst and 'id="searchClear"' in lst, '검색창 + 지우기 버튼')
     tabs = re.findall(r'<button class="cat-chip" type="button" data-cat="([^"]+)"', lst)
     check(tabs == ['all', 'video'] + doc['categories'], '종류 탭 6종: %s' % ', '.join(tabs))
@@ -204,9 +207,11 @@ def local_checks(bundle):
     check(lst.count('loading="lazy" decoding="async"') >= 22, '썸네일 lazy 로딩')
     check(lst.count('🎬 영상 준비 중') >= 14, '영상 없는 카드에 영상 준비 중 표시')
     check('id="moreBtn"' in lst and '더 보기 (남은 517개)' in lst, '더 보기 버튼 (남은 517개)')
-    lst_share = re.search(r'<button class="share-btn" type="button" data-share-url="([^"]+)" data-share-title="([^"]+)" data-share-text="([^"]+)">([^<]+)</button>', lst)
-    check(bool(lst_share) and lst_share.group(1) == site + '/recipes/' and '공유' in lst_share.group(4),
-          '목록 공유 버튼 (URL %s/recipes/)' % site)
+    lst_share = re.search(r'<button class="share-btn" type="button" data-share-url="([^"]+)" data-share-title="([^"]+)" data-share-text="([^"]+)">(<svg class="share-ico"[\s\S]*?</svg>)<span class="share-label">([^<]+)</span></button>', lst)
+    check(bool(lst_share) and lst_share.group(1) == site + '/recipes/' and '공유' in lst_share.group(5),
+          '목록 공유 버튼 (URL %s/recipes/ · SVG 아이콘 + 라벨)' % site)
+    check('📤' not in lst and '📤' not in read(INDEX_HTML),
+          '공유 버튼에 이모지 📤 없음 (선형 SVG 아이콘 사용)')
     check('id="shareToast"' in lst and 'role="status"' in lst, '공유 토스트 요소(#shareToast)')
     check('navigator.share' in lst and 'navigator.clipboard.writeText' in lst and "execCommand('copy')" in lst
           and '링크를 복사했어요!' in lst and "name === 'AbortError'" in lst,
@@ -219,8 +224,10 @@ def local_checks(bundle):
     check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내')
     check('href="/privacy">개인정보처리방침</a>' in lst, '개인정보처리방침(/privacy) 링크')
     # v2.9.2: 좋아요·댓글 공용 스크립트/스타일
-    check('<link rel="stylesheet" href="/recipes/engagement.css">' in lst and '<script src="/recipes/engagement.js" defer></script>' in lst,
-          '목록에 좋아요·댓글 공용 CSS/JS 연결')
+    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">' in lst and '<script src="/recipes/engagement.js?v=2.9.3" defer></script>' in lst,
+          '목록에 좋아요·댓글 공용 CSS/JS 연결(v2.9.3 버전 쿼리)')
+    check('id="authLoginBtn"' not in lst and 'id="authUserBadge"' not in lst,
+          '로그인 상태 배지는 JS 가 그림 (정적 HTML 은 게스트 버튼만)')
     check(os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.js')) and os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.css')),
           'recipes/engagement.js · recipes/engagement.css 존재')
     check('id="likeBtn"' not in lst and 'id="commentForm"' not in lst, '목록에는 상세용 좋아요·댓글 위젯 없음(카드 집계만)')
@@ -243,8 +250,8 @@ def local_checks(bundle):
         tag = '%s %s' % ('#%02d' % it['ep'] if it.get('ep') else 'new', it['slug'])
         canon = '%s/recipes/%s/' % (site, it['slug'])
         if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
-                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js" defer></script>' not in h
-                or '<link rel="stylesheet" href="/recipes/engagement.css">' not in h):
+                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js?v=2.9.3" defer></script>' not in h
+                or '<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">' not in h):
             eng_bad.append(tag + ' 좋아요·댓글 UI')
         if '<link rel="canonical" href="%s">' % canon not in h:
             jsonld_bad.append(tag + ' canonical')

@@ -1,13 +1,15 @@
 // 흰둥이 초간단 식단 — 댓글 API (Cloudflare Pages Functions + D1)
 //   GET    /api/comments?slug=<slug>                → { ok, count, comments:[{id, nickname, body, created_at, mine}] }
 //   POST   /api/comments { slug, nickname, body, deviceId } → { ok, comment, count }
-//   DELETE /api/comments?id=<id>&deviceId=<deviceId> → 본인(device_hash 일치) 댓글만 삭제
+//   DELETE /api/comments?id=<id>&deviceId=<deviceId> → 본인 댓글만 삭제
 // 댓글은 서버에 plain text 로만 저장하고, 기기 ID 는 SHA-256 해시로만 보관합니다.
+// v2.9.3: 친구 계정(hd_session 쿠키)으로 로그인하면 닉네임은 로그인 닉네임으로 고정되고,
+//         본인 댓글 판정은 로그인 user_id 또는 기존 device_hash 일치를 모두 허용합니다.
 
 import {
   json, fail, cleanSlug, cleanDeviceId, deviceFromRequest, hashDevice,
   nowIso, cleanText, codePointLength, readJsonBody, readCommentCount,
-  DEFAULT_NICK_KO, DEFAULT_NICK_EN
+  DEFAULT_NICK_KO, DEFAULT_NICK_EN, getSessionUser
 } from './_lib.js';
 
 const MAX_LIST = 50;
@@ -60,9 +62,10 @@ export async function onRequestGet(context) {
 
   const deviceId = deviceFromRequest(request, url);
   const hash = deviceId ? await hashDevice(deviceId, env) : null;
+  const user = await getSessionUser(request, env);
 
   const rows = await DB.prepare(
-    'SELECT id, nickname, body, created_at, device_hash FROM comments WHERE recipe_slug = ? ORDER BY created_at DESC, id DESC LIMIT ?'
+    'SELECT id, nickname, body, created_at, device_hash, user_id FROM comments WHERE recipe_slug = ? ORDER BY created_at DESC, id DESC LIMIT ?'
   ).bind(slug, MAX_LIST).all();
   const list = (rows && rows.results) || [];
   const comments = list.map(function (r) {
@@ -71,7 +74,7 @@ export async function onRequestGet(context) {
       nickname: r.nickname,
       body: r.body,
       created_at: r.created_at,
-      mine: !!(hash && r.device_hash === hash)
+      mine: !!((hash && r.device_hash === hash) || (user && r.user_id != null && r.user_id === user.id))
     };
   });
   const count = await readCommentCount(env, slug);
@@ -91,10 +94,17 @@ export async function onRequestPost(context) {
   if (!deviceId) return fail(400, 'INVALID_DEVICE', '기기 식별 값이 올바르지 않아요.');
 
   const lang = payload.lang === 'en' ? 'en' : 'ko';
-  let nickname = cleanText(payload.nickname);
-  if (nickname.length === 0) nickname = lang === 'en' ? DEFAULT_NICK_EN : DEFAULT_NICK_KO;
-  if (codePointLength(nickname) > NICK_MAX) {
-    return fail(400, 'NICKNAME_TOO_LONG', '닉네임은 16자까지 쓸 수 있어요.');
+  const user = await getSessionUser(request, env);
+  let nickname;
+  if (user) {
+    // 로그인 상태: 입력칸과 무관하게 로그인 닉네임을 자동 적용
+    nickname = user.nickname;
+  } else {
+    nickname = cleanText(payload.nickname);
+    if (nickname.length === 0) nickname = lang === 'en' ? DEFAULT_NICK_EN : DEFAULT_NICK_KO;
+    if (codePointLength(nickname) > NICK_MAX) {
+      return fail(400, 'NICKNAME_TOO_LONG', '닉네임은 16자까지 쓸 수 있어요.');
+    }
   }
 
   const body = cleanText(payload.body);
@@ -112,11 +122,16 @@ export async function onRequestPost(context) {
   }
 
   const hash = await hashDevice(deviceId, env);
+  const userId = user ? user.id : null;
   const now = Date.now();
 
-  const last = await DB.prepare(
-    'SELECT created_at FROM comments WHERE device_hash = ? ORDER BY created_at DESC LIMIT 1'
-  ).bind(hash).first();
+  const last = user
+    ? await DB.prepare(
+        'SELECT created_at FROM comments WHERE user_id = ? OR device_hash = ? ORDER BY created_at DESC LIMIT 1'
+      ).bind(user.id, hash).first()
+    : await DB.prepare(
+        'SELECT created_at FROM comments WHERE device_hash = ? ORDER BY created_at DESC LIMIT 1'
+      ).bind(hash).first();
   if (last && last.created_at) {
     const lastMs = Date.parse(last.created_at);
     if (!isNaN(lastMs) && now - lastMs < RATE_WINDOW_MS) {
@@ -128,17 +143,21 @@ export async function onRequestPost(context) {
     }
   }
   const hourAgo = new Date(now - 3600 * 1000).toISOString();
-  const hourRow = await DB.prepare(
-    'SELECT COUNT(*) AS n FROM comments WHERE device_hash = ? AND created_at > ?'
-  ).bind(hash, hourAgo).first();
+  const hourRow = user
+    ? await DB.prepare(
+        'SELECT COUNT(*) AS n FROM comments WHERE (user_id = ? OR device_hash = ?) AND created_at > ?'
+      ).bind(user.id, hash, hourAgo).first()
+    : await DB.prepare(
+        'SELECT COUNT(*) AS n FROM comments WHERE device_hash = ? AND created_at > ?'
+      ).bind(hash, hourAgo).first();
   if (hourRow && hourRow.n >= HOURLY_MAX) {
     return fail(429, 'TOO_MANY', '한 시간에 남길 수 있는 댓글 수를 넘었어요. 잠시 뒤 다시 시도해 주세요.');
   }
 
   const createdAt = nowIso();
   const res = await DB.prepare(
-    'INSERT INTO comments (recipe_slug, nickname, body, device_hash, created_at) VALUES (?, ?, ?, ?, ?)'
-  ).bind(slug, nickname, body, hash, createdAt).run();
+    'INSERT INTO comments (recipe_slug, nickname, body, device_hash, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  ).bind(slug, nickname, body, hash, userId, createdAt).run();
   let id = res && res.meta ? res.meta.last_row_id : null;
   if (id == null) {
     const row = await DB.prepare('SELECT last_insert_rowid() AS id').first();
@@ -160,15 +179,18 @@ export async function onRequestDelete(context) {
   const id = parseId(url.searchParams.get('id'));
   if (!id) return fail(400, 'INVALID_ID', '삭제할 댓글 번호가 올바르지 않아요.');
   const deviceId = deviceFromRequest(request, url);
-  if (!deviceId) return fail(400, 'INVALID_DEVICE', '기기 식별 값이 올바르지 않아요.');
+  const user = await getSessionUser(request, env);
+  if (!deviceId && !user) return fail(400, 'INVALID_DEVICE', '기기 식별 값이 올바르지 않아요.');
 
-  const row = await DB.prepare('SELECT id, recipe_slug, device_hash FROM comments WHERE id = ?').bind(id).first();
+  const row = await DB.prepare('SELECT id, recipe_slug, device_hash, user_id FROM comments WHERE id = ?').bind(id).first();
   if (!row) return fail(404, 'NOT_FOUND', '이미 삭제되었거나 없는 댓글이에요.');
-  const hash = await hashDevice(deviceId, env);
-  if (row.device_hash !== hash) {
+  const hash = deviceId ? await hashDevice(deviceId, env) : null;
+  const byDevice = !!(hash && row.device_hash === hash);
+  const byUser = !!(user && row.user_id != null && row.user_id === user.id);
+  if (!byDevice && !byUser) {
     return fail(403, 'NOT_OWNER', '내가 남긴 댓글만 삭제할 수 있어요.');
   }
-  await DB.prepare('DELETE FROM comments WHERE id = ? AND device_hash = ?').bind(id, hash).run();
+  await DB.prepare('DELETE FROM comments WHERE id = ?').bind(id).run();
   const count = await readCommentCount(env, row.recipe_slug);
   return json({ ok: true, deleted: id, slug: row.recipe_slug, count: count });
 }

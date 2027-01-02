@@ -488,15 +488,24 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .cta-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
 .cta-btn.ghost { background: var(--card); color: var(--brown); border: 2px solid #C2544A; box-shadow: none; }
 .cta-btn.sm { min-height: 44px; padding: 0 16px; font-size: 13.5px; }
-/* v2.9.0-2: 공유하기 버튼 · 토스트 */
+/* v2.9.3: 공유하기 버튼 — 따뜻한 크림 아웃라인 pill + 선형 SVG 아이콘 */
 .share-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 0 16px;
-  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--brown-soft);
-  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 50px; padding: 0 20px 0 16px; border-radius: 999px;
+  border: 1.5px solid #E0C2A2; background: #FFFDF8; color: var(--brown-soft);
+  font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
   white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 6px rgba(79, 40, 23, .06);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .08s ease;
 }
-.share-btn:active { transform: scale(.985); }
+.share-btn .share-ico { flex: 0 0 auto; width: 18px; height: 18px; display: block; }
+.share-btn:active { transform: scale(.985); background: #F8EADB; border-color: #D3A47D; color: var(--brown); }
 .share-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+@media (hover: hover) {
+  .share-btn:hover { background: #F9ECDD; border-color: #CF9C74; color: var(--brown); box-shadow: 0 4px 12px rgba(79, 40, 23, .10); }
+}
+.video-actions .share-btn { min-height: 46px; padding: 0 18px 0 14px; font-size: 13.5px; }
+.video-actions .share-btn .share-ico { width: 17px; height: 17px; }
 .share-row { display: flex; justify-content: center; margin: 0 0 12px; }
 .share-toast {
   position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -797,8 +806,8 @@ def head_common(title, desc, canonical, og_image, og_type='website', extra_jsonl
     out.append('<link rel="manifest" href="/manifest.webmanifest">')
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
-    out.append('<link rel="stylesheet" href="/recipes/recipes.css">')
-    out.append('<link rel="stylesheet" href="/recipes/engagement.css">')
+    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.3">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="흰둥이 초간단 식단">')
     out.append('<meta property="og:locale" content="ko_KR">')
@@ -829,7 +838,7 @@ def foot(site, include_disclaimer=True, disclaimer=''):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
-    rows.append('<script src="/recipes/engagement.js" defer></script>')
+    rows.append('<script src="/recipes/engagement.js?v=2.9.3" defer></script>')
     rows.append('</body>')
     rows.append('</html>')
     return '\n'.join(rows)
@@ -849,10 +858,15 @@ def fact_chips_html(it):
     return '\n      '.join(chips)
 
 
-def share_button(canonical, title, text, label='📤 공유하기', extra_class=''):
+SHARE_SVG = ('<svg class="share-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+             '<path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg>')
+
+
+def share_button(canonical, title, text, label='공유하기', extra_class=''):
     cls = 'share-btn' + ((' ' + extra_class) if extra_class else '')
-    return ('<button class="%s" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">%s</button>'
-            % (cls, esc(canonical), esc(title), esc(text), esc(label)))
+    return ('<button class="%s" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">%s<span class="share-label">%s</span></button>'
+            % (cls, esc(canonical), esc(title), esc(text), SHARE_SVG, esc(label)))
 
 
 def detail_share_text(it):
@@ -1587,7 +1601,10 @@ def build_list(bundle):
     out.append('      <img class="brand-avatar" src="/assets/heendungi_apron.webp" alt="흰둥이" width="42" height="42" decoding="async">')
     out.append('      <span class="brand-name">흰둥이 레시피 백과</span>')
     out.append('    </a>')
-    out.append('    <a class="back-btn" href="/">← 식단 계산기</a>')
+    out.append('    <div class="auth-nav" id="authNav" aria-label="친구 계정">')
+    out.append('      <button class="auth-btn auth-btn-main" type="button" data-auth-action="login">친구로 입장</button>')
+    out.append('      <button class="auth-btn" type="button" data-auth-action="register">친구되기</button>')
+    out.append('    </div>')
     out.append('  </header>')
     out.append('')
     out.append('  <main>')
@@ -1597,7 +1614,7 @@ def build_list(bundle):
     out.append('      <p class="hero-sub">영상으로 본 레시피부터 식단 DB의 알짜 레시피까지 — 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 %d편 + 먹거리 정보 %d편, 영상은 차근차근 늘어나요.</p>' % (recipe_n, info_n))
     out.append('      <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>%s</div>' % share_button(
         canonical, '흰둥이 레시피 백과 — 초간단 레시피 %d편' % recipe_n,
-        '흰둥이 레시피 백과 · 초간단 레시피 %d편 (영상 %d편)' % (recipe_n, video_n), label='📤 공유'))
+        '흰둥이 레시피 백과 · 초간단 레시피 %d편 (영상 %d편)' % (recipe_n, video_n), label='공유'))
     out.append('    </div>')
     out.append('')
     out.append('    <section class="tools" aria-label="레시피 검색과 분류">')

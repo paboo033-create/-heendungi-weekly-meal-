@@ -70,7 +70,15 @@ def local_checks():
         ('https://heendungi-meal.pages.dev', '서비스 주소'),
         ('운영자: 글빛공방', '운영자 글빛공방'),
         ('paboo033@gmail.com', '문의 이메일 paboo033@gmail.com'),
-        ('회원가입·로그인·결제 기능을 제공하지 않습니다', '회원가입·로그인·결제 없음'),
+        ('결제 기능을 제공하지 않으며', '결제 기능 없음'),
+        ('가입·로그인 없이도 모든 기능을 익명으로 쓸 수 있습니다', '가입 없이 익명 이용 가능'),
+        ('선택적 친구 계정', '선택적 친구 계정 안내'),
+        ('PBKDF2-SHA-256', '비밀번호 PBKDF2-SHA-256 단방향 해시'),
+        ('비밀번호 원문은 저장하지 않으며', '비밀번호 평문 미저장'),
+        ('세션 토큰의 SHA-256 해시', '세션 토큰 SHA-256 해시 저장'),
+        ('hd_session', '세션 쿠키 hd_session 안내'),
+        ('HttpOnly · Secure · SameSite=Lax', '쿠키 보안 속성(HttpOnly·Secure·SameSite)'),
+        ('이메일·실명·전화번호는 받지 않습니다', '이메일·실명·전화번호 미수집'),
         ('개인을 식별하는 정보는 수집·저장하지 않습니다', '이름·이메일·전화번호 등 개인식별 정보 수집·저장 없음'),
         ('Cloudflare D1', '좋아요·댓글 Cloudflare D1 저장 사실 명시'),
         ('닉네임(선택)·댓글 내용·기기 식별 해시(익명 좋아요 중복 방지·본인 댓글 삭제용)·작성 시각', 'D1 저장 항목(닉네임·댓글·기기 해시·시각)'),
@@ -84,14 +92,14 @@ def local_checks():
         ('외부 서버로 전송되지 않습니다', '식단 입력은 외부 서버 전송 없음'),
         ('사이트 데이터 삭제', '브라우저 데이터 삭제로 제거 가능'),
         ('Cloudflare Web Analytics', 'Cloudflare Web Analytics 안내'),
-        ('쿠키를 사용하지 않는 익명 집계 방문 통계', '쿠키 없는 익명 통계'),
+        ('광고·추적용 쿠키를 쓰지 않는 익명 집계 방문 통계(Cloudflare Web Analytics)', '광고·추적 쿠키 없는 익명 통계'),
         ('개인을 식별하는 정보는 포함되지 않습니다', '개인 식별 정보 없음'),
         ('제3자에게 제공·판매하지 않습니다', '제3자 제공·판매 없음'),
         ('외부 쇼핑·참고 링크', '외부 링크 시 해당 사이트 방침 적용'),
         ('해당 사이트의 개인정보처리방침이 적용됩니다', '외부 사이트 방침 적용 문구'),
         ('참고용 추정치', '식단·가격 안내는 참고용 추정치'),
         ('제품 포장의 소비기한 및 보관 상태가 우선', '소비기한·보관 상태 우선'),
-        ('회원가입·결제·광고·외부 분석 SDK 등이 추가될 경우', '변경 시 사전 업데이트·공지'),
+        ('결제·광고·외부 분석 SDK 등이 추가될 경우', '변경 시 사전 업데이트·공지'),
         ('사전에 업데이트하고 앱 내에서 공지합니다', '사전 업데이트·앱 내 공지'),
     ]
     for s, label in must:
@@ -115,7 +123,8 @@ def local_checks():
     # 개인정보를 받는 요소·외부 스크립트·쿠키 없음
     check('<form' not in html and '<input' not in html and '<textarea' not in html, '입력 폼·input 없음 (개인정보 입력 없음)')
     check('<script' not in html, '외부 스크립트·인라인 스크립트 없음')
-    check('document.cookie' not in html and 'Set-Cookie' not in html, '쿠키 사용 없음')
+    check('document.cookie' not in html and 'Set-Cookie' not in html, 'privacy.html 은 스크립트·헤더로 쿠키를 다루지 않음(안내문만)')
+    check('hd_session' in html, '로그인 세션 쿠키(hd_session) 안내 문구 있음')
     check('localStorage.setItem' not in html and 'sessionStorage.setItem' not in html, 'privacy.html 은 저장소에 쓰지 않음')
     check(re.search(r'<script[^>]+src=', html) is None, '외부 라이브러리 없음')
     check('noopener' not in html, '외부 새 창 링크 없음 (mailto·자체 주소만)')

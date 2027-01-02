@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF6EE">
 <title>개인정보처리방침 · 흰둥이 초간단 식단</title>
-<meta name="description" content="흰둥이 초간단 식단(https://heendungi-meal.pages.dev) 공식 개인정보처리방침 — 시행일 2027-01-02. 회원가입·로그인·결제가 없고, 식단 입력은 내 기기 브라우저 안에만, 레시피 좋아요·댓글은 익명으로 Cloudflare D1에만 저장됩니다.">
+<meta name="description" content="흰둥이 초간단 식단(https://heendungi-meal.pages.dev) 공식 개인정보처리방침 — 시행일 2027-01-02. 가입 없이 누구나 무료로 쓰고, 식단 입력은 내 기기 브라우저 안에만, 레시피 좋아요·댓글은 익명으로 Cloudflare D1에 저장됩니다. 선택적 친구 계정은 닉네임·단방향 해시 비밀번호만 보관합니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
@@ -205,20 +205,21 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
     </div>
 
     <div class="summary">
-      <p>흰둥이 초간단 식단은 <span class="em">회원가입·로그인·결제 없이</span> 누구나 무료로 쓰는 식단 계산 웹앱이에요.</p>
-      <p>예산·식단 조건 같은 입력은 <span class="em">사용자 본인 기기(브라우저) 안에만</span> 저장돼요. 레시피 좋아요·댓글만 익명으로 서버(Cloudflare D1)에 보관해요.</p>
+      <p>흰둥이 초간단 식단은 <span class="em">결제 없이, 가입 없이도</span> 누구나 무료로 쓰는 식단 계산 웹앱이에요. 친구 계정은 <span class="em">원할 때만 만드는 선택</span>이에요.</p>
+      <p>예산·식단 조건 같은 입력은 <span class="em">사용자 본인 기기(브라우저) 안에만</span> 저장돼요. 레시피 좋아요·댓글과 선택적 친구 계정(닉네임·단방향 비밀번호 해시·세션 토큰 해시)만 Cloudflare D1에 보관해요.</p>
     </div>
 
     <section class="card">
       <h2><span class="num">1</span>수집·저장하는 개인정보</h2>
       <ul>
-        <li>현재 본 서비스는 <strong>회원가입·로그인·결제 기능을 제공하지 않습니다.</strong></li>
+        <li>본 서비스는 <strong>결제 기능을 제공하지 않으며</strong>, 가입·로그인 없이도 모든 기능을 익명으로 쓸 수 있습니다.</li>
         <li>이름·이메일·전화번호·주소 등 <strong>개인을 식별하는 정보는 수집·저장하지 않습니다.</strong></li>
         <li><strong>레시피 좋아요·댓글</strong> 기능을 위해 입력하신 <strong>닉네임(선택)·댓글 내용·기기 식별 해시(익명 좋아요 중복 방지·본인 댓글 삭제용)·작성 시각</strong>을 Cloudflare D1 데이터베이스에 저장합니다. 닉네임을 비워 두면 '익명 흰둥이'로 표시되며, 실제 이름·연락처는 적지 마세요.</li>
+        <li><strong>선택적 친구 계정</strong>을 만들면 <strong>닉네임·비밀번호의 단방향 해시(PBKDF2-SHA-256, 무작위 salt, 100,000회)·가입 시각</strong>과 로그인 세션을 위해 <strong>세션 토큰의 SHA-256 해시·만료 시각</strong>을 Cloudflare D1에 저장합니다. 비밀번호 원문은 저장하지 않으며(되돌릴 수 없음), 이메일·실명·전화번호는 받지 않습니다. 로그인 상태는 브라우저의 <code>hd_session</code> 쿠키(HttpOnly · Secure · SameSite=Lax, 30일)로만 유지되고, '나가기'를 누르면 서버 세션과 쿠키가 바로 지워집니다.</li>
         <li>기기 식별 해시는 브라우저가 무작위로 만든 익명 기기 ID를 서버에서 단방향(SHA-256)으로 바꾼 값입니다. 기기 ID 원문이나 IP 주소는 데이터베이스에 저장하지 않습니다.</li>
         <li>앱에서 입력하는 예산·식단 조건 등은 외부 서버로 전송되지 않습니다. 기기 안에서만 계산에 사용됩니다.</li>
       </ul>
-      <div class="note" lang="en"><strong>English:</strong> Likes and comments store your nickname (optional), comment text, an anonymous device hash and timestamp in Cloudflare D1. There is no sign-up, login, payment or collection of personal identifiers. Please do not write your real name or contact details in a comment.</div>
+      <div class="note" lang="en"><strong>English:</strong> Likes and comments store your nickname (optional), comment text, an anonymous device hash and timestamp in Cloudflare D1. An optional friend account stores only a nickname, an irreversible PBKDF2-SHA-256 password hash with a random salt (100,000 iterations), and a hashed session token. No email, real name, phone number, payment or personal identifier is collected. Logged-in state uses a single HttpOnly session cookie (<code>hd_session</code>). Please do not write your real name or contact details in a comment.</div>
     </section>
 
     <section class="card">
@@ -234,15 +235,15 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
 
     <section class="card">
       <h2><span class="num">3</span>방문 통계(Cloudflare Web Analytics)</h2>
-      <p>서비스 개선을 위해 <strong>쿠키를 사용하지 않는 익명 집계 방문 통계(Cloudflare Web Analytics)</strong>가 수집될 수 있으며, 개인을 식별하는 정보는 포함되지 않습니다.</p>
-      <p>본 서비스는 자체 쿠키를 사용하거나 광고·추적용 쿠키를 설치하지 않습니다.</p>
+      <p>서비스 개선을 위해 <strong>광고·추적용 쿠키를 쓰지 않는 익명 집계 방문 통계(Cloudflare Web Analytics)</strong>가 수집될 수 있으며, 개인을 식별하는 정보는 포함되지 않습니다.</p>
+      <p>본 서비스는 광고·추적용 쿠키를 설치하지 않습니다. 다만 친구 계정으로 로그인한 동안에는 로그인 유지를 위한 필수 세션 쿠키(<code>hd_session</code>) 하나만 사용합니다.</p>
     </section>
 
     <section class="card">
       <h2><span class="num">4</span>제3자 제공 및 외부 링크</h2>
       <ul>
         <li>개인정보를 제3자에게 제공·판매하지 않습니다.</li>
-        <li>좋아요·댓글 데이터는 서비스 운영을 위해 Cloudflare Pages Functions와 Cloudflare D1에 보관됩니다.</li>
+        <li>좋아요·댓글·선택적 친구 계정 데이터는 서비스 운영을 위해 Cloudflare Pages Functions와 Cloudflare D1에 보관됩니다.</li>
         <li>앱에 있는 쿠팡 인플루언서·유튜브 등 외부 쇼핑·참고 링크를 누르면 해당 사이트로 이동하며, 그때부터는 해당 사이트의 개인정보처리방침이 적용됩니다.</li>
         <li>외부 링크를 통해 구매하셔도 본 서비스는 결제 정보를 받지 않습니다.</li>
       </ul>
@@ -259,7 +260,7 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
 
     <section class="card">
       <h2><span class="num">6</span>개인정보처리방침 변경</h2>
-      <p>추후 회원가입·결제·광고·외부 분석 SDK 등이 추가될 경우 본 방침을 사전에 업데이트하고 앱 내에서 공지합니다.</p>
+      <p>추후 결제·광고·외부 분석 SDK 등이 추가될 경우 본 방침을 사전에 업데이트하고 앱 내에서 공지합니다.</p>
       <p>변경된 방침은 이 페이지에 시행일과 함께 반영됩니다.</p>
     </section>
   </main>

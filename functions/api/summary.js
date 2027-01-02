@@ -1,9 +1,10 @@
 // 흰둥이 초간단 식단 — 레시피 목록 카드용 좋아요·댓글 개수 집계 API
-//   GET /api/summary                → 전체 { ok, likes:{slug:n}, comments:{slug:n} }
+//   GET /api/summary                → 전체 { ok, likes:{slug:n}, comments:{slug:n}, liked:[slug...] }
 //   GET /api/summary?slugs=a,b,c    → 지정한 slug 만 (최대 200개)
-// 개인 정보 없이 개수만 돌려줍니다. Cache-Control: no-store.
+// liked 는 요청한 기기 ID 가 이미 좋아요한 slug 목록(카드의 ❤️ 표시용).
+// 개인 정보 없이 개수·slug 만 돌려줍니다. Cache-Control: no-store.
 
-import { json, fail, cleanSlug } from './_lib.js';
+import { json, fail, cleanSlug, deviceFromRequest, hashDevice } from './_lib.js';
 
 const MAX_SLUGS = 200;
 
@@ -36,7 +37,7 @@ export async function onRequestGet(context) {
         slugs.push(s);
       }
     }
-    if (slugs.length === 0) return json({ ok: true, likes: {}, comments: {} });
+    if (slugs.length === 0) return json({ ok: true, likes: {}, comments: {}, liked: [] });
   }
 
   let likeRows;
@@ -54,7 +55,25 @@ export async function onRequestGet(context) {
     commentRows = await DB.prepare('SELECT recipe_slug, COUNT(*) AS n FROM comments GROUP BY recipe_slug').all();
   }
 
-  return json({ ok: true, likes: toMap(likeRows), comments: toMap(commentRows) });
+  // 이 기기가 이미 좋아요한 레시피 slug (카드 하트 상태용)
+  let liked = [];
+  const deviceId = deviceFromRequest(request, url);
+  if (deviceId) {
+    try {
+      const hash = await hashDevice(deviceId, env);
+      const likedRows = await DB.prepare('SELECT recipe_slug FROM likes WHERE device_hash = ?').bind(hash).all();
+      const all = ((likedRows && likedRows.results) || []).map(function (r) { return r.recipe_slug; });
+      if (slugs) {
+        const wanted = Object.create(null);
+        for (let i = 0; i < slugs.length; i++) wanted[slugs[i]] = true;
+        liked = all.filter(function (s) { return !!wanted[s]; });
+      } else {
+        liked = all;
+      }
+    } catch (e) { liked = []; }
+  }
+
+  return json({ ok: true, likes: toMap(likeRows), comments: toMap(commentRows), liked: liked });
 }
 
 export async function onRequest(context) {

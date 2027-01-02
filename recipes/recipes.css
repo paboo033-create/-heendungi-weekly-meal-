@@ -77,15 +77,24 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .cta-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
 .cta-btn.ghost { background: var(--card); color: var(--brown); border: 2px solid #C2544A; box-shadow: none; }
 .cta-btn.sm { min-height: 44px; padding: 0 16px; font-size: 13.5px; }
-/* v2.9.0-2: 공유하기 버튼 · 토스트 */
+/* v2.9.3: 공유하기 버튼 — 따뜻한 크림 아웃라인 pill + 선형 SVG 아이콘 */
 .share-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 0 16px;
-  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--brown-soft);
-  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 50px; padding: 0 20px 0 16px; border-radius: 999px;
+  border: 1.5px solid #E0C2A2; background: #FFFDF8; color: var(--brown-soft);
+  font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
   white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 6px rgba(79, 40, 23, .06);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .08s ease;
 }
-.share-btn:active { transform: scale(.985); }
+.share-btn .share-ico { flex: 0 0 auto; width: 18px; height: 18px; display: block; }
+.share-btn:active { transform: scale(.985); background: #F8EADB; border-color: #D3A47D; color: var(--brown); }
 .share-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+@media (hover: hover) {
+  .share-btn:hover { background: #F9ECDD; border-color: #CF9C74; color: var(--brown); box-shadow: 0 4px 12px rgba(79, 40, 23, .10); }
+}
+.video-actions .share-btn { min-height: 46px; padding: 0 18px 0 14px; font-size: 13.5px; }
+.video-actions .share-btn .share-ico { width: 17px; height: 17px; }
 .share-row { display: flex; justify-content: center; margin: 0 0 12px; }
 .share-toast {
   position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);

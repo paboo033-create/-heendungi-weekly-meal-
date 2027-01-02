@@ -249,7 +249,22 @@ CSS = r"""/* Heendungi Easy K-Food — /en/recipes/ 전용 추가 스타일
 }
 .tt-mini:active { transform: scale(.985); }
 .tt-mini:focus-visible, .tt-btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
-.share-btn.share-mini { flex: 0 0 auto; min-height: 42px; padding: 0 12px; font-size: 12px; }
+.share-btn.share-mini { flex: 0 0 auto; min-height: 42px; gap: 5px; padding: 0 12px 0 10px; font-size: 12.5px; box-shadow: none; }
+.share-btn.share-mini .share-ico { width: 15px; height: 15px; }
+@media (max-width: 520px) {
+  .en-top-actions { gap: 4px; flex-wrap: nowrap; }
+  .lang-btn { min-height: 34px; padding: 0 8px; font-size: 11.5px; }
+  .topbar .brand-name { font-size: 13px; line-height: 1.15; max-width: 86px; white-space: normal; }
+  .topbar .brand { gap: 6px; }
+  .topbar .brand-avatar { width: 34px; height: 34px; }
+}
+@media (max-width: 420px) {
+  /* 로그인 배지가 붙어도 360px에서 한 줄에 들어가게 컴팩트하게 */
+  .topbar .brand-name { font-size: 11.5px; max-width: 72px; }
+  .en-top-actions .lang-btn { padding: 0 7px; }
+  .en-top-actions .auth-user { max-width: 64px; padding: 8px 8px; font-size: 11px; }
+  .en-top-actions .auth-btn { padding: 0 8px; }
+}
 @media (min-width: 620px) {
   .en-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .en-card-link { flex-direction: column; gap: 9px; }
@@ -460,9 +475,9 @@ def head_common(site, title, desc, canonical, og_image, og_type, extra_jsonld, a
         out.append('<link rel="alternate" hreflang="ko" href="%s">' % esc(alternate_ko))
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
-    out.append('<link rel="stylesheet" href="/recipes/recipes.css">')
-    out.append('<link rel="stylesheet" href="/recipes/engagement.css">')
-    out.append('<link rel="stylesheet" href="/en/recipes/en.css">')
+    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.3">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">')
+    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.3">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="Heendungi Easy K-Food">')
     out.append('<meta property="og:locale" content="en_US">')
@@ -491,14 +506,19 @@ def foot(doc, disclaimer=True):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
-    rows.append('<script src="/recipes/engagement.js" defer></script>')
+    rows.append('<script src="/recipes/engagement.js?v=2.9.3" defer></script>')
     return '\n'.join(rows)
+
+
+SHARE_SVG = ('<svg class="share-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+             '<path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg>')
 
 
 def share_button(canonical, title, text, label='Share', extra_class=''):
     cls = 'share-btn' + ((' ' + extra_class) if extra_class else '')
-    return ('<button class="%s" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">%s</button>'
-            % (cls, esc(canonical), esc(title), esc(text), esc(label)))
+    return ('<button class="%s" type="button" data-share-url="%s" data-share-title="%s" data-share-text="%s">%s<span class="share-label">%s</span></button>'
+            % (cls, esc(canonical), esc(title), esc(text), SHARE_SVG, esc(label)))
 
 
 def detail_share_text(it):
@@ -607,7 +627,10 @@ def build_index(doc, items):
     out.append('    </a>')
     out.append('    <div class="en-top-actions">')
     out.append('      <a class="lang-btn" href="/recipes/" hreflang="ko" lang="ko">🇰🇷 한국어</a>')
-    out.append('      <a class="back-btn" href="/">← App</a>')
+    out.append('      <div class="auth-nav" id="authNav" aria-label="Friend account">')
+    out.append('        <button class="auth-btn auth-btn-main" type="button" data-auth-action="login">Log in</button>')
+    out.append('        <button class="auth-btn" type="button" data-auth-action="register">Join</button>')
+    out.append('      </div>')
     out.append('    </div>')
     out.append('  </header>')
     out.append('')

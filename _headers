@@ -45,13 +45,13 @@
 /recipes/recipes_index.json
   Cache-Control: public, max-age=300, stale-while-revalidate=60
 
-# 레시피 백과 공용 CSS — 7일 캐시
+# 레시피 백과 공용 CSS — v2.9.3부터 5분 캐시(스타일 수정이 빨리 반영되게, HTML은 ?v= 버전 쿼리로 갱신)
 /recipes/recipes.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=300, stale-while-revalidate=60
 
 # v2.9.1 — 영어판 레시피(/en/recipes/) 전용 CSS · 썸네일 7일 캐시
 /en/recipes/en.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=300, stale-while-revalidate=60
 
 /en/recipes/thumbs/*
   Cache-Control: public, max-age=604800

@@ -121,6 +121,8 @@ self.addEventListener('fetch', function (event) {
   var path = url.pathname;
   // v2.9.2: 좋아요·댓글 API(/api/*)는 캐시하지 않고 항상 네트워크로 보냅니다(최신 개수·내 상태 유지).
   if (path.indexOf('/api/') === 0) return;
+  // v2.9.3: 버전 쿼리(?v=)가 붙은 CSS·JS 는 항상 네트워크 우선 — 새 디자인·기능이 첫 로드부터 바로 반영되게.
+  if (url.search && url.search.indexOf('v=') >= 0) { event.respondWith(networkFirst(request)); return; }
   if (path.slice(-5) === '.json' || path.slice(-11) === '.webmanifest' || path.slice(-9) === '/worker.js' || path.slice(-7) === '/sw.js') {
     event.respondWith(networkFirst(request));
     return;
