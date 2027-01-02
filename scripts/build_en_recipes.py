@@ -475,9 +475,9 @@ def head_common(site, title, desc, canonical, og_image, og_type, extra_jsonld, a
         out.append('<link rel="alternate" hreflang="ko" href="%s">' % esc(alternate_ko))
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
-    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.3">')
-    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">')
-    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.3">')
+    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">')
+    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.4">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="Heendungi Easy K-Food">')
     out.append('<meta property="og:locale" content="en_US">')
@@ -506,7 +506,7 @@ def foot(doc, disclaimer=True):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
-    rows.append('<script src="/recipes/engagement.js?v=2.9.3" defer></script>')
+    rows.append('<script src="/recipes/engagement.js?v=2.9.4" defer></script>')
     return '\n'.join(rows)
 
 

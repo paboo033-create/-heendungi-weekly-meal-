@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
-<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.3">
-<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">
+<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">
+<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -223,8 +223,16 @@
       shareFrom(btn);
     });
   });
+  // v2.9.4: 한상차림 버튼 — 실제 조합 계산은 아직 개발 전, 정직한 준비 중 안내만 띄운다.
+  var hsBtn = document.getElementById('hansangBtn');
+  if (hsBtn) {
+    hsBtn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      showToast('한상차림 기능 준비 중이에요! 곧 2~4개 요리를 한 번에 엮어 드릴게요.');
+    });
+  }
 })();
 </script>
-<script src="/recipes/engagement.js?v=2.9.3" defer></script>
+<script src="/recipes/engagement.js?v=2.9.4" defer></script>
 </body>
 </html>

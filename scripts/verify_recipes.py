@@ -212,6 +212,12 @@ def local_checks(bundle):
           '목록 공유 버튼 (URL %s/recipes/ · SVG 아이콘 + 라벨)' % site)
     check('📤' not in lst and '📤' not in read(INDEX_HTML),
           '공유 버튼에 이모지 📤 없음 (선형 SVG 아이콘 사용)')
+    # v2.9.4: 한상차림 버튼 (준비 중 안내만 — 가짜 결과 없음)
+    check('class="hansang-btn" id="hansangBtn"' in lst and '🍱</span> 한상차림' in lst,
+          '목록 CTA 아래 🍱 한상차림 pill 버튼 있음')
+    check('한상차림 기능 준비 중이에요! 곧 2~4개 요리를 한 번에 엮어 드릴게요.' in lst,
+          '한상차림 클릭 → 준비 중 안내 토스트 문구(가짜 결과 없음)')
+    check('.hansang-btn' in read(CSS_PATH) and '.hero-cta-sub' in read(CSS_PATH), 'recipes.css 에 .hansang-btn · .hero-cta-sub 스타일')
     check('id="shareToast"' in lst and 'role="status"' in lst, '공유 토스트 요소(#shareToast)')
     check('navigator.share' in lst and 'navigator.clipboard.writeText' in lst and "execCommand('copy')" in lst
           and '링크를 복사했어요!' in lst and "name === 'AbortError'" in lst,
@@ -224,8 +230,8 @@ def local_checks(bundle):
     check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내')
     check('href="/privacy">개인정보처리방침</a>' in lst, '개인정보처리방침(/privacy) 링크')
     # v2.9.2: 좋아요·댓글 공용 스크립트/스타일
-    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">' in lst and '<script src="/recipes/engagement.js?v=2.9.3" defer></script>' in lst,
-          '목록에 좋아요·댓글 공용 CSS/JS 연결(v2.9.3 버전 쿼리)')
+    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' in lst and '<script src="/recipes/engagement.js?v=2.9.4" defer></script>' in lst,
+          '목록에 좋아요·댓글 공용 CSS/JS 연결(v2.9.4 버전 쿼리)')
     check('id="authLoginBtn"' not in lst and 'id="authUserBadge"' not in lst,
           '로그인 상태 배지는 JS 가 그림 (정적 HTML 은 게스트 버튼만)')
     check(os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.js')) and os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.css')),
@@ -250,8 +256,8 @@ def local_checks(bundle):
         tag = '%s %s' % ('#%02d' % it['ep'] if it.get('ep') else 'new', it['slug'])
         canon = '%s/recipes/%s/' % (site, it['slug'])
         if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
-                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js?v=2.9.3" defer></script>' not in h
-                or '<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.3">' not in h):
+                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js?v=2.9.4" defer></script>' not in h
+                or '<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' not in h):
             eng_bad.append(tag + ' 좋아요·댓글 UI')
         if '<link rel="canonical" href="%s">' % canon not in h:
             jsonld_bad.append(tag + ' canonical')
