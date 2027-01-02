@@ -163,16 +163,14 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .cat-chip.price-chip[aria-pressed="true"] { background: #9A5B12; border-color: #9A5B12; color: #FFF8EF; }
 .cat-chip.ing-chip[aria-pressed="true"] { background: var(--brick); border-color: var(--brick); color: #FFFFFF; }
 .cat-chip:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+/* v2.9.7: 목록 결과 한 줄 — '전체 553건' / '검색 결과 9건' / '정보 2건' */
 .result-line {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px;
-  margin: 8px 2px 10px; font-size: 12.5px; font-weight: 700; color: var(--brown-quiet); line-height: 1.5;
+  display: flex; align-items: center; margin: 10px 2px 8px;
+  font-size: 13px; font-weight: 800; color: var(--brown-soft); line-height: 1.4;
 }
-.result-line b { color: var(--brick-deep); font-weight: 900; }
-.result-line .result-total { font-weight: 800; color: var(--brown); }
-.result-line .result-filter { font-weight: 800; color: var(--brown-soft); }
-.result-line .shown { font-weight: 700; color: var(--brown-quiet); }
-.price-note { margin: 5px 2px 0; font-size: 11px; font-weight: 600; color: var(--brown-quiet); line-height: 1.5; }
-.grid-note { margin: -2px 2px 10px; font-size: 11.5px; font-weight: 600; color: var(--brown-quiet); line-height: 1.5; }
+.result-line b { color: var(--brick-deep); font-weight: 900; font-size: 15px; }
+.result-line .result-total { font-weight: 800; color: var(--brown-soft); }
+.result-line [hidden] { display: none; }
 
 /* ---------- 목록: 카드 그리드 ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -198,48 +196,33 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   position: absolute; right: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
   background: rgba(184, 68, 56, .94); color: #FFFFFF; font-size: 10.5px; font-weight: 800;
 }
-.r-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 9px 10px 10px; min-width: 0; }
-.r-cat { font-size: 10.5px; font-weight: 800; color: var(--brick-deep); letter-spacing: -.01em; }
-.r-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.32; letter-spacing: -.02em; color: var(--brown); min-height: 2.64em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.r-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; margin: 0; padding: 2px 0 0; list-style: none; min-height: 2.7em; }
-.r-chips li { padding: 3px 6px; border-radius: 8px; background: var(--chip); color: var(--brown-soft); font-size: 10px; font-weight: 700; line-height: 1.3; white-space: nowrap; max-width: 100%; }
-.r-chips li.kcal { background: var(--gold-soft); color: #7A4A12; }
-.r-chips li.cost { background: #FFF4E0; color: #7A4A12; }
-.r-chips li.time { background: #F1E7D8; color: var(--brown); }
-.r-chips li.na { background: #E7F0E4; color: #2F5A36; white-space: normal; line-height: 1.35; }
-.r-chips li.unknown { background: #F3E4E0; color: var(--brick-deep); }
-.r-batch { margin: 1px 0 0; font-size: 10px; font-weight: 800; line-height: 1.4; color: #7A4A12; word-break: keep-all; }
+.r-body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 11px 11px 11px; min-width: 0; }
+/* v2.9.7: 카드 3단 — 작고 연한 카테고리 배지 · 큼직한 제목 · 간결한 메타 1줄 */
+.r-cat {
+  align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--chip);
+  color: var(--brown-quiet); font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; white-space: nowrap;
+}
+.r-title {
+  margin: 0; font-size: 17px; font-weight: 900; line-height: 1.36; letter-spacing: -.025em; color: var(--brown);
+  min-height: 2.72em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.r-meta { margin: 0; padding: 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--brown-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .r-soon {
-  align-self: flex-start; margin-top: auto; padding: 2px 7px; border-radius: 999px; background: var(--chip);
-  color: var(--brown-quiet); font-size: 10px; font-weight: 800; line-height: 1.4; white-space: nowrap;
+  display: inline-flex; align-items: center; align-self: flex-start; margin-top: auto; height: 20px; padding: 0 8px;
+  border-radius: 999px; background: var(--chip); color: var(--brown-quiet); font-size: 10.5px; font-weight: 800;
+  line-height: 1; white-space: nowrap;
 }
 .r-soon.r-video { background: var(--brick-soft); color: var(--brick-deep); }
+.r-soon.r-quiet { visibility: hidden; }
 .r-soon.r-info { background: #E7F0E4; color: #2F5A36; }
 
 /* ---------- 목록: 영상 없는 레시피 카드(카테고리 아트) ---------- */
-.r-card-novid .r-cat { color: var(--brown-quiet); }
+.r-card-novid .r-cat { background: #F3EBDD; }
 .r-art { display: flex; align-items: center; justify-content: center; background: linear-gradient(140deg, #FFF3E2, #FFE1C2); }
 .r-art.art-side { background: linear-gradient(140deg, #F0F6E9, #DCECD0); }
 .r-art.art-quick { background: linear-gradient(140deg, #FDEEE7, #F9D9CF); }
 .r-art.art-info { background: linear-gradient(140deg, #EEF3FA, #DCE7F5); }
-.r-art-ico { font-size: 44px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(79, 40, 23, .16)); }
-.r-art-cat {
-  position: absolute; left: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
-  background: #C96A1E; color: #FFFFFF; font-size: 10.5px; font-weight: 800; line-height: 1.3; max-width: 52%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.r-art.art-side .r-art-cat { background: #4E7A3A; }
-.r-art.art-quick .r-art-cat { background: var(--brick); }
-.r-art.art-info .r-art-cat { background: #3F5F8A; }
-.r-art-cost {
-  position: absolute; right: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
-  background: rgba(255, 252, 247, .94); border: 1.5px solid rgba(79, 40, 23, .12);
-  color: #7A4A12; font-size: 10px; font-weight: 800; line-height: 1.3; white-space: nowrap;
-}
-.r-art-time {
-  position: absolute; left: 7px; bottom: 7px; padding: 3px 8px; border-radius: 999px;
-  background: rgba(255, 252, 247, .9); color: var(--brown-soft); font-size: 10.5px; font-weight: 800; line-height: 1.3;
-}
+.r-art-ico { font-size: 46px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(79, 40, 23, .16)); }
 .r-art-dog {
   position: absolute; right: 6px; bottom: 4px; width: 38px; height: 38px; object-fit: contain;
   opacity: .95; pointer-events: none;
@@ -286,7 +269,10 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 .fact-chips li.na { border-style: dashed; background: var(--chip); color: var(--brown-soft); }
 .badge.basis { background: #FFF4E0; color: #7A4A12; border: 1px solid #E3B48F; }
 .fine { margin: 8px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--brown-quiet); line-height: 1.55; }
-.weigh-note { margin: 8px 0 0; font-size: 11.5px; font-weight: 600; line-height: 1.55; color: var(--brown-quiet); }
+.weigh-note {
+  margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--cream); border: 1px dashed var(--line);
+  font-size: 11.5px; font-weight: 600; line-height: 1.5; color: var(--brown-quiet);
+}
 
 /* ---------- 상세: 영상 / 준비 중 안내 ---------- */
 .video-card { margin: 12px 0; padding: 12px; border-radius: 22px; background: var(--card); border: 2px solid var(--line); }
@@ -384,7 +370,7 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 @media (max-width: 359px) {
   .wrap { padding: 12px 13px 20px; }
   .grid { grid-template-columns: 1fr; }
-  .r-title { font-size: 15.5px; }
+  .r-title { font-size: 18px; }
   .card { padding: 14px 13px 13px; }
   .ing-name { max-width: 46%; }
   .fact-chips li { font-size: 12.5px; }
@@ -392,9 +378,9 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 }
 @media (min-width: 640px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .r-title { font-size: 15.5px; }
-  .r-body { padding: 11px 12px 13px; }
-  .r-chips li { font-size: 11px; }
+  .r-title { font-size: 17.5px; }
+  .r-body { padding: 12px 13px 13px; }
+  .r-meta { font-size: 13px; }
   .cta-row { flex-direction: row; justify-content: center; flex-wrap: wrap; }
   .cta-row .cta-btn { min-width: 220px; }
   .related .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

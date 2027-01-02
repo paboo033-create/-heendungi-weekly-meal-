@@ -184,7 +184,8 @@ def local_checks(bundle):
     check('id="recipeSearch"' in lst and 'type="search"' in lst and 'id="searchClear"' in lst, '검색창 + 지우기 버튼')
     tabs = re.findall(r'<button class="cat-chip" type="button" data-cat="([^"]+)"', lst)
     check(tabs == ['all', 'video'] + doc['categories'], '종류 탭 6종: %s' % ', '.join(tabs))
-    check('🎬 영상 있음 <span class="n">23</span>' in lst, '🎬 영상 있음(23) 탭')
+    check('data-cat="video" aria-pressed="false">🎬 영상 있음</button>' in lst and '<span class="n">' not in lst,
+          '🎬 영상 있음 탭 · 칩 괄호 건수 없음(깔끔한 라벨)')
     price_chips = re.findall(r'class="cat-chip price-chip" type="button" data-price="([^"]+)"', lst)
     check(price_chips == ['all', 'p1', 'p2', 'p3', 'p4'], '금액 칩 5종: %s' % ', '.join(price_chips))
     for lbl in ('~2,000원', '2,000~3,500원', '3,500~5,000원', '5,000원+'):
@@ -192,9 +193,14 @@ def local_checks(bundle):
     ing_chips = re.findall(r'class="cat-chip ing-chip" type="button" data-ing="([^"]+)"', lst)
     check(ing_chips == ['계란', '두부', '닭', '돼지', '김치', '애호박', '참치', '버섯', '해산물', '소고기'],
           '인기 주재료 칩 10종: %s' % ', '.join(ing_chips))
-    check('전체 <b>553</b>건 (요리 551 · 정보 2) · 전체 영상 23편' in lst
-          and '<span id="resultLabel">결과</span> <b id="resultCount">553</b>건<span id="resultBreak"> (요리 551 · 정보 2)</span> · 영상 <b id="videoCount">23</b>건' in lst,
-          '카운트 분리: 전체 553건(요리 551·정보 2) · 현재 결과/영상 수')
+    check('<span class="result-total" id="resultLine" aria-live="polite"><span id="resultLabel">전체</span> <b id="resultCount">553</b>건</span>' in lst
+          and 'resultBreak' not in lst and 'videoCount' not in lst and 'shownText' not in lst,
+          '결과 한 줄: 전체 553건 (자잘한 내역·영상 수 나열 없음)')
+    check('grid-note' not in lst and 'price-note' not in lst and '카드의 재료비·열량·단백질·시간은' not in lst
+          and '금액 구간은 1인분 기준 요리만' not in lst,
+          '상단 긴 설명·금액 각주 제거')
+    check('<span class="badge">🍲 요리' not in lst and '영상으로 본 레시피부터 식단 DB의 알짜 레시피까지' not in lst,
+          '히어로 자잘한 숫자 배지·긴 설명 제거')
     grid_html = lst[lst.find('<section class="grid" id="recipeGrid"'):lst.find('<div class="more-wrap">')]
     cards = re.findall(r'<article class="r-card( r-card-novid)?" data-slug="([^"]+)"', grid_html)
     check(len(cards) == 36, '첫 화면 카드 36장만 서버 렌더 (실제 %d)' % len(cards))
@@ -207,8 +213,24 @@ def local_checks(bundle):
     check(all(('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst for it in videos),
           '영상 23편 실제 유튜브 썸네일 23/23')
     check(lst.count('loading="lazy" decoding="async"') >= 23, '썸네일 lazy 로딩')
-    check(lst.count('🎬 영상 준비 중') >= 14, '영상 없는 카드에 영상 준비 중 표시')
-    check('id="moreBtn"' in lst and '더 보기 (남은 517개)' in lst, '더 보기 버튼 (남은 517개)')
+    check('🎬 영상 준비 중' not in lst and '▶ 영상 있음' not in lst and grid_html.count('r-soon r-video">▶ 영상</span>') == 23
+          and grid_html.count('r-soon r-quiet') == 13,
+          '카드 영상 배지: 영상 카드만 ▶ 영상, 영상 없는 카드는 조용히 숨김(r-quiet)')
+    check('id="moreBtn"' in lst and '>더 보기</button>' in lst and '남은 517개' not in lst, '더 보기 버튼 (숫자 없이 간결)')
+    # v2.9.7 카드 구성 (QA-01 의도): 목록은 제목+핵심 메타 1줄, 상세에 kcal·단백질·시간·재료비 4종 유지
+    check('class="r-meta">가열 1분 · 약 2,007원</p>' in grid_html, 'HD01 카드 메타: 가열 1분 · 약 2,007원')
+    check('class="r-meta">약 2분 · 약 56원/1큰술</p>' in grid_html, 'HD02 카드 메타: 약 2분 · 약 56원/1큰술')
+    check('class="r-meta">먹거리 정보</p>' in grid_html, '정보 카드 메타: 먹거리 정보')
+    check(all(x not in grid_html for x in ('kcal', '단백질', '1큰술 기준', '1배치(13큰술)', '해당 없음', 'r-chips', 'r-batch')),
+          '카드에서 kcal·단백질·(1큰술 기준)·1배치 2번째 줄·해당 없음 제거')
+    check(grid_html.count('class="r-title"') == 36 and '.r-title {' in read(CSS_PATH) and 'font-size: 17px' in read(CSS_PATH),
+          '목록 카드 제목 36개 · 큼직한 제목(17px) 스타일')
+    e_detail = read(os.path.join(RECIPES_DIR, 'ep01-egg-rice', 'index.html'))
+    check('481 kcal' in e_detail and '12.8 g' in e_detail and '약 2,007원 (추정)' in e_detail and '약 3분' in e_detail,
+          'HD01 상세에는 시간·재료비·열량·단백질 4종 모두 유지')
+    e_detail2 = read(os.path.join(RECIPES_DIR, 'ep02-universal-soy-sauce', 'index.html'))
+    check('1배치(13큰술) 전체 약 728원' in e_detail2 and '182 kcal' in e_detail2 and '단백질 2.6 g' in e_detail2,
+          'HD02 상세 1배치 안내 유지')
     lst_share = re.search(r'<button class="share-btn" type="button" data-share-url="([^"]+)" data-share-title="([^"]+)" data-share-text="([^"]+)">(<svg class="share-ico"[\s\S]*?</svg>)<span class="share-label">([^<]+)</span></button>', lst)
     check(bool(lst_share) and lst_share.group(1) == site + '/recipes/' and '공유' in lst_share.group(5),
           '목록 공유 버튼 (URL %s/recipes/ · SVG 아이콘 + 라벨)' % site)
@@ -449,9 +471,10 @@ def live_checks(bundle):
     check('href="/recipes/"' in body, '홈에 /recipes/ 링크 노출')
     st, hdr, body = fetch(BASE + '/recipes/')
     check(st == 200 and '흰둥이 레시피 백과' in body and 'id="recipeSearch"' in body, '/recipes/ HTTP %d · 목록 본문' % st)
-    check('전체 <b>553</b>건 (요리 551 · 정보 2) · 전체 영상 23편' in body
-          and '<b id="resultCount">553</b>건' in body and '<b id="videoCount">23</b>건' in body,
-          '라이브 /recipes/ 카운트 분리 553·23')
+    check('<span id="resultLabel">전체</span> <b id="resultCount">553</b>건' in body and '전체 <b>553</b>건 (요리' not in body,
+          '라이브 /recipes/ 결과 한 줄: 전체 553건')
+    check('class="r-meta">가열 1분 · 약 2,007원</p>' in body and 'r-soon r-video">▶ 영상</span>' in body,
+          '라이브 /recipes/ v2.9.7 카드(메타 1줄 · ▶ 영상) 반영')
     check(body.count('data-slug="') >= 36 and 'id="moreBtn"' in body, '라이브 /recipes/ 첫 36장 + 더 보기 버튼')
     st2, hdr2, _ = fetch(BASE + '/recipes', follow=False)
     check(st2 in (301, 308) and hdr2.get('Location', '').endswith('/recipes/'), '/recipes → %d %s' % (st2, hdr2.get('Location')))

@@ -167,6 +167,13 @@ def main():
     check(lst.count('<img src="/en/recipes/thumbs/') == 17 and 'loading="lazy"' in lst, '썸네일 17장 lazy 로딩')
     check(all(('<h2 class="en-title">%s</h2>' % it['title_en'].replace('&', '&amp;')) in lst for it in items), '영문 제목 17개')
     check(all(('lang="ko">%s</span>' % it['title_ko']) in lst for it in items), '한국어 메뉴명 병기 17개')
+    # v2.9.7: EN 카드도 메타 1줄(시간·가격)만 — 단백질·kcal·칩 건수 없음
+    check(all(('<span class="en-chips"><span>⏱ %s min</span><span class="price">Approx. $%.2f</span></span>'
+               % (it['time_min'], float(it['price_usd']))) in lst for it in items),
+          'EN 카드 메타 1줄: ⏱ 시간 · 가격 (17장 모두)')
+    check(' g protein' not in lst and ' kcal</span>' not in lst and lst.count('class="en-chips"><span>⏱ ') == 17,
+          'EN 카드에서 단백질·kcal 제거 (en-chips 는 시간·가격만)')
+    check('<span class="n">' not in lst, 'EN 칩 건수 숫자 없음')
     check('navigator.share' in lst and 'navigator.clipboard.writeText' in lst and "execCommand('copy')" in lst
           and 'Link copied!' in lst and "name === 'AbortError'" in lst, '공유 JS: navigator.share · clipboard · execCommand · Link copied! · AbortError')
     check('id="shareToast"' in lst and 'role="status"' in lst, '공유 토스트 #shareToast')
@@ -179,12 +186,12 @@ def main():
           and cp[0].get('mainEntity', {}).get('numberOfItems') == 17
           and len(cp[0].get('mainEntity', {}).get('itemListElement', [])) == 17,
           'CollectionPage JSON-LD · ItemList 17 (inLanguage en)')
-    check(lst.replace('<script src="/recipes/engagement.js?v=2.9.6" defer></script>', '').count('<script src=') == 0
-          and lst.count('<script src="/recipes/engagement.js?v=2.9.6" defer></script>') == 1,
+    check(lst.replace('<script src="/recipes/engagement.js?v=2.9.7" defer></script>', '').count('<script src=') == 0
+          and lst.count('<script src="/recipes/engagement.js?v=2.9.7" defer></script>') == 1,
           '외부 스크립트 없음 (자체 same-origin /recipes/engagement.js 1개만)')
     check(lst.count('<script') == 4, '스크립트 = JSON-LD 1 + 공유 1 + 필터 1 + 좋아요·댓글 1')
     check(lst.count('data-slug="') == 17, '카드 17장 data-slug (목록 집계 배지용)')
-    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">' in lst, '좋아요·댓글 공용 CSS 연결')
+    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.7">' in lst, '좋아요·댓글 공용 CSS 연결')
     check('id="authNav"' in lst and 'data-auth-action="login">Log in</button>' in lst and 'data-auth-action="register">Join</button>' in lst,
           'EN 헤더: Log in / Join 친구 계정 버튼')
     check('← App' not in lst, 'EN 헤더의 ← App 제거 (Log in / Join 으로 교체)')
@@ -268,7 +275,7 @@ def main():
                 and r.get('sameAs') == [it['tiktok_url']]
                 and r.get('image') == ['%s/en/recipes/%s' % (site, it['thumb'])]):
             bad.append(tag + ':recipe-jsonld')
-        if '<script src=' in h.replace('<script src="/recipes/engagement.js?v=2.9.6" defer></script>', ''):
+        if '<script src=' in h.replace('<script src="/recipes/engagement.js?v=2.9.7" defer></script>', ''):
             bad.append(tag + ':external-script')
         if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
                 or 'data-slug="%s"' % it['slug'] not in h):

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""흰둥이 레시피 백과 — QA P0·P1 패치(v2.9.6) 화면 검증 (로컬 Playwright).
+"""흰둥이 레시피 백과 — QA P0·P1 패치(v2.9.6) · 목록 가독성 다이어트(v2.9.7) 화면 검증 (로컬 Playwright).
 
 협업 시트 `레시피웹_QA` 의 QA-01·02·05·06·07·08·12·15 를 360/390/412px 에서 실제로 확인한다.
+v2.9.7: 목록 카드는 제목 + 메타 1줄(시간·가격), 상세에 열량·단백질·재료비·시간 4종 유지.
 D1 쓰기(POST)는 전혀 하지 않는다. QA-15 는 /api 응답을 가로채 지연·모의 응답으로만 검사한다.
 
 사용법: python3 scripts/verify_qa_patch.py
@@ -59,8 +60,8 @@ def main():
             def cnt():
                 return page.inner_text('#resultCount').strip()
 
-            def vid():
-                return page.inner_text('#videoCount').strip()
+            def count_line():
+                return page.inner_text('.result-line').strip()
 
             def goto_list():
                 page.goto(base + '/recipes/', wait_until='networkidle')
@@ -73,13 +74,13 @@ def main():
                     page.wait_for_function("document.getElementById('resultCount').textContent === '%d'" % expect_n, timeout=5000)
                 page.wait_for_timeout(120)
 
-            print('== QA-05/06/07 검색 정규화 · 카운트 분리 ==')
+            print('== QA-05/06/07 검색 정규화 · 결과 한 줄 카운트 ==')
             goto_list()
-            check(page.inner_text('.result-total') == '전체 553건 (요리 551 · 정보 2) · 전체 영상 23편',
-                  '전체 합계 표시: ' + page.inner_text('.result-total'))
-            check(cnt() == '553' and vid() == '23' and page.inner_text('#resultLabel').strip() == '결과',
-                  '초기 결과 553건 · 영상 23건 · 라벨 결과')
-            check('요리 551 · 정보 2' in page.inner_text('#resultBreak'), '결과 내역 (요리 551 · 정보 2) 분리')
+            check(count_line() == '전체 553건' and page.inner_text('#resultLabel').strip() == '전체',
+                  '전체 결과 한 줄: ' + count_line())
+            check(cnt() == '553', '초기 결과 553건')
+            check('요리 551' not in count_line() and '영상 23' not in count_line() and '지금 ' not in page.inner_text('.result-line'),
+                  '자잘한 내역·영상 수·표시 중 숫자 없음')
 
             set_search('계란', 78)
             n_egg = cnt()
@@ -113,65 +114,78 @@ def main():
             check(cnt() == '22', '파프리카 22건 (별도 유지)')
 
             set_search('고등어', 9)
-            check(cnt() == '9' and vid() == '1', '고등어 9건 (영상 1건) — 결과·영상 수 분리')
+            check(cnt() == '9' and count_line() == '검색 결과 9건', '고등어 9건 — 검색 결과 9건')
             page.click('#priceChips .cat-chip[data-price="p1"]')
             page.wait_for_function("document.getElementById('resultCount').textContent === '6'", timeout=5000)
-            check(cnt() == '6' and vid() == '1', '고등어 + ~2,000원 = 6건 (영상 1건)')
+            check(cnt() == '6' and count_line() == '검색 결과 6건', '고등어 + ~2,000원 = 6건')
             page.click('#priceChips .cat-chip[data-price="all"]')
             page.wait_for_timeout(80)
 
             set_search('없는메뉴xyz', 0)
-            check(cnt() == '0' and vid() == '0', '없는 메뉴: 결과 0건 · 영상 0건')
+            check(cnt() == '0' and count_line() == '0건' and not page.locator('#resultLabel').is_visible(),
+                  '없는 메뉴: 0건 (라벨 숨김)')
             check(page.locator('#emptyState').is_visible() and '검색 결과가 없어요' in page.inner_text('#emptyState'),
                   '빈 결과 안내 표시')
             page.click('#emptyReset')
             page.wait_for_timeout(150)
-            check(cnt() == '553' and page.input_value('#recipeSearch') == '', '전체 레시피 보기 → 553건 복귀')
+            check(cnt() == '553' and count_line() == '전체 553건' and page.input_value('#recipeSearch') == '', '전체 레시피 보기 → 553건 복귀')
 
             # 정보 탭은 '정보 2건'으로 표시 (레시피 아님)
             page.fill('#recipeSearch', '')
             page.wait_for_timeout(100)
             page.click('#catTabs .cat-chip[data-cat="먹거리 정보"]')
             page.wait_for_timeout(150)
-            check(cnt() == '2' and vid() == '2' and page.inner_text('#resultLabel').strip() == '정보'
-                  and page.inner_text('#resultBreak').strip() == '',
-                  '정보 탭: 정보 2건 · 영상 2건 (라벨=정보)')
+            check(cnt() == '2' and page.inner_text('#resultLabel').strip() == '정보' and count_line() == '정보 2건',
+                  '정보 탭: 정보 2건')
             info_cards = page.locator('#recipeGrid .r-card')
-            check(info_cards.count() == 2 and '가격·영양·조리시간 해당 없음' in page.inner_text('#recipeGrid'),
-                  '정보 카드 2장 · 가격·영양·조리시간 해당 없음 표시')
+            info_text = page.inner_text('#recipeGrid')
+            check(info_cards.count() == 2 and '먹거리 정보' in info_text
+                  and all(x not in info_text for x in ('해당 없음', 'kcal', '단백질')),
+                  '정보 카드 2장 · 먹거리 정보 1줄 메타 (해당 없음·kcal·단백질 없음)')
             page.click('#catTabs .cat-chip[data-cat="all"]')
             page.wait_for_timeout(120)
-            check(cnt() == '553' and page.inner_text('#resultLabel').strip() == '결과', '전체 탭 복귀 553건')
+            check(cnt() == '553' and count_line() == '전체 553건', '전체 탭 복귀 553건')
 
-            print('\n== QA-01/02/06 목록 카드 수치 ==')
+            print('\n== QA-01/02/06 목록 카드 간결 메타 · 상세 수치 ==')
             page.wait_for_timeout(120)
             c0 = page.locator('#recipeGrid .r-card').first
             t0 = c0.inner_text()
             e0 = by_slug['ep01-egg-rice']
-            check('가열 약 1분 · 총 약 3분' in t0, 'HD01 카드: 가열 약 1분 · 총 약 3분 구분 표시')
-            for want in ('약 2,007원', '%s kcal' % B.num_text(e0['kcal']), '단백질 %s g' % B.num_text(e0['protein'])):
-                check(want in t0, 'HD01 카드 수치 상세 일치: ' + want)
+            check('가열 1분 · 약 2,007원' in t0, 'HD01 카드 메타: 가열 1분 · 약 2,007원')
+            check(all(x not in t0 for x in ('kcal', '단백질', '1큰술 기준', '총 약', '해당 없음', 'r-batch')),
+                  'HD01 카드에 kcal·단백질·괄호 기준 없음')
             card02 = page.locator('#recipeGrid .r-card[data-slug="ep02-universal-soy-sauce"]').inner_text()
-            check('약 56원 (1큰술 기준)' in card02 and '1배치(13큰술) 전체 약 728원' in card02,
-                  'HD02 카드: 1큰술 기준 · 1배치(13큰술) 전체 728원 구분')
+            check('약 2분 · 약 56원/1큰술' in card02 and '1배치(13큰술)' not in card02 and 'kcal' not in card02,
+                  'HD02 카드 메타: 약 2분 · 약 56원/1큰술 (1배치 2번째 줄 없음)')
             set_search('전자레인지 콩나물무침', 1)
             t79 = page.locator('#recipeGrid .r-card').first.inner_text()
             e79 = by_slug['hd-079']
-            check(all(w in t79 for w in ('약 540원', '%s kcal' % B.num_text(e79['kcal']),
-                                         '단백질 %s g' % B.num_text(e79['protein']), e79['timeText'])),
-                  'HD79 카드: 원가·kcal·단백질·시간이 상세/인덱스와 일치 (%s / %s kcal / %s g / %s)' % (
-                      e79['priceText'], B.num_text(e79['kcal']), B.num_text(e79['protein']), e79['timeText']))
+            check('약 8분 · 약 540원' in t79 and all(x not in t79 for x in ('kcal', '단백질', '원가')),
+                  'HD79 카드 메타: 약 8분 · 약 540원 (간결 1줄)')
             set_search('')
             page.wait_for_timeout(120)
-            # 카드 36장 전체의 4수치가 인덱스와 일치하는지 (첫 화면 기준)
+            # 첫 36장 카드: 제목 + 메타 1줄 + (영상 카드) ▶ 영상, kcal·단백질 없음
             card_text = page.inner_text('#recipeGrid')
             bad = []
             for x in idx[:36]:
                 if x['kind'] != 'recipe':
                     continue
-                if x['priceText'] not in card_text or ('%s kcal' % B.num_text(x['kcal'])) not in card_text:
+                if x.get('metaText') and x['metaText'] not in card_text:
                     bad.append(x['slug'])
-            check(not bad, '첫 36장 카드에 원가·kcal 표시 (누락 %d)' % len(bad))
+            check(not bad, '첫 36장 카드 메타가 인덱스 metaText와 일치 (누락 %d)' % len(bad))
+            check('kcal' not in card_text and '단백질' not in card_text and '1큰술 기준' not in card_text,
+                  '첫 36장 카드에 kcal·단백질·(1큰술 기준) 없음')
+            check(page.locator('#recipeGrid .r-title').first.evaluate("e => getComputedStyle(e).fontSize") == '17px',
+                  '카드 제목 글자 크기 17px (v2.9.6 14.5px → v2.9.7 17px)')
+            # 상세에는 4종 모두 그대로 존재 (정보 손실 없음)
+            page.goto(base + '/recipes/ep01-egg-rice/', wait_until='domcontentloaded')
+            page.wait_for_timeout(250)
+            d1 = page.inner_text('.d-hero')
+            check('481 kcal' in d1 and '12.8 g' in d1 and '약 2,007원 (추정)' in d1 and '약 3분' in d1,
+                  'HD01 상세: 열량·단백질·재료비·시간 4종 유지')
+            page.goto(base + '/recipes/', wait_until='networkidle')
+            page.wait_for_function("document.querySelectorAll('#recipeGrid .r-card').length > 0", timeout=15000)
+            page.wait_for_timeout(150)
 
             print('\n== QA-02 HD02 상세 기준 구분 ==')
             page.goto(base + '/recipes/ep02-universal-soy-sauce/', wait_until='domcontentloaded')
@@ -214,7 +228,7 @@ def main():
             check(page.input_value('#recipeSearch') == '고등어', '뒤로가기: 검색어 고등어 복원')
             check(page.locator('#priceChips .cat-chip[data-price="p1"]').get_attribute('aria-pressed') == 'true',
                   '뒤로가기: 금액 ~2,000원 필터 복원')
-            check(cnt() == '6' and vid() == '1', '뒤로가기: 결과 6건 · 영상 1건 복원')
+            check(cnt() == '6', '뒤로가기: 결과 6건 복원')
             check(page.locator('#recipeGrid .r-card').count() == 6, '뒤로가기: 카드 6장 렌더')
 
             # 더 보기로 펼친 72장 + 스크롤 위치 복원
@@ -297,8 +311,7 @@ def main():
                   return {bad, sw, iw: window.innerWidth};
                 }''')
                 check(mix['sw'] <= mix['iw'], '[%dpx] 고등어 검색 가로 넘침 0' % W)
-                check(not mix['bad'], '[%dpx] 영상+글 혼합 행 높이·하단 배지 위치 일치' % W)
-                # 상세 가로 넘침
+                check(not mix['bad'], '[%dpx] 영상+글 혼합 행 높이·하단 배지 위치 일치' % W)                # 상세 가로 넘침
                 pg.goto(base + '/recipes/ep02-universal-soy-sauce/', wait_until='domcontentloaded')
                 pg.wait_for_timeout(150)
                 sw = pg.evaluate('Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)')

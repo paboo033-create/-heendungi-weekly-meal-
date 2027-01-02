@@ -240,7 +240,7 @@ CSS = r"""/* Heendungi Easy K-Food — /en/recipes/ 전용 추가 스타일
   background: rgba(47, 22, 11, .82); color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: .02em;
 }
 .en-card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.en-title { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.28; color: var(--brown); letter-spacing: -.01em; overflow-wrap: break-word; }
+.en-title { margin: 0; font-size: 16.5px; font-weight: 900; line-height: 1.3; color: var(--brown); letter-spacing: -.01em; overflow-wrap: break-word; }
 .en-ko { font-size: 12px; font-weight: 700; color: var(--brown-quiet); line-height: 1.35; overflow-wrap: break-word; }
 .en-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .en-chips span {
@@ -482,9 +482,9 @@ def head_common(site, title, desc, canonical, og_image, og_type, extra_jsonld, a
         out.append('<link rel="alternate" hreflang="ko" href="%s">' % esc(alternate_ko))
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
-    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.6">')
-    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">')
-    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.6">')
+    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.7">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.7">')
+    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.7">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="Heendungi Easy K-Food">')
     out.append('<meta property="og:locale" content="en_US">')
@@ -513,7 +513,7 @@ def foot(doc, disclaimer=True):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
-    rows.append('<script src="/recipes/engagement.js?v=2.9.6" defer></script>')
+    rows.append('<script src="/recipes/engagement.js?v=2.9.7" defer></script>')
     return '\n'.join(rows)
 
 
@@ -584,8 +584,9 @@ def card_html(it, site, cat_map):
     rows.append('            <span class="r-cat">%s %s</span>' % (cat['icon'], esc(cat['label'])))
     rows.append('            <h2 class="en-title">%s</h2>' % esc(it['title_en']))
     rows.append('            <span class="en-ko" lang="ko">%s</span>' % esc(it['title_ko']))
-    rows.append('            <span class="en-chips"><span>⏱ %s min</span><span class="price">%s</span><span>%s g protein</span><span>%s kcal</span></span>'
-                % (it['time_min'], esc(usd_text(it['price_usd'])), num_text(it['protein_g']), num_text(it['kcal'])))
+    # v2.9.7: 카드 메타 1줄 — 시간 · 가격만 (단백질·kcal 제거)
+    rows.append('            <span class="en-chips"><span>⏱ %s min</span><span class="price">%s</span></span>'
+                % (it['time_min'], esc(usd_text(it['price_usd']))))
     rows.append('          </div>')
     rows.append('        </a>')
     rows.append('        <div class="en-card-actions">')
@@ -661,19 +662,17 @@ def build_index(doc, items):
     out.append('      </div>')
     out.append('      <div class="chip-row" id="catChips" role="group" aria-label="Category">')
     out.append('        <span class="chip-label" aria-hidden="true">Type</span>')
-    out.append('        <button class="cat-chip" type="button" data-cat="all" aria-pressed="true">All <span class="n">%d</span></button>' % n)
+    out.append('        <button class="cat-chip" type="button" data-cat="all" aria-pressed="true">All</button>')
     for c in doc['categories']:
-        cnt = sum(1 for i in items if i['category'] == c['key'])
-        out.append('        <button class="cat-chip" type="button" data-cat="%s" aria-pressed="false">%s %s <span class="n">%d</span></button>'
-                   % (esc(c['key']), c['icon'], esc(c['label']), cnt))
+        out.append('        <button class="cat-chip" type="button" data-cat="%s" aria-pressed="false">%s %s</button>'
+                   % (esc(c['key']), c['icon'], esc(c['label'])))
     out.append('      </div>')
     out.append('      <div class="chip-row" id="priceChips" role="group" aria-label="Approximate cost per serving">')
     out.append('        <span class="chip-label" aria-hidden="true">Cost</span>')
     out.append('        <button class="cat-chip price-chip" type="button" data-price="all" aria-pressed="true">All</button>')
     for b in bands:
-        cnt = sum(1 for i in items if band_of(i['price_usd']) == b['key'])
-        out.append('        <button class="cat-chip price-chip" type="button" data-price="%s" aria-pressed="false">%s <span class="n">%d</span></button>'
-                   % (esc(b['key']), esc(b['label']), cnt))
+        out.append('        <button class="cat-chip price-chip" type="button" data-price="%s" aria-pressed="false">%s</button>'
+                   % (esc(b['key']), esc(b['label'])))
     out.append('      </div>')
     out.append('    </section>')
     out.append('')

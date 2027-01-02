@@ -41,7 +41,7 @@
   background: rgba(47, 22, 11, .82); color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: .02em;
 }
 .en-card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.en-title { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.28; color: var(--brown); letter-spacing: -.01em; overflow-wrap: break-word; }
+.en-title { margin: 0; font-size: 16.5px; font-weight: 900; line-height: 1.3; color: var(--brown); letter-spacing: -.01em; overflow-wrap: break-word; }
 .en-ko { font-size: 12px; font-weight: 700; color: var(--brown-quiet); line-height: 1.35; overflow-wrap: break-word; }
 .en-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .en-chips span {
