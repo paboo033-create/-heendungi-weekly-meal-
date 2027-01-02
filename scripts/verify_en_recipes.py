@@ -178,8 +178,12 @@ def main():
           and cp[0].get('mainEntity', {}).get('numberOfItems') == 16
           and len(cp[0].get('mainEntity', {}).get('itemListElement', [])) == 16,
           'CollectionPage JSON-LD · ItemList 16 (inLanguage en)')
-    check('<script src=' not in lst, '외부 스크립트 없음')
-    check(lst.count('<script') == 3, '스크립트 = JSON-LD 1 + 공유 1 + 필터 1')
+    check(lst.replace('<script src="/recipes/engagement.js" defer></script>', '').count('<script src=') == 0
+          and lst.count('<script src="/recipes/engagement.js" defer></script>') == 1,
+          '외부 스크립트 없음 (자체 same-origin /recipes/engagement.js 1개만)')
+    check(lst.count('<script') == 4, '스크립트 = JSON-LD 1 + 공유 1 + 필터 1 + 좋아요·댓글 1')
+    check(lst.count('data-slug="') == 16, '카드 16장 data-slug (목록 집계 배지용)')
+    check('<link rel="stylesheet" href="/recipes/engagement.css">' in lst, '좋아요·댓글 공용 CSS 연결')
 
     print('== 4) 상세 16편 전수 검사 ==')
     slugs = set(it['slug'] for it in items)
@@ -258,8 +262,13 @@ def main():
                 and r.get('sameAs') == [it['tiktok_url']]
                 and r.get('image') == ['%s/en/recipes/%s' % (site, it['thumb'])]):
             bad.append(tag + ':recipe-jsonld')
-        if '<script src=' in h:
+        if '<script src=' in h.replace('<script src="/recipes/engagement.js" defer></script>', ''):
             bad.append(tag + ':external-script')
+        if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
+                or 'data-slug="%s"' % it['slug'] not in h):
+            bad.append(tag + ':engagement-ui')
+        if 'Like' not in h or 'Post' not in h or 'Nickname (optional' not in h:
+            bad.append(tag + ':engagement-en-labels')
     check(not bad, '상세 16편 전수 검사(언어·canonical·h1·한국어명·TikTok 임베드·버튼·재료·단계·안전·공유·관련4·이전/다음·Recipe JSON-LD) — %s'
           % (', '.join(bad[:8]) if bad else '16편 모두 OK'))
 

@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="stylesheet" href="/recipes/recipes.css">
+<link rel="stylesheet" href="/recipes/engagement.css">
 <link rel="stylesheet" href="/en/recipes/en.css">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Heendungi Easy K-Food">
@@ -68,6 +69,10 @@
       <p class="video-src">TikTok <a href="https://www.tiktok.com/@happyjoin033" target="_blank" rel="noopener">@happyjoin033</a> · 0:47 · <a href="https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40happyjoin033%2Fvideo%2F7724885907278531846" target="_blank" rel="noopener" title="TikTok official oEmbed data for this video">oEmbed</a></p>
     </section>
 
+  <div class="eng-like-row">
+    <button class="like-btn" id="likeBtn" type="button" data-slug="oatmeal-egg-porridge" aria-pressed="false" aria-label="Like"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">Like</span> <span class="like-count" id="likeCount">0</span></button>
+  </div>
+
     <section class="card" aria-labelledby="sec-ing">
       <h2 id="sec-ing"><span class="num">1</span>Ingredients &amp; measures <span class="sub">1 serving · cup &amp; spoon + g/mL</span></h2>
       <ul class="ing-list">
@@ -97,6 +102,22 @@
       </ul>
       <p class="source-line">Recipe data: Heendungi Recipe DB v6.1 (HD06, Korean original: <a href="/recipes/ep07-oatmeal-egg-porridge/" hreflang="ko" lang="ko">전자레인지 3분 오트밀 계란죽</a>) · Video: TikTok @happyjoin033 (2026-12-30) · Allergies and cross-contact are not guaranteed — always check product labels.</p>
     </section>
+
+    <section class="card comments" id="comments" data-slug="oatmeal-egg-porridge" aria-labelledby="sec-comments">
+      <h2 id="sec-comments">💬 Comments <span class="sub"><span id="commentCount">0</span></span></h2>
+      <form class="cmt-form" id="commentForm" novalidate>
+        <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="Nickname (optional, max 16)" aria-label="Nickname (optional, max 16)">
+        <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="Write a comment (2–300 characters)" aria-label="Comment (2–300 characters)"></textarea>
+        <div class="cmt-row">
+          <span class="cmt-hint">Be kind — links and rude words are blocked automatically.</span>
+          <button class="cmt-submit" id="cmtSubmit" type="submit">Post</button>
+        </div>
+      </form>
+      <p class="cmt-msg" id="cmtMsg" role="status" aria-live="polite"></p>
+      <ul class="cmt-list" id="cmtList"></ul>
+      <p class="cmt-empty" id="cmtEmpty">Be the first to comment.</p>
+    </section>
+
 
     <section class="card related" aria-labelledby="sec-related">
       <h2 id="sec-related">🍲 More easy Korean recipes</h2>
@@ -210,5 +231,6 @@
   window.__heendungiShare = { copyUrl: copyUrl, shareFrom: shareFrom };
 })();
 </script>
+<script src="/recipes/engagement.js" defer></script>
 </body>
 </html>

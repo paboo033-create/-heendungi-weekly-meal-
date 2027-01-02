@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF6EE">
 <title>개인정보처리방침 · 흰둥이 초간단 식단</title>
-<meta name="description" content="흰둥이 초간단 식단(https://heendungi-meal.pages.dev) 공식 개인정보처리방침 — 시행일 2027-01-01. 회원가입·로그인·결제가 없고, 입력한 내용은 내 기기 브라우저 안에만 저장됩니다.">
+<meta name="description" content="흰둥이 초간단 식단(https://heendungi-meal.pages.dev) 공식 개인정보처리방침 — 시행일 2027-01-02. 회원가입·로그인·결제가 없고, 식단 입력은 내 기기 브라우저 안에만, 레시피 좋아요·댓글은 익명으로 Cloudflare D1에만 저장됩니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="개인정보처리방침 · 흰둥이 초간단 식단">
-<meta property="og:description" content="흰둥이 초간단 식단 개인정보처리방침 (시행일 2027-01-01)">
+<meta property="og:description" content="흰둥이 초간단 식단 개인정보처리방침 (시행일 2027-01-02)">
 <meta property="og:url" content="https://heendungi-meal.pages.dev/privacy">
 <style>
 :root {
@@ -201,21 +201,24 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
     <div class="hero">
       <span class="hero-badge">🔒 개인정보처리방침</span>
       <h1>흰둥이 초간단 식단<br>개인정보처리방침</h1>
-      <p class="hero-sub">시행일: 2027-01-01 · 운영자: 글빛공방</p>
+      <p class="hero-sub">시행일: 2027-01-02 · 운영자: 글빛공방</p>
     </div>
 
     <div class="summary">
       <p>흰둥이 초간단 식단은 <span class="em">회원가입·로그인·결제 없이</span> 누구나 무료로 쓰는 식단 계산 웹앱이에요.</p>
-      <p>입력하신 내용은 서버가 아니라 <span class="em">사용자 본인 기기(브라우저) 안에만</span> 저장돼요.</p>
+      <p>예산·식단 조건 같은 입력은 <span class="em">사용자 본인 기기(브라우저) 안에만</span> 저장돼요. 레시피 좋아요·댓글만 익명으로 서버(Cloudflare D1)에 보관해요.</p>
     </div>
 
     <section class="card">
       <h2><span class="num">1</span>수집·저장하는 개인정보</h2>
       <ul>
         <li>현재 본 서비스는 <strong>회원가입·로그인·결제 기능을 제공하지 않습니다.</strong></li>
-        <li>서버에 이름·이메일·전화번호 등 <strong>개인정보를 수집·저장하지 않습니다.</strong></li>
-        <li>앱에서 입력하는 예산·식단 조건 등은 외부 서버로 전송되지 않으며, 기기 안에서만 계산에 사용됩니다.</li>
+        <li>이름·이메일·전화번호·주소 등 <strong>개인을 식별하는 정보는 수집·저장하지 않습니다.</strong></li>
+        <li><strong>레시피 좋아요·댓글</strong> 기능을 위해 입력하신 <strong>닉네임(선택)·댓글 내용·기기 식별 해시(익명 좋아요 중복 방지·본인 댓글 삭제용)·작성 시각</strong>을 Cloudflare D1 데이터베이스에 저장합니다. 닉네임을 비워 두면 '익명 흰둥이'로 표시되며, 실제 이름·연락처는 적지 마세요.</li>
+        <li>기기 식별 해시는 브라우저가 무작위로 만든 익명 기기 ID를 서버에서 단방향(SHA-256)으로 바꾼 값입니다. 기기 ID 원문이나 IP 주소는 데이터베이스에 저장하지 않습니다.</li>
+        <li>앱에서 입력하는 예산·식단 조건 등은 외부 서버로 전송되지 않습니다. 기기 안에서만 계산에 사용됩니다.</li>
       </ul>
+      <div class="note" lang="en"><strong>English:</strong> Likes and comments store your nickname (optional), comment text, an anonymous device hash and timestamp in Cloudflare D1. There is no sign-up, login, payment or collection of personal identifiers. Please do not write your real name or contact details in a comment.</div>
     </section>
 
     <section class="card">
@@ -223,6 +226,7 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
       <p>사용자가 선택한 <strong>예산·식단 조건·제외 식재료·추가 담은 재료·보유 체크 상태·장바구니 확인 상태·누적 기록·첫인사 화면 확인 여부</strong> 등은 <span class="hl">사용자 본인 기기(브라우저) 안에만 저장</span>되며 외부 서버로 전송되지 않습니다.</p>
       <ul>
         <li><code>localStorage</code> — 예산, 식단 기간·하루 끼니 수·식단 유형·도시락 횟수, 제외 식재료, 추가 담은 재료, 보유·구매 체크 상태, 주·월·분기·연 누적 기록 등 (기기별 저장)</li>
+        <li><code>localStorage</code> — <code>heendungi_device_id</code>: 좋아요 중복 방지와 본인 댓글 삭제에만 쓰는 무작위 익명 기기 ID (서버에는 해시로만 저장)</li>
         <li><code>sessionStorage</code> — 현재 탭에서 첫인사 화면을 확인했는지 여부</li>
       </ul>
       <div class="note"><strong>언제든 지울 수 있어요.</strong> 브라우저의 사이트 데이터 삭제 또는 앱·브라우저 삭제로 저장된 내용을 바로 지울 수 있습니다. 기기를 바꾸면 저장 내용은 자동으로 옮겨지지 않습니다.</div>
@@ -238,6 +242,7 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
       <h2><span class="num">4</span>제3자 제공 및 외부 링크</h2>
       <ul>
         <li>개인정보를 제3자에게 제공·판매하지 않습니다.</li>
+        <li>좋아요·댓글 데이터는 서비스 운영을 위해 Cloudflare Pages Functions와 Cloudflare D1에 보관됩니다.</li>
         <li>앱에 있는 쿠팡 인플루언서·유튜브 등 외부 쇼핑·참고 링크를 누르면 해당 사이트로 이동하며, 그때부터는 해당 사이트의 개인정보처리방침이 적용됩니다.</li>
         <li>외부 링크를 통해 구매하셔도 본 서비스는 결제 정보를 받지 않습니다.</li>
       </ul>
@@ -263,7 +268,7 @@ a.link:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; bor
     <p><span class="foot-name">흰둥이 초간단 식단</span> · 운영자: 글빛공방</p>
     <p>문의: <a class="link" href="mailto:paboo033@gmail.com">paboo033@gmail.com</a></p>
     <p>서비스: <a class="link" href="https://heendungi-meal.pages.dev/">https://heendungi-meal.pages.dev</a></p>
-    <p>시행일: 2027-01-01</p>
+    <p>시행일: 2027-01-02</p>
     <div class="foot-back-row">
       <a class="back-btn" href="/" aria-label="앱으로 돌아가기">← 앱으로 돌아가기</a>
     </div>

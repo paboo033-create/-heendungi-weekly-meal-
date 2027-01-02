@@ -798,6 +798,7 @@ def head_common(title, desc, canonical, og_image, og_type='website', extra_jsonl
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
     out.append('<link rel="stylesheet" href="/recipes/recipes.css">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="흰둥이 초간단 식단">')
     out.append('<meta property="og:locale" content="ko_KR">')
@@ -828,6 +829,7 @@ def foot(site, include_disclaimer=True, disclaimer=''):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
+    rows.append('<script src="/recipes/engagement.js" defer></script>')
     rows.append('</body>')
     rows.append('</html>')
     return '\n'.join(rows)
@@ -883,6 +885,33 @@ def soon_box():
     <span aria-hidden="true">🎬</span>
     <span><b>영상 준비 중</b> · 유튜브에서 순차 공개</span>
   </section>'''
+
+
+def like_button_html(slug, label='좋아요'):
+    """v2.9.2: 레시피 좋아요 토글 버튼 — recipes/engagement.js 가 #likeBtn 을 찾아 동작한다."""
+    return ('<button class="like-btn" id="likeBtn" type="button" data-slug="%s" aria-pressed="false" aria-label="%s">'
+            '<span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> '
+            '<span class="like-label">%s</span> <span class="like-count" id="likeCount">0</span></button>'
+            % (esc(slug), esc(label), esc(label)))
+
+
+def comments_section_html(slug):
+    """v2.9.2: 레시피 댓글 섹션 — 입력값은 서버에 plain text 저장, 화면에는 JS 가 textContent 로만 그린다."""
+    return f'''    <section class="card comments" id="comments" data-slug="{esc(slug)}" aria-labelledby="sec-comments">
+      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">0</span>개</span></h2>
+      <form class="cmt-form" id="commentForm" novalidate>
+        <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (선택 · 최대 16자)" aria-label="닉네임 (선택, 최대 16자)">
+        <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="이 레시피 어땠어요? (2~300자)" aria-label="댓글 내용 (2~300자)"></textarea>
+        <div class="cmt-row">
+          <span class="cmt-hint">서로 배려하는 말로 남겨 주세요. 링크·비속어는 자동으로 막혀요.</span>
+          <button class="cmt-submit" id="cmtSubmit" type="submit">등록</button>
+        </div>
+      </form>
+      <p class="cmt-msg" id="cmtMsg" role="status" aria-live="polite"></p>
+      <ul class="cmt-list" id="cmtList"></ul>
+      <p class="cmt-empty" id="cmtEmpty">첫 댓글을 남겨 보세요.</p>
+    </section>
+'''
 
 
 def related_for(it, recipes):
@@ -1038,6 +1067,10 @@ def build_detail(it, items, doc, related):
         body.append('    ' + share_button(canonical, share_title, share_text))
         body.append('  </div>')
     body.append('')
+    body.append('  <div class="eng-like-row">')
+    body.append('    ' + like_button_html(slug))
+    body.append('  </div>')
+    body.append('')
 
     if is_recipe:
         body.append('    <section class="card" aria-labelledby="sec-ing">')
@@ -1095,6 +1128,8 @@ def build_detail(it, items, doc, related):
         body.append('      </ul>')
         body.append('      <p class="source-line">정보 출처: 흰둥이 먹거리정보 #%02d 영상과 설명란 · 페이지 정리: 흰둥이 초간단 식단</p>' % ep)
         body.append('    </section>')
+    body.append('')
+    body.append(comments_section_html(slug))
     body.append('')
 
     if related:

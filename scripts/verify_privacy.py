@@ -65,17 +65,23 @@ def local_checks():
 
     # 사실 기반 문구
     must = [
-        ('시행일: 2027-01-01', '시행일 2027-01-01'),
+        ('시행일: 2027-01-02', '시행일 2027-01-02'),
         ('흰둥이 초간단 식단', '서비스명 흰둥이 초간단 식단'),
         ('https://heendungi-meal.pages.dev', '서비스 주소'),
         ('운영자: 글빛공방', '운영자 글빛공방'),
         ('paboo033@gmail.com', '문의 이메일 paboo033@gmail.com'),
         ('회원가입·로그인·결제 기능을 제공하지 않습니다', '회원가입·로그인·결제 없음'),
-        ('개인정보를 수집·저장하지 않습니다', '서버에 개인정보 수집·저장 없음'),
+        ('개인을 식별하는 정보는 수집·저장하지 않습니다', '이름·이메일·전화번호 등 개인식별 정보 수집·저장 없음'),
+        ('Cloudflare D1', '좋아요·댓글 Cloudflare D1 저장 사실 명시'),
+        ('닉네임(선택)·댓글 내용·기기 식별 해시(익명 좋아요 중복 방지·본인 댓글 삭제용)·작성 시각', 'D1 저장 항목(닉네임·댓글·기기 해시·시각)'),
+        ('기기 식별 해시는 브라우저가 무작위로 만든 익명 기기 ID를 서버에서 단방향(SHA-256)', '기기 ID 단방향 해시·원문 비저장'),
+        ('기기 ID 원문이나 IP 주소는 데이터베이스에 저장하지 않습니다', '기기 ID 원문·IP 미저장'),
+        ('heendungi_device_id', '기기 내 익명 기기 ID 키 안내'),
+        ('Likes and comments store your nickname', '영문 안내(좋아요·댓글 저장)'),
         ('localStorage', 'localStorage 안내'),
         ('sessionStorage', 'sessionStorage 안내'),
         ('사용자 본인 기기(브라우저) 안에만 저장', '기기 내에만 저장'),
-        ('외부 서버로 전송되지 않습니다', '외부 서버 전송 없음'),
+        ('외부 서버로 전송되지 않습니다', '식단 입력은 외부 서버 전송 없음'),
         ('사이트 데이터 삭제', '브라우저 데이터 삭제로 제거 가능'),
         ('Cloudflare Web Analytics', 'Cloudflare Web Analytics 안내'),
         ('쿠키를 사용하지 않는 익명 집계 방문 통계', '쿠키 없는 익명 통계'),
@@ -167,7 +173,7 @@ def live_checks():
         check('text/html' in ct, '%s Content-Type text/html (%s)' % (path, ct))
         cc = headers.get('Cache-Control') or headers.get('cache-control') or ''
         check('max-age=0' in cc or 'must-revalidate' in cc, '%s HTML 재검증 캐시 헤더 (%s)' % (path, cc))
-        check('개인정보처리방침' in body and '시행일: 2027-01-01' in body, '%s 본문에 제목·시행일' % path)
+        check('개인정보처리방침' in body and '시행일: 2027-01-02' in body, '%s 본문에 제목·시행일' % path)
         check('href="/"' in body and '← 앱으로 돌아가기' in body, '%s 상단 돌아가기 버튼' % path)
         check('paboo033@gmail.com' in body and '글빛공방' in body, '%s 운영자·문의 이메일' % path)
         check('Cloudflare Web Analytics' in body and 'localStorage' in body, '%s 방문통계·저장소 조항' % path)

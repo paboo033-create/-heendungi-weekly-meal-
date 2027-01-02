@@ -461,6 +461,7 @@ def head_common(site, title, desc, canonical, og_image, og_type, extra_jsonld, a
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
     out.append('<link rel="stylesheet" href="/recipes/recipes.css">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css">')
     out.append('<link rel="stylesheet" href="/en/recipes/en.css">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="Heendungi Easy K-Food">')
@@ -490,6 +491,7 @@ def foot(doc, disclaimer=True):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
+    rows.append('<script src="/recipes/engagement.js" defer></script>')
     return '\n'.join(rows)
 
 
@@ -502,6 +504,33 @@ def share_button(canonical, title, text, label='Share', extra_class=''):
 def detail_share_text(it):
     return '%s (Korean: %s) · %s · %s · %s' % (
         it['title_en'], it['title_ko'], usd_text(it['price_usd']), '%s min' % it['time_min'], '%s kcal' % num_text(it['kcal']))
+
+
+def like_button_html(slug, label='Like'):
+    """v2.9.2: 좋아요 토글 버튼 — /recipes/engagement.js 가 #likeBtn 을 찾아 동작한다."""
+    return ('<button class="like-btn" id="likeBtn" type="button" data-slug="%s" aria-pressed="false" aria-label="%s">'
+            '<span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> '
+            '<span class="like-label">%s</span> <span class="like-count" id="likeCount">0</span></button>'
+            % (esc(slug), esc(label), esc(label)))
+
+
+def comments_section_html(slug):
+    """v2.9.2: 댓글 섹션 (영어 라벨) — 서버에 plain text 저장, 화면에는 JS 가 textContent 로만 그린다."""
+    return f'''    <section class="card comments" id="comments" data-slug="{esc(slug)}" aria-labelledby="sec-comments">
+      <h2 id="sec-comments">💬 Comments <span class="sub"><span id="commentCount">0</span></span></h2>
+      <form class="cmt-form" id="commentForm" novalidate>
+        <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="Nickname (optional, max 16)" aria-label="Nickname (optional, max 16)">
+        <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="Write a comment (2–300 characters)" aria-label="Comment (2–300 characters)"></textarea>
+        <div class="cmt-row">
+          <span class="cmt-hint">Be kind — links and rude words are blocked automatically.</span>
+          <button class="cmt-submit" id="cmtSubmit" type="submit">Post</button>
+        </div>
+      </form>
+      <p class="cmt-msg" id="cmtMsg" role="status" aria-live="polite"></p>
+      <ul class="cmt-list" id="cmtList"></ul>
+      <p class="cmt-empty" id="cmtEmpty">Be the first to comment.</p>
+    </section>
+'''
 
 
 def card_html(it, site, cat_map):
@@ -520,8 +549,8 @@ def card_html(it, site, cat_map):
                  '<span class="en-ep">EP %02d</span></span>' % (it['category'], cat['icon'], it['ep']))
     sh_title = '%s — Heendungi Easy K-Food' % it['title_en']
     rows = []
-    rows.append('      <article class="en-card" data-cat="%s" data-band="%s" data-ep="%02d" data-q="%s">'
-                % (esc(it['category']), band_of(it['price_usd']), it['ep'], esc(q)))
+    rows.append('      <article class="en-card" data-cat="%s" data-band="%s" data-ep="%02d" data-slug="%s" data-q="%s">'
+                % (esc(it['category']), band_of(it['price_usd']), it['ep'], esc(it['slug']), esc(q)))
     rows.append('        <a class="en-card-link" href="/en/recipes/%s/">' % esc(it['slug']))
     rows.append('          ' + thumb)
     rows.append('          <div class="en-card-body">')
@@ -739,6 +768,10 @@ def build_detail(it, items, doc, related):
     out.append('      <p class="video-src">TikTok <a href="%s" target="_blank" rel="noopener">@happyjoin033</a> · %s · <a href="%s" target="_blank" rel="noopener" title="TikTok official oEmbed data for this video">oEmbed</a></p>' % (TIKTOK_PROFILE, duration_label(it['duration_s']), esc(oembed_url(it['tiktok_url']))))
     out.append('    </section>')
     out.append('')
+    out.append('  <div class="eng-like-row">')
+    out.append('    ' + like_button_html(it['slug']))
+    out.append('  </div>')
+    out.append('')
     out.append('    <section class="card" aria-labelledby="sec-ing">')
     out.append('      <h2 id="sec-ing"><span class="num">1</span>Ingredients &amp; measures <span class="sub">1 serving · cup &amp; spoon + g/mL</span></h2>')
     out.append('      <ul class="ing-list">')
@@ -768,6 +801,8 @@ def build_detail(it, items, doc, related):
     out.append('      <p class="source-line">Recipe data: Heendungi Recipe DB v6.1 (%s, Korean original: <a href="/recipes/%s/" hreflang="ko" lang="ko">%s</a>) · Video: TikTok @happyjoin033 (%s) · Allergies and cross-contact are not guaranteed — always check product labels.</p>'
                % (esc(it['ko_db_id']), esc(it['ko_slug']), esc(it['title_ko']), esc(it['posted'])))
     out.append('    </section>')
+    out.append('')
+    out.append(comments_section_html(it['slug']))
     out.append('')
     out.append('    <section class="card related" aria-labelledby="sec-related">')
     out.append('      <h2 id="sec-related">🍲 More easy Korean recipes</h2>')

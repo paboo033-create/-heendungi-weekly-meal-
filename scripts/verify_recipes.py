@@ -218,6 +218,12 @@ def local_checks(bundle):
     check('id="emptyReset"' in lst, '검색 결과 없음 + 초기화 버튼')
     check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내')
     check('href="/privacy">개인정보처리방침</a>' in lst, '개인정보처리방침(/privacy) 링크')
+    # v2.9.2: 좋아요·댓글 공용 스크립트/스타일
+    check('<link rel="stylesheet" href="/recipes/engagement.css">' in lst and '<script src="/recipes/engagement.js" defer></script>' in lst,
+          '목록에 좋아요·댓글 공용 CSS/JS 연결')
+    check(os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.js')) and os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.css')),
+          'recipes/engagement.js · recipes/engagement.css 존재')
+    check('id="likeBtn"' not in lst and 'id="commentForm"' not in lst, '목록에는 상세용 좋아요·댓글 위젯 없음(카드 집계만)')
     lds = ld_blocks(lst)
     check(len(lds) == 1 and lds[0].get('@type') == 'CollectionPage' and '__parse_error__' not in lds[0], '목록 JSON-LD CollectionPage 파싱 OK')
     if lds and lds[0].get('mainEntity'):
@@ -231,10 +237,15 @@ def local_checks(bundle):
     count_video = 0
     related_bad = []
     jsonld_bad = []
+    eng_bad = []
     for idx_i, it in enumerate(items):
         h = read(os.path.join(RECIPES_DIR, it['slug'], 'index.html'))
         tag = '%s %s' % ('#%02d' % it['ep'] if it.get('ep') else 'new', it['slug'])
         canon = '%s/recipes/%s/' % (site, it['slug'])
+        if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
+                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js" defer></script>' not in h
+                or '<link rel="stylesheet" href="/recipes/engagement.css">' not in h):
+            eng_bad.append(tag + ' 좋아요·댓글 UI')
         if '<link rel="canonical" href="%s">' % canon not in h:
             jsonld_bad.append(tag + ' canonical')
         if ('<meta property="og:title" content="%s">' % B.esc('%s · 흰둥이 레시피 백과' % it['title'])) not in h:
@@ -352,6 +363,7 @@ def local_checks(bundle):
           '상세 구성: 요리 551 · 영상 22 · 영상 준비 중 531 (실제 %d · %d · %d)' % (count_recipe_pages, count_video, count_soon))
     check(not jsonld_bad, '상세 553편 전수 검사 (canonical·임베드·JSON-LD·본문·이전/다음) — %s' % (', '.join(jsonld_bad[:5]) if jsonld_bad else '모두 OK'))
     check(not related_bad, '관련 레시피 4개(유효 slug·중복 없음) — %s' % (', '.join(related_bad[:5]) if related_bad else '553편 모두 OK'))
+    check(not eng_bad, '상세 553편 좋아요 버튼 · 댓글 섹션 · 공용 JS/CSS — %s' % (', '.join(eng_bad[:5]) if eng_bad else '모두 OK'))
 
     print('== 5) 금지/정직 표기 ==')
     all_html = '\n'.join(read(p) for p in htmls)

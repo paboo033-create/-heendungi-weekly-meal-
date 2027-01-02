@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="stylesheet" href="/recipes/recipes.css">
+<link rel="stylesheet" href="/recipes/engagement.css">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -60,6 +61,10 @@
     <button class="share-btn" type="button" data-share-url="https://heendungi-meal.pages.dev/recipes/hd-199/" data-share-title="미트볼 양송이 볶음우동 · 흰둥이 레시피 백과" data-share-text="미트볼 양송이 볶음우동 · 재료비 약 3,770원 (추정) · 시간 약 10분">📤 공유하기</button>
   </div>
 
+  <div class="eng-like-row">
+    <button class="like-btn" id="likeBtn" type="button" data-slug="hd-199" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount">0</span></button>
+  </div>
+
     <section class="card" aria-labelledby="sec-ing">
       <h2 id="sec-ing"><span class="num">1</span>재료 · 계량 <span class="sub">1인분 · 한끼</span></h2>
       <ul class="ing-list">
@@ -92,6 +97,22 @@
       </ul>
       <p class="source-line">재료·계량·영양: 흰둥이 초간단 레시피 DB v6.1-unified (HD199) · 영상: 흰둥이 먹거리정보 유튜브에서 순차 공개 · 알레르기·교차오염 여부는 보장하지 않아요.</p>
     </section>
+
+    <section class="card comments" id="comments" data-slug="hd-199" aria-labelledby="sec-comments">
+      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">0</span>개</span></h2>
+      <form class="cmt-form" id="commentForm" novalidate>
+        <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (선택 · 최대 16자)" aria-label="닉네임 (선택, 최대 16자)">
+        <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="이 레시피 어땠어요? (2~300자)" aria-label="댓글 내용 (2~300자)"></textarea>
+        <div class="cmt-row">
+          <span class="cmt-hint">서로 배려하는 말로 남겨 주세요. 링크·비속어는 자동으로 막혀요.</span>
+          <button class="cmt-submit" id="cmtSubmit" type="submit">등록</button>
+        </div>
+      </form>
+      <p class="cmt-msg" id="cmtMsg" role="status" aria-live="polite"></p>
+      <ul class="cmt-list" id="cmtList"></ul>
+      <p class="cmt-empty" id="cmtEmpty">첫 댓글을 남겨 보세요.</p>
+    </section>
+
 
     <section class="card related" aria-labelledby="sec-related">
       <h2 id="sec-related">🍲 함께 보면 좋은 레시피</h2>
@@ -204,5 +225,6 @@
   });
 })();
 </script>
+<script src="/recipes/engagement.js" defer></script>
 </body>
 </html>

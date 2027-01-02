@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="stylesheet" href="/recipes/recipes.css">
+<link rel="stylesheet" href="/recipes/engagement.css">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -56,6 +57,10 @@
       <span class="video-src">흰둥이 먹거리정보 #05</span>
     </div>
   </section>
+
+  <div class="eng-like-row">
+    <button class="like-btn" id="likeBtn" type="button" data-slug="ep05-cvs-new-releases" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount">0</span></button>
+  </div>
 
     <section class="card" aria-labelledby="sec-1">
       <h2 id="sec-1"><span class="num">1</span>편의점 4사 신상 한눈에 보기</h2>
@@ -116,6 +121,22 @@
       </ul>
       <p class="source-line">정보 출처: 흰둥이 먹거리정보 #05 영상과 설명란 · 페이지 정리: 흰둥이 초간단 식단</p>
     </section>
+
+    <section class="card comments" id="comments" data-slug="ep05-cvs-new-releases" aria-labelledby="sec-comments">
+      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">0</span>개</span></h2>
+      <form class="cmt-form" id="commentForm" novalidate>
+        <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (선택 · 최대 16자)" aria-label="닉네임 (선택, 최대 16자)">
+        <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="이 레시피 어땠어요? (2~300자)" aria-label="댓글 내용 (2~300자)"></textarea>
+        <div class="cmt-row">
+          <span class="cmt-hint">서로 배려하는 말로 남겨 주세요. 링크·비속어는 자동으로 막혀요.</span>
+          <button class="cmt-submit" id="cmtSubmit" type="submit">등록</button>
+        </div>
+      </form>
+      <p class="cmt-msg" id="cmtMsg" role="status" aria-live="polite"></p>
+      <ul class="cmt-list" id="cmtList"></ul>
+      <p class="cmt-empty" id="cmtEmpty">첫 댓글을 남겨 보세요.</p>
+    </section>
+
 
     <nav class="cta-row" aria-label="이어서 하기">
       <a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>
@@ -202,5 +223,6 @@
   });
 })();
 </script>
+<script src="/recipes/engagement.js" defer></script>
 </body>
 </html>

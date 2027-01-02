@@ -55,3 +55,10 @@
 
 /en/recipes/thumbs/*
   Cache-Control: public, max-age=604800
+
+# v2.9.2 — 레시피 좋아요·댓글 공용 JS/CSS (수정이 빨리 반영되도록 5분 캐시)
+/recipes/engagement.js
+  Cache-Control: public, max-age=300, stale-while-revalidate=60
+
+/recipes/engagement.css
+  Cache-Control: public, max-age=300, stale-while-revalidate=60

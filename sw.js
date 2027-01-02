@@ -119,6 +119,8 @@ self.addEventListener('fetch', function (event) {
   if (isHTMLRequest(request, url)) { event.respondWith(networkFirst(request)); return; }
 
   var path = url.pathname;
+  // v2.9.2: 좋아요·댓글 API(/api/*)는 캐시하지 않고 항상 네트워크로 보냅니다(최신 개수·내 상태 유지).
+  if (path.indexOf('/api/') === 0) return;
   if (path.slice(-5) === '.json' || path.slice(-11) === '.webmanifest' || path.slice(-9) === '/worker.js' || path.slice(-7) === '/sw.js') {
     event.respondWith(networkFirst(request));
     return;
