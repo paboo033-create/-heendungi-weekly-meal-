@@ -4,15 +4,15 @@
 
 검사 항목
   1) 데이터: recipes_featured.json(22편) + recipes_catalog.json(알짜 main 549) + recipes_youtube_map.json
-     → 전체 553편(요리 551 + 먹거리 정보 2) · 영상 22 · 영상 준비 중 531 · 중복 0
+     → 전체 553편(요리 551 + 먹거리 정보 2) · 영상 23(ep01~ep22 + hd-676) · 영상 준비 중 530 · 중복 0
   2) 파일: 목록 1 + 상세 553 = HTML 554개, recipes_index.json(경량 인덱스), recipes.css, sitemap.xml
   3) 목록 /recipes/ : 검색·종류 탭(전체/🎬 영상 있음/4 카테고리)·금액 칩 5·주재료 칩 10·첫 36장·더 보기·인덱스 fetch
   4) 상세 553편: 기존 ep01~ep22 URL 100% 보존(유튜브 임베드·썸네일·#NN),
-                 신규 hd-### 531편(영상 준비 중 안내·가짜 썸네일/iframe 없음),
+                 신규 hd-### 531편(hd-676 영상 임베드 + 530편 영상 준비 중 안내·가짜 썸네일/iframe 없음),
                  JSON-LD Recipe(요리 551편) · BreadcrumbList · 관련 레시피 4개 · 이전/다음
   5) 금지/정직 표기: 삭제된 구 17편 ID·배달 12,000원·쿠팡 링크 없음, 모든 요리 페이지에 (추정)
   6) sitemap 556+EN URL · robots · _redirects · sw.js(프리캐시는 목록·CSS·인덱스만) · _headers · 앱 v2.8.1 유지
-  7) --live: 라이브 HTTP 200 · /recipes/ · recipes_index.json 200 · 샘플 12편 이상 · 썸네일 22/22 200 · sitemap
+  7) --live: 라이브 HTTP 200 · /recipes/ · recipes_index.json 200 · 샘플 12편 이상 · 썸네일 23/23 200 · sitemap
 
 사용법: python3 scripts/verify_recipes.py [--live]
 """
@@ -116,8 +116,8 @@ def local_checks(bundle):
           '중복 통합 18건 + 신규 531건 (실제 %d + %d)' % (len(matched), len(new_cat)))
     check(len(doc['items']) == 22 and len(recipes) == 551 and len(infos) == 2 and len(items) == 553,
           '전체 553편 = 요리 551 + 먹거리 정보 2 (기존 22편 + 신규 531편)')
-    check(len(videos) == 22 and len(news) == 531,
-          '영상 있음 22편 · 영상 준비 중 531편 (실제 %d · %d)' % (len(videos), len(news)))
+    check(len(videos) == 23 and len(news) == 531,
+          '영상 있음 23편 · 영상 준비 중 530편 (실제 %d · %d)' % (len(videos), len(items) - len(videos)))
     check(all(i['slug'].startswith('ep%02d-' % i['ep']) for i in doc['items']),
           '기존 ep01~ep22 slug 100% 보존')
     check(all(B.HD_SLUG_RE.match(i['slug']) for i in news),
@@ -148,8 +148,8 @@ def local_checks(bundle):
 
     print('== 2) recipes_index.json ==')
     idx = json.loads(read(INDEX_JSON))
-    check(idx.get('total') == 553 and idx.get('recipes') == 551 and idx.get('videos') == 22,
-          '인덱스 total 553 · recipes 551 · videos 22')
+    check(idx.get('total') == 553 and idx.get('recipes') == 551 and idx.get('videos') == 23,
+          '인덱스 total 553 · recipes 551 · videos 23')
     check(len(idx.get('items') or []) == 553, '인덱스 items 553개')
     check([x['slug'] for x in idx['items']] == [i['slug'] for i in items], '인덱스 순서 = 생성 목록 순서')
     ok = True
@@ -166,9 +166,9 @@ def local_checks(bundle):
         if (not x['hasVideo']) and x.get('youtubeId'):
             ok = False
     check(ok, '인덱스 항목 필수 키(가격·밴드·시간·kcal·단백질·태그·hasVideo·youtubeId) 완비')
-    check(sum(1 for x in idx['items'] if x['hasVideo']) == 22 and
-          sum(1 for x in idx['items'] if x.get('youtubeId')) == 22,
-          '인덱스 영상 보유 22편 · youtubeId 22개')
+    check(sum(1 for x in idx['items'] if x['hasVideo']) == 23 and
+          sum(1 for x in idx['items'] if x.get('youtubeId')) == 23,
+          '인덱스 영상 보유 23편 · youtubeId 23개')
     check(all(x['ing'] for x in idx['items'] if x['slug'] in ('ep01-egg-rice', 'hd-013', 'hd-700')),
           '인기 재료 칩 매칭 데이터 포함')
 
@@ -184,7 +184,7 @@ def local_checks(bundle):
     check('id="recipeSearch"' in lst and 'type="search"' in lst and 'id="searchClear"' in lst, '검색창 + 지우기 버튼')
     tabs = re.findall(r'<button class="cat-chip" type="button" data-cat="([^"]+)"', lst)
     check(tabs == ['all', 'video'] + doc['categories'], '종류 탭 6종: %s' % ', '.join(tabs))
-    check('🎬 영상 있음 <span class="n">22</span>' in lst, '🎬 영상 있음(22) 탭')
+    check('🎬 영상 있음 <span class="n">23</span>' in lst, '🎬 영상 있음(23) 탭')
     price_chips = re.findall(r'class="cat-chip price-chip" type="button" data-price="([^"]+)"', lst)
     check(price_chips == ['all', 'p1', 'p2', 'p3', 'p4'], '금액 칩 5종: %s' % ', '.join(price_chips))
     for lbl in ('~2,000원', '2,000~3,500원', '3,500~5,000원', '5,000원+'):
@@ -192,19 +192,20 @@ def local_checks(bundle):
     ing_chips = re.findall(r'class="cat-chip ing-chip" type="button" data-ing="([^"]+)"', lst)
     check(ing_chips == ['계란', '두부', '닭', '돼지', '김치', '애호박', '참치', '버섯', '해산물', '소고기'],
           '인기 주재료 칩 10종: %s' % ', '.join(ing_chips))
-    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">22</b>편' in lst,
-          '카운트 표시: 총 553개 레시피 · 영상 공개 22편')
+    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">23</b>편' in lst,
+          '카운트 표시: 총 553개 레시피 · 영상 공개 23편')
     grid_html = lst[lst.find('<section class="grid" id="recipeGrid"'):lst.find('<div class="more-wrap">')]
     cards = re.findall(r'<article class="r-card( r-card-novid)?" data-slug="([^"]+)"', grid_html)
     check(len(cards) == 36, '첫 화면 카드 36장만 서버 렌더 (실제 %d)' % len(cards))
-    check(sum(1 for nv, _ in cards if nv) == 14 and sum(1 for nv, _ in cards if not nv) == 22,
-          '첫 36장 = 영상 22 + 영상 없는 카드 14')
-    check([s for nv, s in cards][:22] == [i['slug'] for i in doc['items']],
-          '영상 22편이 기본 우선 정렬(ep01→ep22)')
+    check(sum(1 for nv, _ in cards if nv) == 13 and sum(1 for nv, _ in cards if not nv) == 23,
+          '첫 36장 = 영상 23 + 영상 없는 카드 13')
+    check([s for nv, s in cards][:22] == [i['slug'] for i in doc['items']]
+          and [s for nv, s in cards][22] == 'hd-676',
+          '영상 23편이 기본 우선 정렬(ep01→ep22 → hd-676)')
     check(all(('href="/recipes/%s/"' % s) in grid_html for _, s in cards), '첫 36장 링크 href 정상')
-    check(all(('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst for it in doc['items']),
-          '영상 22편 실제 유튜브 썸네일 22/22')
-    check(lst.count('loading="lazy" decoding="async"') >= 22, '썸네일 lazy 로딩')
+    check(all(('src="https://i.ytimg.com/vi/%s/hqdefault.jpg"' % it['youtube_id']) in lst for it in videos),
+          '영상 23편 실제 유튜브 썸네일 23/23')
+    check(lst.count('loading="lazy" decoding="async"') >= 23, '썸네일 lazy 로딩')
     check(lst.count('🎬 영상 준비 중') >= 14, '영상 없는 카드에 영상 준비 중 표시')
     check('id="moreBtn"' in lst and '더 보기 (남은 517개)' in lst, '더 보기 버튼 (남은 517개)')
     lst_share = re.search(r'<button class="share-btn" type="button" data-share-url="([^"]+)" data-share-title="([^"]+)" data-share-text="([^"]+)">(<svg class="share-ico"[\s\S]*?</svg>)<span class="share-label">([^<]+)</span></button>', lst)
@@ -372,8 +373,8 @@ def local_checks(bundle):
                 jsonld_bad.append(tag + ' 정보형 공유 토스트/JS')
         if len(jsonld_bad) > 12:
             break
-    check(count_recipe_pages == 551 and count_soon == 531 and count_video == 22,
-          '상세 구성: 요리 551 · 영상 22 · 영상 준비 중 531 (실제 %d · %d · %d)' % (count_recipe_pages, count_video, count_soon))
+    check(count_recipe_pages == 551 and count_soon == 530 and count_video == 23,
+          '상세 구성: 요리 551 · 영상 23 · 영상 준비 중 530 (실제 %d · %d · %d)' % (count_recipe_pages, count_video, count_soon))
     check(not jsonld_bad, '상세 553편 전수 검사 (canonical·임베드·JSON-LD·본문·이전/다음) — %s' % (', '.join(jsonld_bad[:5]) if jsonld_bad else '모두 OK'))
     check(not related_bad, '관련 레시피 4개(유효 slug·중복 없음) — %s' % (', '.join(related_bad[:5]) if related_bad else '553편 모두 OK'))
     check(not eng_bad, '상세 553편 좋아요 버튼 · 댓글 섹션 · 공용 JS/CSS — %s' % (', '.join(eng_bad[:5]) if eng_bad else '모두 OK'))
@@ -388,7 +389,7 @@ def local_checks(bundle):
     for it in news:
         if '영상 준비 중' in read(os.path.join(RECIPES_DIR, it['slug'], 'index.html')):
             soon_pages += 1
-    check(soon_pages == 531, '영상 준비 중 문구가 531편 모두에 표시 (실제 %d)' % soon_pages)
+    check(soon_pages == 530, '영상 준비 중 문구가 530편 모두에 표시 (실제 %d)' % soon_pages)
     css = read(CSS_PATH)
     check('aspect-ratio: 9 / 16' in css, '임베드 9:16 반응형 컨테이너 CSS')
     check('repeat(2, minmax(0, 1fr))' in css and 'repeat(3, minmax(0, 1fr))' in css and 'repeat(4, minmax(0, 1fr))' in css, '카드 그리드 2·3·4열 CSS')
@@ -446,8 +447,8 @@ def live_checks(bundle):
     check('href="/recipes/"' in body, '홈에 /recipes/ 링크 노출')
     st, hdr, body = fetch(BASE + '/recipes/')
     check(st == 200 and '흰둥이 레시피 백과' in body and 'id="recipeSearch"' in body, '/recipes/ HTTP %d · 목록 본문' % st)
-    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">22</b>편' in body,
-          '라이브 /recipes/ 카운트 553·22')
+    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">23</b>편' in body,
+          '라이브 /recipes/ 카운트 553·23')
     check(body.count('data-slug="') >= 36 and 'id="moreBtn"' in body, '라이브 /recipes/ 첫 36장 + 더 보기 버튼')
     st2, hdr2, _ = fetch(BASE + '/recipes', follow=False)
     check(st2 in (301, 308) and hdr2.get('Location', '').endswith('/recipes/'), '/recipes → %d %s' % (st2, hdr2.get('Location')))
@@ -458,7 +459,7 @@ def live_checks(bundle):
         size_idx = len(body.encode('utf-8'))
         try:
             live_idx = json.loads(body)
-            ok_idx = (live_idx.get('total') == 553 and len(live_idx.get('items', [])) == 553 and live_idx.get('videos') == 22)
+            ok_idx = (live_idx.get('total') == 553 and len(live_idx.get('items', [])) == 553 and live_idx.get('videos') == 23)
         except Exception:
             ok_idx = False
     check(st == 200 and ok_idx, '/recipes/recipes_index.json HTTP %d · 553건 · %.1f KB' % (st, size_idx / 1024.0))
@@ -511,6 +512,10 @@ def live_checks(bundle):
         if st != 200:
             bad.append('%s:%d' % (it['youtube_id'], st))
     check(not bad, '유튜브 썸네일 %d개 HTTP 200 (%s)' % (len(videos), ', '.join(bad) if bad else '모두 OK'))
+    st, hdr, body = fetch(BASE + '/recipes/hd-676/')
+    check(st == 200 and 'embed/hikgdWxJlf0' in body and 'youtube.com/shorts/hikgdWxJlf0' in body
+          and '영상 준비 중' not in body and 'class="soon-box"' not in body,
+          '라이브 hd-676(고등어 김치 두부 팬구이) HTTP %d · 영상 임베드 hikgdWxJlf0 · 준비 중 아님' % st)
     st, hdr, body = fetch(BASE + '/recipes/hd-013/')
     check(st == 200 and '영상 준비 중' in body and 'youtube-nocookie' not in body and 'i.ytimg.com' not in body,
           '라이브 신규 영상 없는 상세(hd-013) HTTP %d · 가짜 영상 없음' % st)
@@ -597,8 +602,8 @@ def mobile_checks(base, bundle, is_live):
             check(bool(calls) and calls[-1].get('url', '').endswith('/recipes/') and '흰둥이 레시피 백과' in calls[-1].get('text', ''),
                   '[%dpx] 목록 공유 시트 호출(URL·문구)' % W)
             page.click('#catTabs .cat-chip[data-cat="video"]')
-            page.wait_for_function("document.querySelectorAll('#recipeGrid .r-card').length === 22", timeout=5000)
-            check(page.inner_text('#resultCount') == '22', '[%dpx] 🎬 영상 있음 탭 22' % W)
+            page.wait_for_function("document.querySelectorAll('#recipeGrid .r-card').length === 23", timeout=5000)
+            check(page.inner_text('#resultCount') == '23', '[%dpx] 🎬 영상 있음 탭 23' % W)
             page.click('#catTabs .cat-chip[data-cat="all"]')
             page.click('#priceChips .cat-chip[data-price="p1"]')
             page.wait_for_timeout(150)
