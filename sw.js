@@ -31,7 +31,9 @@ var PRECACHE_URLS = [
   './assets/icons/icon-maskable-512.png',
   './assets/icons/apple-touch-icon.png',
   './data/skus.json',
-  './data/recipes_core.json'
+  './data/recipes_core.json',
+  './recipes/index.html',
+  './recipes/recipes.css'
 ];
 
 self.addEventListener('install', function (event) {
@@ -77,7 +79,14 @@ function networkFirst(request) {
   }).catch(function () {
     return caches.match(request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
-      if (request.mode === 'navigate') return caches.match('./index.html');
+      if (request.mode === 'navigate') {
+        // 오프라인에서 처음 여는 /recipes/ 하위 페이지는 식단 계산기(index.html) 대신 레시피 백과 목록으로 안내
+        try {
+          var p = new URL(request.url).pathname;
+          if (p === '/recipes' || p.indexOf('/recipes/') === 0) return caches.match('./recipes/index.html');
+        } catch (e) {}
+        return caches.match('./index.html');
+      }
       return Response.error();
     });
   });
