@@ -79,6 +79,14 @@ PANTRY_FOR_MAIN_TAGS = {
     '물', '소금', '설탕', '후추', '식용유', '올리브유', '간장', '참기름', '통깨', '대파',
     '다진마늘', '맛술', '식초', '고추장', '된장', '조미김',
 }
+TAG_DISPLAY = {
+    '닭가슴살완제품': '닭가슴살', '소고기얇은살': '소고기', '돼지앞다리얇은살': '돼지고기',
+    '돼지다짐육': '돼지고기', '미역불린것': '미역', '삶은메추리알': '메추리알',
+    '냉동오징어': '오징어', '냉동단호박': '단호박', '냉동혼합채소': '채소',
+    '햄슬라이스': '햄', '김치볶음완제품': '김치볶음', '복숭아통조림': '복숭아',
+    '스프용크림': '크림', '참치캔': '참치', '연어캔': '연어', '옥수수캔': '옥수수',
+    '병아리콩캔': '병아리콩', '흰강낭콩캔': '흰강낭콩', '고등어캔': '고등어', '꽁치캔': '꽁치',
+}
 
 
 def esc(s):
@@ -203,7 +211,7 @@ def featured_main_tags(it):
     names = [i['name'] for i in it.get('ingredients') or [] if i.get('name') not in PANTRY_FOR_MAIN_TAGS]
     if not names:
         names = [i['name'] for i in it.get('ingredients') or [] if i.get('name')]
-    names = unique(names)
+    names = unique([TAG_DISPLAY.get(n, n) for n in names])
     if not names:
         names = unique(it.get('keywords') or [])[:2]
     return names[:3]

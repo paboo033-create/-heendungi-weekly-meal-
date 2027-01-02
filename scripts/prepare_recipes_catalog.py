@@ -67,6 +67,30 @@ QUICK_TITLE_TOKENS = ['토스트', '샌드', '또띠아', '랩', '라이스페�
 
 PANTRY_FOR_FILL = {'물', '소금', '설탕', '후추', '식용유', '올리브유'}
 
+# 카드에 보여 줄 핵심 재료 이름을 더 읽기 쉬운 말로만 바꿔 표기(원재료 데이터는 그대로).
+TAG_DISPLAY = {
+    '닭가슴살완제품': '닭가슴살',
+    '소고기얇은살': '소고기',
+    '돼지앞다리얇은살': '돼지고기',
+    '돼지다짐육': '돼지고기',
+    '미역불린것': '미역',
+    '삶은메추리알': '메추리알',
+    '냉동오징어': '오징어',
+    '냉동단호박': '단호박',
+    '냉동혼합채소': '채소',
+    '햄슬라이스': '햄',
+    '김치볶음완제품': '김치볶음',
+    '복숭아통조림': '복숭아',
+    '스프용크림': '크림',
+    '참치캔': '참치',
+    '연어캔': '연어',
+    '옥수수캔': '옥수수',
+    '병아리콩캔': '병아리콩',
+    '흰강낭콩캔': '흰강낭콩',
+    '고등어캔': '고등어',
+    '꽁치캔': '꽁치',
+}
+
 
 def classify(r):
     role = r.get('role')
@@ -204,11 +228,12 @@ def build_record(r):
     safety = unique([r.get('safety_note'), r.get('allergen_warning'), STORAGE_LINE])
     ingredient_note = (r.get('household_measure_note') or '').strip()
 
-    main_tags = derive_main_tags(r)
+    raw_main_tags = derive_main_tags(r)
+    main_tags = unique([TAG_DISPLAY.get(t, t) for t in raw_main_tags])
     ing_names = unique([i['name'] for i in ingredients])
     tags = unique(main_tags + ing_names + (r.get('tags') or []) + (r.get('ingredient_tags') or []))
     tags = tags[:16]
-    names_blob = ' '.join(ing_names + main_tags + (r.get('tags') or []) + [r.get('title') or ''])
+    names_blob = ' '.join(ing_names + raw_main_tags + (r.get('tags') or []) + [r.get('title') or ''])
     chips = chip_matches(names_blob)
 
     cat = classify(r)
