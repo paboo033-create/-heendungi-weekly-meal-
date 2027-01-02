@@ -550,9 +550,15 @@
     var ico = document.getElementById('likeIco');
     var cnt = document.getElementById('likeCount');
     var busy = false;
+    // v2.9.6(QA-15): 서버 응답 전에는 0 대신 '–' 플레이스홀더 — 로딩 중 0으로 오인하지 않게.
+    btn.setAttribute('aria-busy', 'true');
 
     function render(count, liked) {
-      if (cnt) cnt.textContent = String(count || 0);
+      if (cnt) {
+        cnt.textContent = (count == null || isNaN(Number(count))) ? '–' : String(count);
+        cnt.setAttribute('aria-busy', 'false');
+      }
+      btn.setAttribute('aria-busy', 'false');
       btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
       if (liked) btn.classList.add('on'); else btn.classList.remove('on');
       if (ico) ico.textContent = liked ? '❤️' : '🤍';
@@ -561,7 +567,9 @@
     api('/api/likes?slug=' + encodeURIComponent(slug)).then(function (d) {
       render(d.count, d.liked);
     }).catch(function () {
-      // API 를 못 부르면 0 표시 그대로 두고, 누를 때 다시 시도한다.
+      // API 를 못 부르면 '–' 그대로 두고(0으로 단정하지 않음), 누를 때 다시 시도한다.
+      if (cnt) cnt.setAttribute('aria-busy', 'false');
+      btn.setAttribute('aria-busy', 'false');
     });
 
     btn.addEventListener('click', function (ev) {
@@ -590,7 +598,8 @@
     var whoEl = null;
 
     function setCount(n) {
-      if (cfg.countEl) cfg.countEl.textContent = String(n || 0);
+      var shown = (n == null || isNaN(Number(n))) ? '–' : String(n);
+      if (cfg.countEl) cfg.countEl.textContent = shown;
       if (typeof cfg.onCount === 'function') {
         try { cfg.onCount(n || 0); } catch (e) {}
       }
@@ -765,6 +774,7 @@
    *  목록 카드: 🤍 N (토글) + 💬 N 댓글 → 바닥 댓글 시트
    * ============================================================ */
   var summary = { likes: {}, comments: {}, liked: {} };
+  var summaryLoaded = false;
   var cardsInited = false;
   var gridEl = null;
   var likeBusy = {};
@@ -917,6 +927,7 @@
       summary.liked = {};
       var liked = (d && d.liked) || [];
       for (var i = 0; i < liked.length; i++) summary.liked[liked[i]] = true;
+      summaryLoaded = true;
       applyBars();
     }).catch(function () {
       // 집계를 못 불러와도 카드 버튼은 보이고, 누르면 시트/토글을 다시 시도한다.
@@ -1080,7 +1091,7 @@
     sheetSlug = slug;
     sheetEls.recipe.textContent = title || '';
     sheetEls.recipe.style.display = title ? '' : 'none';
-    sheetEls.cnt.textContent = String((summary.comments && summary.comments[slug]) || 0);
+    sheetEls.cnt.textContent = summaryLoaded ? String((summary.comments && summary.comments[slug]) || 0) : '–';
     sheetEls.widget.clearMsg();
     sheetEls.widget.setUser(currentUser);
     sheetEls.backdrop.hidden = false;

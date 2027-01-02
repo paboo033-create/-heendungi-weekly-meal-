@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
-<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">
-<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">
+<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.6">
+<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -27,7 +27,7 @@
 <body>
 <div class="wrap">
   <header class="topbar">
-    <a class="brand" href="/recipes/" aria-label="흰둥이 레시피 백과 홈">
+    <a class="brand" href="/recipes/" aria-label="흰둥이 레시피 백과 홈" data-reset-list="1">
       <img class="brand-avatar" src="/assets/heendungi_apron.webp" alt="흰둥이" width="42" height="42" decoding="async">
       <span class="brand-name">흰둥이 레시피 백과</span>
     </a>
@@ -39,7 +39,7 @@
 
   <main>
     <div class="page-hero">
-      <span class="badge">🍲 초간단 레시피 551편 · 영상 공개 23편</span>
+      <span class="badge">🍲 요리 551편 · 정보 2편 · 영상 23편</span>
       <h1>한 그릇 뚝딱,<br>흰둥이 레시피 백과</h1>
       <p class="hero-sub">영상으로 본 레시피부터 식단 DB의 알짜 레시피까지 — 재료·계량·만드는 법·예상 재료비를 한 장에 정리했어요. 요리 551편 + 먹거리 정보 2편, 영상은 차근차근 늘어나요.</p>
       <div class="hero-cta"><a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a><button class="share-btn" type="button" data-share-url="https://heendungi-meal.pages.dev/recipes/" data-share-title="흰둥이 레시피 백과 — 초간단 레시피 551편" data-share-text="흰둥이 레시피 백과 · 초간단 레시피 551편 (영상 23편)"><svg class="share-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg><span class="share-label">공유</span></button></div>
@@ -63,11 +63,12 @@
       <div class="chip-row" id="priceChips" role="group" aria-label="1인분 예상 재료비">
         <span class="chip-label" aria-hidden="true">금액</span>
         <button class="cat-chip price-chip" type="button" data-price="all" aria-pressed="true">전체</button>
-        <button class="cat-chip price-chip" type="button" data-price="p1" aria-pressed="false">~2,000원 <span class="n">194</span></button>
+        <button class="cat-chip price-chip" type="button" data-price="p1" aria-pressed="false">~2,000원 <span class="n">193</span></button>
         <button class="cat-chip price-chip" type="button" data-price="p2" aria-pressed="false">2,000~3,500원 <span class="n">199</span></button>
         <button class="cat-chip price-chip" type="button" data-price="p3" aria-pressed="false">3,500~5,000원 <span class="n">87</span></button>
         <button class="cat-chip price-chip" type="button" data-price="p4" aria-pressed="false">5,000원+ <span class="n">71</span></button>
       </div>
+      <p class="price-note" id="priceNote">금액 구간은 1인분 기준 요리만 집계해요 · 만능 간장소스(ep02) 1큰술 단가는 1인분 가격대에서 제외했어요.</p>
       <div class="chip-row" id="ingChips" role="group" aria-label="주재료">
         <span class="chip-label" aria-hidden="true">재료</span>
         <button class="cat-chip ing-chip" type="button" data-ing="계란" aria-pressed="false">계란</button>
@@ -84,9 +85,11 @@
     </section>
 
     <div class="result-line">
-      <span>총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">23</b>편</span>
+      <span class="result-total">전체 <b>553</b>건 (요리 551 · 정보 2) · 전체 영상 23편</span>
+      <span class="result-filter" id="filterLine" aria-live="polite"><span id="resultLabel">결과</span> <b id="resultCount">553</b>건<span id="resultBreak"> (요리 551 · 정보 2)</span> · 영상 <b id="videoCount">23</b>건</span>
       <span class="shown" id="shownText">지금 36개 표시 중</span>
     </div>
+    <p class="grid-note">카드의 재료비·열량·단백질·시간은 상세와 같은 1인분 기준 추정치예요 · 값이 없으면 미확인으로 표시해요.</p>
 
     <section class="grid" id="recipeGrid" aria-label="레시피 목록">
       <article class="r-card" data-slug="ep01-egg-rice">
@@ -98,7 +101,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">프라이팬 없이 1분 계란밥</h2>
-            <ul class="r-chips"><li>약 3분</li><li>약 2,007원</li><li class="kcal">481 kcal</li><li>단백질 12.8 g</li></ul>
+            <ul class="r-chips"><li class="time">가열 약 1분 · 총 약 3분</li><li class="cost">약 2,007원</li><li class="kcal">481 kcal</li><li class="protein">단백질 12.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -111,7 +115,9 @@
           <div class="r-body">
             <span class="r-cat">간편식·소스</span>
             <h2 class="r-title">만능 간장소스 황금비율 4·4·2·2·1</h2>
-            <ul class="r-chips"><li>약 2분</li><li>약 56원 (1큰술)</li><li class="kcal">14 kcal</li><li>단백질 0.2 g</li></ul>
+            <ul class="r-chips"><li class="time">약 2분</li><li class="cost">약 56원 (1큰술 기준)</li><li class="kcal">14 kcal (1큰술 기준)</li><li class="protein">단백질 0.2 g (1큰술 기준)</li></ul>
+            <p class="r-batch">1배치(13큰술) 전체 약 728원 · 182 kcal · 단백질 2.6 g (추정)</p>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -124,7 +130,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">전자레인지 순두부 계란찜</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 996원</li><li class="kcal">245 kcal</li><li>단백질 23 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 996원</li><li class="kcal">245 kcal</li><li class="protein">단백질 23 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -137,7 +144,8 @@
           <div class="r-body">
             <span class="r-cat">간편식·소스</span>
             <h2 class="r-title">식빵 1장 전자레인지 길거리 계란빵</h2>
-            <ul class="r-chips"><li>약 3분</li><li>약 772원</li><li class="kcal">215 kcal</li><li>단백질 12 g</li></ul>
+            <ul class="r-chips"><li class="time">약 3분</li><li class="cost">약 772원</li><li class="kcal">215 kcal</li><li class="protein">단백질 12 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -150,7 +158,8 @@
           <div class="r-body">
             <span class="r-cat">먹거리 정보</span>
             <h2 class="r-title">2026년 12월 말 편의점 4사 신상 정리</h2>
-            <ul class="r-chips"><li>2026년 12월 말 기준</li></ul>
+            <ul class="r-chips"><li>2026년 12월 말 기준</li><li class="na">가격·영양·조리시간 해당 없음</li></ul>
+            <span class="r-soon r-info">💡 먹거리 정보</span>
           </div>
         </a>
       </article>
@@ -163,7 +172,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">굴소스 팽이버섯 계란덮밥</h2>
-            <ul class="r-chips"><li>약 10분</li><li>약 2,822원</li><li class="kcal">756 kcal</li><li>단백질 22.2 g</li></ul>
+            <ul class="r-chips"><li class="time">약 10분</li><li class="cost">약 2,822원</li><li class="kcal">756 kcal</li><li class="protein">단백질 22.2 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -176,7 +186,8 @@
           <div class="r-body">
             <span class="r-cat">간편식·소스</span>
             <h2 class="r-title">전자레인지 3분 오트밀 계란죽</h2>
-            <ul class="r-chips"><li>약 3분</li><li>약 850원</li><li class="kcal">319 kcal</li><li>단백질 20.6 g</li></ul>
+            <ul class="r-chips"><li class="time">약 3분</li><li class="cost">약 850원</li><li class="kcal">319 kcal</li><li class="protein">단백질 20.6 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -189,7 +200,8 @@
           <div class="r-body">
             <span class="r-cat">먹거리 정보</span>
             <h2 class="r-title">아침 공복에 속 버리는 음식 3 vs 살리는 음식 3</h2>
-            <ul class="r-chips"><li>아침 식습관 정보</li></ul>
+            <ul class="r-chips"><li>아침 식습관 정보</li><li class="na">가격·영양·조리시간 해당 없음</li></ul>
+            <span class="r-soon r-info">💡 먹거리 정보</span>
           </div>
         </a>
       </article>
@@ -202,7 +214,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">전자레인지 두부 계란덮밥</h2>
-            <ul class="r-chips"><li>약 5분</li><li>약 2,439원</li><li class="kcal">700 kcal</li><li>단백질 29 g</li></ul>
+            <ul class="r-chips"><li class="time">약 5분</li><li class="cost">약 2,439원</li><li class="kcal">700 kcal</li><li class="protein">단백질 29 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -215,7 +228,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">원팬 8분 김치 참치덮밥</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 3,010원</li><li class="kcal">471 kcal</li><li>단백질 16.4 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 3,010원</li><li class="kcal">471 kcal</li><li class="protein">단백질 16.4 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -228,7 +242,8 @@
           <div class="r-body">
             <span class="r-cat">간편식·소스</span>
             <h2 class="r-title">전자레인지 7분 컵 떡볶이</h2>
-            <ul class="r-chips"><li>약 7분</li><li>약 1,120원</li><li class="kcal">490 kcal</li><li>단백질 8.3 g</li></ul>
+            <ul class="r-chips"><li class="time">약 7분</li><li class="cost">약 1,120원</li><li class="kcal">490 kcal</li><li class="protein">단백질 8.3 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -241,7 +256,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">원팬 10분 매콤 두부 강정풍</h2>
-            <ul class="r-chips"><li>약 10분</li><li>약 900원</li><li class="kcal">374 kcal</li><li>단백질 19.8 g</li></ul>
+            <ul class="r-chips"><li class="time">약 10분</li><li class="cost">약 900원</li><li class="kcal">374 kcal</li><li class="protein">단백질 19.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -254,7 +270,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">원팬 8분 달걀 토마토 볶음</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 1,480원</li><li class="kcal">232 kcal</li><li>단백질 14.1 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 1,480원</li><li class="kcal">232 kcal</li><li class="protein">단백질 14.1 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -267,7 +284,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">원팬 9분 순두부 팽이 고추장 밥비빔</h2>
-            <ul class="r-chips"><li>약 9분</li><li>약 2,025원</li><li class="kcal">459 kcal</li><li>단백질 17.7 g</li></ul>
+            <ul class="r-chips"><li class="time">약 9분</li><li class="cost">약 2,025원</li><li class="kcal">459 kcal</li><li class="protein">단백질 17.7 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -280,7 +298,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">팽이버섯 순두부 계란국</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 1,277원</li><li class="kcal">194 kcal</li><li>단백질 19.6 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 1,277원</li><li class="kcal">194 kcal</li><li class="protein">단백질 19.6 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -293,7 +312,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">돼지고기 숙주 볶음우동</h2>
-            <ul class="r-chips"><li>약 12분</li><li>약 2,570원</li><li class="kcal">484 kcal</li><li>단백질 25.6 g</li></ul>
+            <ul class="r-chips"><li class="time">약 12분</li><li class="cost">약 2,570원</li><li class="kcal">484 kcal</li><li class="protein">단백질 25.6 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -306,7 +326,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">새우 애호박 덮밥</h2>
-            <ul class="r-chips"><li>약 12분</li><li>약 3,800원</li><li class="kcal">461 kcal</li><li>단백질 23.8 g</li></ul>
+            <ul class="r-chips"><li class="time">약 12분</li><li class="cost">약 3,800원</li><li class="kcal">461 kcal</li><li class="protein">단백질 23.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -319,7 +340,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">어묵 양파 간장덮밥</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 1,920원</li><li class="kcal">521 kcal</li><li>단백질 13.8 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 1,920원</li><li class="kcal">521 kcal</li><li class="protein">단백질 13.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -332,7 +354,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">간장 양파 계란덮밥</h2>
-            <ul class="r-chips"><li>약 7분</li><li>약 2,182원</li><li class="kcal">611 kcal</li><li>단백질 19.8 g</li></ul>
+            <ul class="r-chips"><li class="time">약 7분</li><li class="cost">약 2,182원</li><li class="kcal">611 kcal</li><li class="protein">단백질 19.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -345,7 +368,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">두부 김치 볶음</h2>
-            <ul class="r-chips"><li>약 9분</li><li>약 1,180원</li><li class="kcal">272 kcal</li><li>단백질 16.1 g</li></ul>
+            <ul class="r-chips"><li class="time">약 9분</li><li class="cost">약 1,180원</li><li class="kcal">272 kcal</li><li class="protein">단백질 16.1 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -358,7 +382,8 @@
           <div class="r-body">
             <span class="r-cat">간편식·소스</span>
             <h2 class="r-title">애호박 체다 팬 토스트</h2>
-            <ul class="r-chips"><li>약 8분</li><li>약 1,510원</li><li class="kcal">369 kcal</li><li>단백질 14.2 g</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 1,510원</li><li class="kcal">369 kcal</li><li class="protein">단백질 14.2 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -371,7 +396,8 @@
           <div class="r-body">
             <span class="r-cat">덮밥·한그릇</span>
             <h2 class="r-title">닭가슴살 양배추 덮밥</h2>
-            <ul class="r-chips"><li>약 9분</li><li>약 3,640원</li><li class="kcal">541 kcal</li><li>단백질 29.8 g</li></ul>
+            <ul class="r-chips"><li class="time">약 9분</li><li class="cost">약 3,640원</li><li class="kcal">541 kcal</li><li class="protein">단백질 29.8 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -384,7 +410,8 @@
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">고등어 김치 두부 팬구이</h2>
-            <ul class="r-chips"><li>약 11분</li><li>약 1,854원</li><li class="kcal">339 kcal</li><li>단백질 29.7 g</li></ul>
+            <ul class="r-chips"><li class="time">약 11분</li><li class="cost">약 1,854원</li><li class="kcal">339 kcal</li><li class="protein">단백질 29.7 g</li></ul>
+            <span class="r-soon r-video">▶ 영상 있음</span>
           </div>
         </a>
       </article>
@@ -394,13 +421,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 8분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">전자레인지 콩나물무침</h2>
-            <ul class="r-chips"><li>콩나물</li><li>참기름</li><li class="kcal">104 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 540원</li><li class="kcal">104 kcal</li><li class="protein">단백질 5.1 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -411,13 +436,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 6분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">전자레인지 계란찜 (계란:물 1:1)</h2>
-            <ul class="r-chips"><li>계란</li><li>대파</li><li class="kcal">171 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 6분</li><li class="cost">약 585원</li><li class="kcal">171 kcal</li><li class="protein">단백질 12.8 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -428,13 +451,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 국</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 6분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">새우젓 달걀국</h2>
-            <ul class="r-chips"><li>계란</li><li>대파</li><li>새우젓</li><li class="kcal">155 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 6분</li><li class="cost">약 640원</li><li class="kcal">155 kcal</li><li class="protein">단백질 13.2 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -445,13 +466,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 국</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 12분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">무 팽이버섯 된장국</h2>
-            <ul class="r-chips"><li>무</li><li>팽이버섯</li><li class="kcal">55 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 12분</li><li class="cost">약 640원</li><li class="kcal">55 kcal</li><li class="protein">단백질 3.9 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -462,13 +481,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 5분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">된장 참기름 두부무침</h2>
-            <ul class="r-chips"><li>두부</li><li>대파</li><li>된장</li><li class="kcal">218 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 5분</li><li class="cost">약 650원</li><li class="kcal">218 kcal</li><li class="protein">단백질 16 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -479,13 +496,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 국</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 10분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">미역 두부 맑은국</h2>
-            <ul class="r-chips"><li>미역</li><li>두부</li><li class="kcal">115 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 10분</li><li class="cost">약 650원</li><li class="kcal">115 kcal</li><li class="protein">단백질 10.8 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -496,13 +511,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 8분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">콩나물 부추 초간단 나물</h2>
-            <ul class="r-chips"><li>콩나물</li><li>부추</li><li class="kcal">104 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 680원</li><li class="kcal">104 kcal</li><li class="protein">단백질 5.2 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -513,13 +526,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 8분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">숙주 미역 초간단 나물</h2>
-            <ul class="r-chips"><li>숙주</li><li>미역</li><li class="kcal">91 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 8분</li><li class="cost">약 690원</li><li class="kcal">91 kcal</li><li class="protein">단백질 4.2 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -530,13 +541,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 5분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">양배추 참깨 코울슬로</h2>
-            <ul class="r-chips"><li>양배추</li><li>당근</li><li>마요네즈</li><li class="kcal">183 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 5분</li><li class="cost">약 700원</li><li class="kcal">183 kcal</li><li class="protein">단백질 2.6 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -547,13 +556,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 국</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 14분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">무 콩나물 된장국</h2>
-            <ul class="r-chips"><li>무</li><li>콩나물</li><li>대파</li><li class="kcal">76 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 14분</li><li class="cost">약 700원</li><li class="kcal">76 kcal</li><li class="protein">단백질 5.2 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -564,13 +571,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 12분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">팽이버섯 감자전분 바삭구이</h2>
-            <ul class="r-chips"><li>팽이버섯</li><li>감자전분</li><li class="kcal">166 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 12분</li><li class="cost">약 729원</li><li class="kcal">166 kcal</li><li class="protein">단백질 3.4 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -581,13 +586,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 6분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">양배추 된장버터볶음</h2>
-            <ul class="r-chips"><li>양배추</li><li>버터</li><li>된장</li><li class="kcal">136 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 6분</li><li class="cost">약 740원</li><li class="kcal">136 kcal</li><li class="protein">단백질 3.6 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -598,13 +601,11 @@
             <span class="r-art-ico" aria-hidden="true">🥘</span>
             <img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">
             <span class="r-art-cat">🥘 반찬</span>
-            <span class="r-art-cost">~2,000원</span>
-            <span class="r-art-time">⏱ 약 9분</span>
           </div>
           <div class="r-body">
             <span class="r-cat">국·찜·반찬</span>
             <h2 class="r-title">간장 두부 스테이크</h2>
-            <ul class="r-chips"><li>두부</li><li>간장</li><li class="kcal">265 kcal</li></ul>
+            <ul class="r-chips"><li class="time">약 9분</li><li class="cost">약 770원</li><li class="kcal">265 kcal</li><li class="protein">단백질 19.6 g</li></ul>
             <span class="r-soon">🎬 영상 준비 중</span>
           </div>
         </a>
@@ -703,20 +704,33 @@
       showToast('한상차림 기능 준비 중이에요! 곧 2~4개 요리를 한 번에 엮어 드릴게요.');
     });
   }
+  // v2.9.6(QA-08): 홈·전체 보기 링크를 누르면 목록 복원 상태를 초기화한다.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document) {
+      if (t.getAttribute && t.getAttribute('data-reset-list')) {
+        try { sessionStorage.removeItem('heendungi_recipes_list_v1'); } catch (e) {}
+        break;
+      }
+      t = t.parentNode;
+    }
+  }, true);
 })();
 </script>
-<script src="/recipes/engagement.js?v=2.9.4" defer></script>
+<script src="/recipes/engagement.js?v=2.9.6" defer></script>
 </body>
 </html>
 <script>
 (function () {
   var INDEX_URL = '/recipes/recipes_index.json';
   var PAGE = 36;
+  var STORE_KEY = 'heendungi_recipes_list_v1';
   var BAND_LABEL = {};
   var CAT_ICON = {'덮밥·한그릇': '🍚', '국·찜·반찬': '🥘', '간편식·소스': '🥪', '먹거리 정보': '💡'};
   var CAT_KEY = {'덮밥·한그릇': 'bowl', '국·찜·반찬': 'side', '간편식·소스': 'quick', '먹거리 정보': 'info'};
   var state = { cat: 'all', price: 'all', ing: '', q: '', shown: PAGE };
   var ALL = null;
+  var savedScroll = 0;
 
   var input = document.getElementById('recipeSearch');
   var clearBtn = document.getElementById('searchClear');
@@ -726,12 +740,13 @@
   var grid = document.getElementById('recipeGrid');
   var countEl = document.getElementById('resultCount');
   var videoCountEl = document.getElementById('videoCount');
+  var resultLabelEl = document.getElementById('resultLabel');
+  var resultBreakEl = document.getElementById('resultBreak');
   var shownEl = document.getElementById('shownText');
   var moreBtn = document.getElementById('moreBtn');
   var emptyEl = document.getElementById('emptyState');
   var emptyReset = document.getElementById('emptyReset');
 
-  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -743,20 +758,49 @@
     return String(Math.round(f * 10) / 10);
   }
 
+  // QA-05: 동의어·띄어쓰기 정규화 (달걀↔계란 · 닭고기→닭 · 팽이버섯→팽이 · 파→대파)
+  function canonText(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/달걀/g, '계란')
+      .replace(/닭고기/g, '닭')
+      .replace(/팽이버섯/g, '팽이');
+  }
+  function canonQuery(q) {
+    var raw = String(q == null ? '' : q).toLowerCase().trim();
+    if (!raw) return { compact: '', terms: [] };
+    var rawToks = raw.split(/\s+/);
+    var terms = [];
+    for (var i = 0; i < rawToks.length; i++) {
+      var t = rawToks[i].replace(/\s+/g, '');
+      if (!t) continue;
+      if (t === '파') t = '대파';
+      terms.push(t);
+    }
+    var joined = terms.join('').replace(/달걀/g, '계란').replace(/닭고기/g, '닭').replace(/팽이버섯/g, '팽이');
+    return { compact: joined, terms: terms };
+  }
+
   function cardHtml(it) {
     var href = '/recipes/' + it.slug + '/';
+    var chips, batchHtml = '';
+    var foot = '<span class="r-soon">🎬 영상 준비 중</span>';
+    if (it.kind === 'info') {
+      chips = '<li>' + esc(it.meta || '먹거리 정보') + '</li><li class="na">가격·영양·조리시간 해당 없음</li>';
+    } else {
+      var timeTxt = it.timeText || ('약 ' + it.time + '분');
+      var priceTxt = it.priceText || ('약 ' + comma(it.price) + '원');
+      var bSuffix = it.nonServing ? ' (1큰술 기준)' : '';
+      chips = '<li class="time">' + esc(timeTxt) + '</li>' +
+              '<li class="cost">' + esc(priceTxt) + '</li>' +
+              (it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal' + bSuffix + '</li>' : '<li class="kcal unknown">열량 미확인</li>') +
+              (it.protein != null ? '<li class="protein">단백질 ' + esc(numText(it.protein)) + ' g' + bSuffix + '</li>' : '<li class="protein unknown">단백질 미확인</li>');
+      if (it.batchText) batchHtml = '<p class="r-batch">' + esc(it.batchText) + '</p>';
+    }
     if (it.hasVideo && it.youtubeId) {
       var epLabel = it.ep ? ('#' + (it.ep < 10 ? '0' + it.ep : it.ep)) : '🎬';
       var kindBadge = it.kind === 'info' ? '<span class="r-kind">정보</span>' : '';
-      var chips;
-      if (it.kind === 'info') {
-        chips = '<li>' + esc(it.meta || '먹거리 정보') + '</li>';
-      } else {
-        chips = '<li>' + esc(it.timeText || ('약 ' + it.time + '분')) + '</li>' +
-                '<li>' + esc(it.priceText || ('약 ' + comma(it.price) + '원')) + '</li>' +
-                (it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '') +
-                (it.protein != null ? '<li>단백질 ' + esc(numText(it.protein)) + ' g</li>' : '');
-      }
+      foot = it.kind === 'info' ? '<span class="r-soon r-info">💡 먹거리 정보</span>' : '<span class="r-soon r-video">▶ 영상 있음</span>';
       return '<article class="r-card" data-slug="' + esc(it.slug) + '">' +
         '<a class="r-link" href="' + href + '">' +
           '<div class="r-thumb">' +
@@ -766,7 +810,8 @@
           '<div class="r-body">' +
             '<span class="r-cat">' + esc(it.cat) + '</span>' +
             '<h2 class="r-title">' + esc(it.title) + '</h2>' +
-            '<ul class="r-chips">' + chips + '</ul>' +
+            '<ul class="r-chips">' + chips + '</ul>' + batchHtml +
+            foot +
           '</div>' +
         '</a>' +
       '</article>';
@@ -774,29 +819,25 @@
     var icon = CAT_ICON[it.cat] || '🍲';
     var ck = CAT_KEY[it.cat] || 'bowl';
     var role = it.role || it.cat;
-    var tags = (it.mt || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    var kcalChip = it.kcal != null ? '<li class="kcal">' + esc(numText(it.kcal)) + ' kcal</li>' : '';
     return '<article class="r-card r-card-novid" data-slug="' + esc(it.slug) + '">' +
       '<a class="r-link" href="' + href + '">' +
         '<div class="r-thumb r-art art-' + ck + '">' +
           '<span class="r-art-ico" aria-hidden="true">' + icon + '</span>' +
           '<img class="r-art-dog" src="/assets/heendungi_apron.webp" alt="" width="38" height="38" loading="lazy" decoding="async">' +
           '<span class="r-art-cat">' + icon + ' ' + esc(role) + '</span>' +
-          '<span class="r-art-cost">' + esc(BAND_LABEL[it.band] || '') + '</span>' +
-          '<span class="r-art-time">⏱ ' + esc(it.timeText || ('약 ' + it.time + '분')) + '</span>' +
         '</div>' +
         '<div class="r-body">' +
           '<span class="r-cat">' + esc(it.cat) + '</span>' +
           '<h2 class="r-title">' + esc(it.title) + '</h2>' +
-          '<ul class="r-chips">' + tags + kcalChip + '</ul>' +
-          '<span class="r-soon">🎬 영상 준비 중</span>' +
+          '<ul class="r-chips">' + chips + '</ul>' + batchHtml +
+          foot +
         '</div>' +
       '</a>' +
     '</article>';
   }
 
   function filtered() {
-    var q = norm(state.q);
+    var qobj = canonQuery(state.q);
     return ALL.filter(function (it) {
       if (state.cat === 'video') {
         if (!it.hasVideo) return false;
@@ -804,14 +845,21 @@
         return false;
       }
       if (state.price !== 'all') {
-        if (it.kind !== 'recipe' || it.band !== state.price) return false;
+        if (it.kind !== 'recipe' || it.nonServing || it.band !== state.price) return false;
       }
       if (state.ing) {
         if (!it.ing || it.ing.indexOf(state.ing) < 0) return false;
       }
-      if (q) {
-        var blob = norm(it.title + ' ' + it.cat + ' ' + (it.tags || []).join(' '));
-        if (blob.indexOf(q) < 0) return false;
+      if (qobj.compact) {
+        var blob = it._s || (it._s = canonText(it.title + ' ' + it.cat + ' ' + (it.tags || []).join(' ')));
+        var hit = blob.indexOf(qobj.compact) >= 0;
+        if (!hit && qobj.terms.length > 1) {
+          hit = true;
+          for (var i = 0; i < qobj.terms.length; i++) {
+            if (blob.indexOf(qobj.terms[i]) < 0) { hit = false; break; }
+          }
+        }
+        if (!hit) return false;
       }
       return true;
     });
@@ -822,7 +870,16 @@
     var list = filtered();
     var slice = list.slice(0, state.shown);
     grid.innerHTML = slice.map(cardHtml).join('');
+    var nRecipe = 0, nInfo = 0, nVideo = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].kind === 'recipe') nRecipe++; else nInfo++;
+      if (list[i].hasVideo) nVideo++;
+    }
+    var infoOnly = (state.cat === '먹거리 정보') || (nRecipe === 0 && nInfo > 0);
     if (countEl) countEl.textContent = String(list.length);
+    if (resultLabelEl) resultLabelEl.textContent = infoOnly ? '정보' : '결과';
+    if (resultBreakEl) resultBreakEl.textContent = infoOnly ? '' : (' (요리 ' + nRecipe + ' · 정보 ' + nInfo + ')');
+    if (videoCountEl) videoCountEl.textContent = String(nVideo);
     if (shownEl) shownEl.textContent = list.length ? ('지금 ' + slice.length + '개 표시 중') : '';
     emptyEl.classList.toggle('show', list.length === 0);
     var remain = list.length - slice.length;
@@ -839,16 +896,72 @@
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute(attr) === active ? 'true' : 'false'); });
   }
 
+  function persist() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        cat: state.cat, price: state.price, ing: state.ing, q: state.q, shown: state.shown,
+        scrollY: window.pageYOffset || document.documentElement.scrollTop || 0
+      }));
+    } catch (e) {}
+  }
+  function clearSaved() { try { sessionStorage.removeItem(STORE_KEY); } catch (e) {} }
+  function loadSaved() {
+    try {
+      var raw = sessionStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return (d && typeof d === 'object') ? d : null;
+    } catch (e) { return null; }
+  }
+  function applyStateToUI() {
+    if (input) input.value = state.q;
+    setPressed(catChips, 'data-cat', state.cat);
+    setPressed(priceChips, 'data-price', state.price);
+    ingChips.forEach(function (c) {
+      c.setAttribute('aria-pressed', (state.ing && c.getAttribute('data-ing') === state.ing) ? 'true' : 'false');
+    });
+  }
+  function restoreScroll() {
+    if (!savedScroll) return;
+    var y = savedScroll;
+    savedScroll = 0;
+    var html = document.documentElement;
+    var prev = html.style.scrollBehavior || '';
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    setTimeout(function () { window.scrollTo(0, y); html.style.scrollBehavior = prev; }, 90);
+  }
+
+  // QA-08: 목록 상태 복원 (뒤로가기) — 홈/전체 보기에서만 초기화
+  var saved = loadSaved();
+  if (saved) {
+    var okCats = {}, okPrices = {}, okIngs = {};
+    catChips.forEach(function (c) { okCats[c.getAttribute('data-cat')] = 1; });
+    priceChips.forEach(function (c) { okPrices[c.getAttribute('data-price')] = 1; });
+    ingChips.forEach(function (c) { okIngs[c.getAttribute('data-ing')] = 1; });
+    state.cat = okCats[saved.cat] ? saved.cat : 'all';
+    state.price = okPrices[saved.price] ? saved.price : 'all';
+    state.ing = okIngs[saved.ing] ? saved.ing : '';
+    state.q = typeof saved.q === 'string' ? saved.q : '';
+    var sh = parseInt(saved.shown, 10) || PAGE;
+    state.shown = Math.max(PAGE, Math.ceil(sh / PAGE) * PAGE);
+    savedScroll = Math.max(0, parseInt(saved.scrollY, 10) || 0);
+    if (savedScroll) { try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {} }
+    applyStateToUI();
+  }
+
   input.addEventListener('input', function () {
     state.q = input.value;
     state.shown = PAGE;
     render();
+    persist();
   });
   clearBtn.addEventListener('click', function () {
     input.value = '';
     state.q = '';
     state.shown = PAGE;
     render();
+    persist();
     input.focus();
   });
   catChips.forEach(function (ch) {
@@ -857,6 +970,7 @@
       setPressed(catChips, 'data-cat', state.cat);
       state.shown = PAGE;
       render();
+      persist();
     });
   });
   priceChips.forEach(function (ch) {
@@ -865,6 +979,7 @@
       setPressed(priceChips, 'data-price', state.price);
       state.shown = PAGE;
       render();
+      persist();
     });
   });
   ingChips.forEach(function (ch) {
@@ -874,21 +989,43 @@
       ingChips.forEach(function (c) { c.setAttribute('aria-pressed', (state.ing && c.getAttribute('data-ing') === state.ing) ? 'true' : 'false'); });
       state.shown = PAGE;
       render();
+      persist();
     });
   });
   moreBtn.addEventListener('click', function () {
     state.shown += PAGE;
     render();
+    persist();
   });
   emptyReset.addEventListener('click', function () {
+    clearSaved();
     input.value = '';
     state = { cat: 'all', price: 'all', ing: '', q: '', shown: PAGE };
-    setPressed(catChips, 'data-cat', 'all');
-    setPressed(priceChips, 'data-price', 'all');
-    ingChips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+    applyStateToUI();
     render();
     input.focus();
   });
+  // 카드 클릭 직전 스크롤 위치까지 확실히 저장
+  grid.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== grid && !(t.tagName === 'A' && t.getAttribute('href'))) t = t.parentNode;
+    if (t && t !== grid) persist();
+  }, true);
+  // 홈/전체 보기 링크를 누르면 저장 상태 초기화
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document) {
+      if (t.getAttribute && t.getAttribute('data-reset-list')) { clearSaved(); break; }
+      t = t.parentNode;
+    }
+  }, true);
+  var scrollTimer = null;
+  window.addEventListener('scroll', function () {
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { scrollTimer = null; persist(); }, 150);
+  }, { passive: true });
+  window.addEventListener('pagehide', persist);
+  window.addEventListener('beforeunload', persist);
 
   if (window.fetch) {
     fetch(INDEX_URL, { cache: 'no-cache' }).then(function (r) {
@@ -898,8 +1035,11 @@
       BAND_LABEL = {};
       (data.bands || []).forEach(function (b) { BAND_LABEL[b.key] = b.label; });
       ALL = data.items || [];
-      if (videoCountEl && data.videos != null) videoCountEl.textContent = String(data.videos);
+      for (var i = 0; i < ALL.length; i++) {
+        ALL[i]._s = canonText(ALL[i].title + ' ' + ALL[i].cat + ' ' + (ALL[i].tags || []).join(' '));
+      }
       render();
+      restoreScroll();
     }).catch(function () {
       // 인덱스를 못 불러오면 서버가 그린 첫 36장을 그대로 둔다.
     });

@@ -192,8 +192,9 @@ def local_checks(bundle):
     ing_chips = re.findall(r'class="cat-chip ing-chip" type="button" data-ing="([^"]+)"', lst)
     check(ing_chips == ['계란', '두부', '닭', '돼지', '김치', '애호박', '참치', '버섯', '해산물', '소고기'],
           '인기 주재료 칩 10종: %s' % ', '.join(ing_chips))
-    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">23</b>편' in lst,
-          '카운트 표시: 총 553개 레시피 · 영상 공개 23편')
+    check('전체 <b>553</b>건 (요리 551 · 정보 2) · 전체 영상 23편' in lst
+          and '<span id="resultLabel">결과</span> <b id="resultCount">553</b>건<span id="resultBreak"> (요리 551 · 정보 2)</span> · 영상 <b id="videoCount">23</b>건' in lst,
+          '카운트 분리: 전체 553건(요리 551·정보 2) · 현재 결과/영상 수')
     grid_html = lst[lst.find('<section class="grid" id="recipeGrid"'):lst.find('<div class="more-wrap">')]
     cards = re.findall(r'<article class="r-card( r-card-novid)?" data-slug="([^"]+)"', grid_html)
     check(len(cards) == 36, '첫 화면 카드 36장만 서버 렌더 (실제 %d)' % len(cards))
@@ -231,8 +232,9 @@ def local_checks(bundle):
     check('예상 가격·영양 수치는 참고용 추정치입니다. 실제 가격과 소비기한은 구매처·제품 포장을 확인하세요.' in lst, '하단 추정치 안내')
     check('href="/privacy">개인정보처리방침</a>' in lst, '개인정보처리방침(/privacy) 링크')
     # v2.9.2: 좋아요·댓글 공용 스크립트/스타일
-    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' in lst and '<script src="/recipes/engagement.js?v=2.9.4" defer></script>' in lst,
-          '목록에 좋아요·댓글 공용 CSS/JS 연결(v2.9.4 버전 쿼리)')
+    check(('<link rel="stylesheet" href="/recipes/engagement.css?v=%s">' % B.ASSET_V) in lst
+          and ('<script src="/recipes/engagement.js?v=%s" defer></script>' % B.ASSET_V) in lst,
+          '목록에 좋아요·댓글 공용 CSS/JS 연결(v%s 버전 쿼리)' % B.ASSET_V)
     check('id="authLoginBtn"' not in lst and 'id="authUserBadge"' not in lst,
           '로그인 상태 배지는 JS 가 그림 (정적 HTML 은 게스트 버튼만)')
     check(os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.js')) and os.path.isfile(os.path.join(RECIPES_DIR, 'engagement.css')),
@@ -257,8 +259,8 @@ def local_checks(bundle):
         tag = '%s %s' % ('#%02d' % it['ep'] if it.get('ep') else 'new', it['slug'])
         canon = '%s/recipes/%s/' % (site, it['slug'])
         if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
-                or 'data-slug="%s"' % it['slug'] not in h or '<script src="/recipes/engagement.js?v=2.9.4" defer></script>' not in h
-                or '<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' not in h):
+                or 'data-slug="%s"' % it['slug'] not in h or ('<script src="/recipes/engagement.js?v=%s" defer></script>' % B.ASSET_V) not in h
+                or ('<link rel="stylesheet" href="/recipes/engagement.css?v=%s">' % B.ASSET_V) not in h):
             eng_bad.append(tag + ' 좋아요·댓글 UI')
         if '<link rel="canonical" href="%s">' % canon not in h:
             jsonld_bad.append(tag + ' canonical')
@@ -266,9 +268,9 @@ def local_checks(bundle):
             jsonld_bad.append(tag + ' og:title')
         if '<h1>%s</h1>' % B.esc(it['title']) not in h:
             jsonld_bad.append(tag + ' h1')
-        if '<nav class="crumbs"' not in h or '<a href="/">홈</a>' not in h or '<a href="/recipes/">레시피 백과</a>' not in h:
+        if '<nav class="crumbs"' not in h or '<a href="/" data-reset-list="1">홈</a>' not in h or '<a href="/recipes/">레시피 백과</a>' not in h:
             jsonld_bad.append(tag + ' 브레드크럼')
-        if 'href="/">7일 식단 자동 계산하기 →</a>' not in h or 'href="/recipes/">전체 레시피 보기</a>' not in h:
+        if 'href="/">7일 식단 자동 계산하기 →</a>' not in h or 'href="/recipes/" data-reset-list="1">전체 레시피 보기</a>' not in h:
             jsonld_bad.append(tag + ' 하단 CTA')
         if it.get('has_video'):
             count_video += 1
@@ -447,8 +449,9 @@ def live_checks(bundle):
     check('href="/recipes/"' in body, '홈에 /recipes/ 링크 노출')
     st, hdr, body = fetch(BASE + '/recipes/')
     check(st == 200 and '흰둥이 레시피 백과' in body and 'id="recipeSearch"' in body, '/recipes/ HTTP %d · 목록 본문' % st)
-    check('총 <b id="resultCount">553</b>개 레시피 · 영상 공개 <b id="videoCount">23</b>편' in body,
-          '라이브 /recipes/ 카운트 553·23')
+    check('전체 <b>553</b>건 (요리 551 · 정보 2) · 전체 영상 23편' in body
+          and '<b id="resultCount">553</b>건' in body and '<b id="videoCount">23</b>건' in body,
+          '라이브 /recipes/ 카운트 분리 553·23')
     check(body.count('data-slug="') >= 36 and 'id="moreBtn"' in body, '라이브 /recipes/ 첫 36장 + 더 보기 버튼')
     st2, hdr2, _ = fetch(BASE + '/recipes', follow=False)
     check(st2 in (301, 308) and hdr2.get('Location', '').endswith('/recipes/'), '/recipes → %d %s' % (st2, hdr2.get('Location')))
@@ -548,22 +551,40 @@ def mobile_checks(base, bundle, is_live):
     idx = B.build_index_json(bundle)['items']
 
     def norm(s):
-        return ''.join(str(s).split()).lower()
+        s = ''.join(str(s).split()).lower()
+        return s.replace('달걀', '계란').replace('닭고기', '닭').replace('팽이버섯', '팽이')
+
+    def qterms(q):
+        raw = str(q or '').lower().strip()
+        toks = []
+        for t in raw.split():
+            if not t:
+                continue
+            if t == '파':
+                t = '대파'
+            toks.append(t)
+        compact = norm(''.join(toks))
+        return compact, toks
 
     def expect(cat='all', price='all', ing='', q=''):
-        qq = norm(q)
+        compact, toks = qterms(q)
         n = 0
         for x in idx:
             if cat == 'video' and not x['hasVideo']:
                 continue
             if cat not in ('all', 'video') and x['cat'] != cat:
                 continue
-            if price != 'all' and (x['kind'] != 'recipe' or x['band'] != price):
+            if price != 'all' and (x['kind'] != 'recipe' or x.get('nonServing') or x['band'] != price):
                 continue
             if ing and ing not in (x.get('ing') or []):
                 continue
-            if qq and qq not in norm(x['title'] + ' ' + x['cat'] + ' ' + ' '.join(x.get('tags') or [])):
-                continue
+            if compact:
+                blob = norm(x['title'] + ' ' + x['cat'] + ' ' + ' '.join(x.get('tags') or []))
+                hit = compact in blob
+                if not hit and len(toks) > 1:
+                    hit = all(norm(t) in blob for t in toks)
+                if not hit:
+                    continue
             n += 1
         return n
 
@@ -573,7 +594,7 @@ def mobile_checks(base, bundle, is_live):
     """
     try:
         p = sync_playwright().start()
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage'])
     except Exception as e:
         print('  SKIP Playwright 브라우저 실행 불가: %s' % str(e)[:120])
         return

@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
-<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">
-<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">
+<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.6">
+<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -31,7 +31,7 @@
     <a class="back-btn" href="/recipes/">← 레시피 백과</a>
   </header>
   <nav class="crumbs" aria-label="현재 위치">
-    <a href="/">홈</a><span class="sep">/</span><a href="/recipes/">레시피 백과</a><span class="sep">/</span><span aria-current="page">소고기 부채살 양송이 스테이크</span>
+    <a href="/" data-reset-list="1">홈</a><span class="sep">/</span><a href="/recipes/">레시피 백과</a><span class="sep">/</span><span aria-current="page">소고기 부채살 양송이 스테이크</span>
   </nav>
   <main>
   <article>
@@ -49,7 +49,7 @@
       <li><span class="k">열량</span> 약 524 kcal</li>
       <li><span class="k">단백질</span> 36.7 g</li>
       </ul>
-      <p class="fine">⏱ 시간은 1인분 손질·조리 목표치(미실측)이며 기기·화력·재료 상태에 따라 달라져요. 영양·재료비는 1인분 기준이에요. 가격·영양 수치는 추정치예요. 실제 가격·소비기한은 구매처와 제품 포장을 확인하세요.</p>
+      <p class="fine">⏱ 시간은 1인분 손질·조리 목표치(미실측)이며 기기·화력·재료 상태에 따라 달라져요. 영양·재료비는 1인분 기준이에요. 계량은 괄호 안 g/mL 기준이고, 밥숟가락·종이컵 표기는 어림값이에요. 가격·영양 수치는 추정치예요. 실제 가격·소비기한은 구매처와 제품 포장을 확인하세요.</p>
     </div>
 
   <section class="soon-box" aria-label="영상 안내">
@@ -62,7 +62,7 @@
   </div>
 
   <div class="eng-like-row">
-    <button class="like-btn" id="likeBtn" type="button" data-slug="hd-707" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount">0</span></button>
+    <button class="like-btn" id="likeBtn" type="button" data-slug="hd-707" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount" aria-busy="true">–</span></button>
   </div>
 
     <section class="card" aria-labelledby="sec-ing">
@@ -79,6 +79,7 @@
         <li><span class="ing-name">후추</span><span class="ing-amt">아주 조금(한 꼬집 안팎) (1g)</span></li>
       </ul>
       <p class="note">표기는 요린이용 추정. g/mL 원본은 계산에 사용. 양념은 평평하게 계량.</p>
+      <p class="weigh-note">계량 기준: 괄호 안 g/mL가 기준이고, 밥숟가락·종이컵은 어림값이에요.</p>
     </section>
 
     <section class="card" aria-labelledby="sec-steps">
@@ -101,7 +102,7 @@
     </section>
 
     <section class="card comments" id="comments" data-slug="hd-707" aria-labelledby="sec-comments">
-      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">0</span>개</span></h2>
+      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">–</span>개</span></h2>
       <form class="cmt-form" id="commentForm" novalidate>
         <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (선택 · 최대 16자)" aria-label="닉네임 (선택, 최대 16자)">
         <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="이 레시피 어땠어요? (2~300자)" aria-label="댓글 내용 (2~300자)"></textarea>
@@ -144,7 +145,7 @@
 
     <nav class="cta-row" aria-label="이어서 하기">
       <a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>
-      <a class="cta-btn ghost" href="/recipes/">전체 레시피 보기</a>
+      <a class="cta-btn ghost" href="/recipes/" data-reset-list="1">전체 레시피 보기</a>
     </nav>
 
     <nav class="pager" aria-label="이전·다음 레시피">
@@ -233,8 +234,19 @@
       showToast('한상차림 기능 준비 중이에요! 곧 2~4개 요리를 한 번에 엮어 드릴게요.');
     });
   }
+  // v2.9.6(QA-08): 홈·전체 보기 링크를 누르면 목록 복원 상태를 초기화한다.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document) {
+      if (t.getAttribute && t.getAttribute('data-reset-list')) {
+        try { sessionStorage.removeItem('heendungi_recipes_list_v1'); } catch (e) {}
+        break;
+      }
+      t = t.parentNode;
+    }
+  }, true);
 })();
 </script>
-<script src="/recipes/engagement.js?v=2.9.4" defer></script>
+<script src="/recipes/engagement.js?v=2.9.6" defer></script>
 </body>
 </html>

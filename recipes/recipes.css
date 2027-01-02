@@ -168,7 +168,11 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   margin: 8px 2px 10px; font-size: 12.5px; font-weight: 700; color: var(--brown-quiet); line-height: 1.5;
 }
 .result-line b { color: var(--brick-deep); font-weight: 900; }
+.result-line .result-total { font-weight: 800; color: var(--brown); }
+.result-line .result-filter { font-weight: 800; color: var(--brown-soft); }
 .result-line .shown { font-weight: 700; color: var(--brown-quiet); }
+.price-note { margin: 5px 2px 0; font-size: 11px; font-weight: 600; color: var(--brown-quiet); line-height: 1.5; }
+.grid-note { margin: -2px 2px 10px; font-size: 11.5px; font-weight: 600; color: var(--brown-quiet); line-height: 1.5; }
 
 /* ---------- 목록: 카드 그리드 ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -194,16 +198,23 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
   position: absolute; right: 7px; top: 7px; padding: 3px 8px; border-radius: 999px;
   background: rgba(184, 68, 56, .94); color: #FFFFFF; font-size: 10.5px; font-weight: 800;
 }
-.r-body { display: flex; flex-direction: column; gap: 5px; flex: 1; padding: 9px 10px 11px; min-width: 0; }
+.r-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 9px 10px 10px; min-width: 0; }
 .r-cat { font-size: 10.5px; font-weight: 800; color: var(--brick-deep); letter-spacing: -.01em; }
-.r-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.32; letter-spacing: -.02em; color: var(--brown); }
-.r-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: auto 0 0; padding: 4px 0 0; list-style: none; }
-.r-chips li { padding: 3px 7px; border-radius: 8px; background: var(--chip); color: var(--brown-soft); font-size: 10.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.r-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.32; letter-spacing: -.02em; color: var(--brown); min-height: 2.64em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.r-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; margin: 0; padding: 2px 0 0; list-style: none; min-height: 2.7em; }
+.r-chips li { padding: 3px 6px; border-radius: 8px; background: var(--chip); color: var(--brown-soft); font-size: 10px; font-weight: 700; line-height: 1.3; white-space: nowrap; max-width: 100%; }
 .r-chips li.kcal { background: var(--gold-soft); color: #7A4A12; }
+.r-chips li.cost { background: #FFF4E0; color: #7A4A12; }
+.r-chips li.time { background: #F1E7D8; color: var(--brown); }
+.r-chips li.na { background: #E7F0E4; color: #2F5A36; white-space: normal; line-height: 1.35; }
+.r-chips li.unknown { background: #F3E4E0; color: var(--brick-deep); }
+.r-batch { margin: 1px 0 0; font-size: 10px; font-weight: 800; line-height: 1.4; color: #7A4A12; word-break: keep-all; }
 .r-soon {
-  align-self: flex-start; padding: 2px 7px; border-radius: 999px; background: var(--chip);
+  align-self: flex-start; margin-top: auto; padding: 2px 7px; border-radius: 999px; background: var(--chip);
   color: var(--brown-quiet); font-size: 10px; font-weight: 800; line-height: 1.4; white-space: nowrap;
 }
+.r-soon.r-video { background: var(--brick-soft); color: var(--brick-deep); }
+.r-soon.r-info { background: #E7F0E4; color: #2F5A36; }
 
 /* ---------- 목록: 영상 없는 레시피 카드(카테고리 아트) ---------- */
 .r-card-novid .r-cat { color: var(--brown-quiet); }
@@ -271,7 +282,11 @@ h1, h2, h3, p, ul, ol { margin-top: 0; }
 }
 .fact-chips .k { font-size: 11px; font-weight: 700; color: var(--brown-quiet); }
 .fact-chips li.cost { border-color: #E3B48F; background: var(--gold-soft); }
+.fact-chips li.batch { border-color: #E3B48F; background: #FFF9EE; color: #7A4A12; }
+.fact-chips li.na { border-style: dashed; background: var(--chip); color: var(--brown-soft); }
+.badge.basis { background: #FFF4E0; color: #7A4A12; border: 1px solid #E3B48F; }
 .fine { margin: 8px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--brown-quiet); line-height: 1.55; }
+.weigh-note { margin: 8px 0 0; font-size: 11.5px; font-weight: 600; line-height: 1.55; color: var(--brown-quiet); }
 
 /* ---------- 상세: 영상 / 준비 중 안내 ---------- */
 .video-card { margin: 12px 0; padding: 12px; border-radius: 22px; background: var(--card); border: 2px solid var(--line); }

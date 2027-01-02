@@ -482,9 +482,9 @@ def head_common(site, title, desc, canonical, og_image, og_type, extra_jsonld, a
         out.append('<link rel="alternate" hreflang="ko" href="%s">' % esc(alternate_ko))
     out.append('<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">')
     out.append('<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">')
-    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">')
-    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">')
-    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.4">')
+    out.append('<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.6">')
+    out.append('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">')
+    out.append('<link rel="stylesheet" href="/en/recipes/en.css?v=2.9.6">')
     out.append('<meta property="og:type" content="%s">' % og_type)
     out.append('<meta property="og:site_name" content="Heendungi Easy K-Food">')
     out.append('<meta property="og:locale" content="en_US">')
@@ -513,7 +513,7 @@ def foot(doc, disclaimer=True):
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')
     rows.append('</div>')
     rows.append(SHARE_JS)
-    rows.append('<script src="/recipes/engagement.js?v=2.9.4" defer></script>')
+    rows.append('<script src="/recipes/engagement.js?v=2.9.6" defer></script>')
     return '\n'.join(rows)
 
 
@@ -537,14 +537,14 @@ def like_button_html(slug, label='Like'):
     """v2.9.2: 좋아요 토글 버튼 — /recipes/engagement.js 가 #likeBtn 을 찾아 동작한다."""
     return ('<button class="like-btn" id="likeBtn" type="button" data-slug="%s" aria-pressed="false" aria-label="%s">'
             '<span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> '
-            '<span class="like-label">%s</span> <span class="like-count" id="likeCount">0</span></button>'
+            '<span class="like-label">%s</span> <span class="like-count" id="likeCount" aria-busy="true">–</span></button>'
             % (esc(slug), esc(label), esc(label)))
 
 
 def comments_section_html(slug):
     """v2.9.2: 댓글 섹션 (영어 라벨) — 서버에 plain text 저장, 화면에는 JS 가 textContent 로만 그린다."""
     return f'''    <section class="card comments" id="comments" data-slug="{esc(slug)}" aria-labelledby="sec-comments">
-      <h2 id="sec-comments">💬 Comments <span class="sub"><span id="commentCount">0</span></span></h2>
+      <h2 id="sec-comments">💬 Comments <span class="sub"><span id="commentCount">–</span></span></h2>
       <form class="cmt-form" id="commentForm" novalidate>
         <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="Nickname (optional, max 16)" aria-label="Nickname (optional, max 16)">
         <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="Write a comment (2–300 characters)" aria-label="Comment (2–300 characters)"></textarea>

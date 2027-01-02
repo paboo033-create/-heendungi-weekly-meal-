@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
-<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.4">
-<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">
+<link rel="stylesheet" href="/recipes/recipes.css?v=2.9.6">
+<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="흰둥이 초간단 식단">
 <meta property="og:locale" content="ko_KR">
@@ -31,7 +31,7 @@
     <span class="badge ep">#08</span>
   </header>
   <nav class="crumbs" aria-label="현재 위치">
-    <a href="/">홈</a><span class="sep">/</span><a href="/recipes/">레시피 백과</a><span class="sep">/</span><span aria-current="page">아침 공복에 속 버리는 음식 3 vs 살리는 음식 3</span>
+    <a href="/" data-reset-list="1">홈</a><span class="sep">/</span><a href="/recipes/">레시피 백과</a><span class="sep">/</span><span aria-current="page">아침 공복에 속 버리는 음식 3 vs 살리는 음식 3</span>
   </nav>
   <main>
   <article>
@@ -44,6 +44,7 @@
       <p class="d-summary">아침 빈속에 피해야 할 음식 3가지와 속을 살리는 음식 3가지를 정리한 먹거리 정보.</p>
       <ul class="fact-chips">
       <li class="cost"><span class="k">정보형</span> 아침 식습관 정보 · 일반적인 식습관 안내</li>
+      <li class="na"><span class="k">가격·영양·조리시간</span> 해당 없음</li>
       </ul>
     </div>
 
@@ -59,7 +60,7 @@
   </section>
 
   <div class="eng-like-row">
-    <button class="like-btn" id="likeBtn" type="button" data-slug="ep08-empty-stomach-foods" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount">0</span></button>
+    <button class="like-btn" id="likeBtn" type="button" data-slug="ep08-empty-stomach-foods" aria-pressed="false" aria-label="좋아요"><span class="like-ico" id="likeIco" aria-hidden="true">🤍</span> <span class="like-label">좋아요</span> <span class="like-count" id="likeCount" aria-busy="true">–</span></button>
   </div>
 
     <section class="card" aria-labelledby="sec-1">
@@ -114,7 +115,7 @@
     </section>
 
     <section class="card comments" id="comments" data-slug="ep08-empty-stomach-foods" aria-labelledby="sec-comments">
-      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">0</span>개</span></h2>
+      <h2 id="sec-comments">💬 댓글 <span class="sub"><span id="commentCount">–</span>개</span></h2>
       <form class="cmt-form" id="commentForm" novalidate>
         <input class="cmt-nick" id="cmtNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (선택 · 최대 16자)" aria-label="닉네임 (선택, 최대 16자)">
         <textarea class="cmt-body" id="cmtBody" rows="2" maxlength="300" placeholder="이 레시피 어땠어요? (2~300자)" aria-label="댓글 내용 (2~300자)"></textarea>
@@ -131,7 +132,7 @@
 
     <nav class="cta-row" aria-label="이어서 하기">
       <a class="cta-btn" href="/">7일 식단 자동 계산하기 →</a>
-      <a class="cta-btn ghost" href="/recipes/">전체 레시피 보기</a>
+      <a class="cta-btn ghost" href="/recipes/" data-reset-list="1">전체 레시피 보기</a>
     </nav>
 
     <nav class="pager" aria-label="이전·다음 레시피">
@@ -220,8 +221,19 @@
       showToast('한상차림 기능 준비 중이에요! 곧 2~4개 요리를 한 번에 엮어 드릴게요.');
     });
   }
+  // v2.9.6(QA-08): 홈·전체 보기 링크를 누르면 목록 복원 상태를 초기화한다.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document) {
+      if (t.getAttribute && t.getAttribute('data-reset-list')) {
+        try { sessionStorage.removeItem('heendungi_recipes_list_v1'); } catch (e) {}
+        break;
+      }
+      t = t.parentNode;
+    }
+  }, true);
 })();
 </script>
-<script src="/recipes/engagement.js?v=2.9.4" defer></script>
+<script src="/recipes/engagement.js?v=2.9.6" defer></script>
 </body>
 </html>

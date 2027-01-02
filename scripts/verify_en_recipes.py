@@ -179,12 +179,12 @@ def main():
           and cp[0].get('mainEntity', {}).get('numberOfItems') == 17
           and len(cp[0].get('mainEntity', {}).get('itemListElement', [])) == 17,
           'CollectionPage JSON-LD · ItemList 17 (inLanguage en)')
-    check(lst.replace('<script src="/recipes/engagement.js?v=2.9.4" defer></script>', '').count('<script src=') == 0
-          and lst.count('<script src="/recipes/engagement.js?v=2.9.4" defer></script>') == 1,
+    check(lst.replace('<script src="/recipes/engagement.js?v=2.9.6" defer></script>', '').count('<script src=') == 0
+          and lst.count('<script src="/recipes/engagement.js?v=2.9.6" defer></script>') == 1,
           '외부 스크립트 없음 (자체 same-origin /recipes/engagement.js 1개만)')
     check(lst.count('<script') == 4, '스크립트 = JSON-LD 1 + 공유 1 + 필터 1 + 좋아요·댓글 1')
     check(lst.count('data-slug="') == 17, '카드 17장 data-slug (목록 집계 배지용)')
-    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' in lst, '좋아요·댓글 공용 CSS 연결')
+    check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.6">' in lst, '좋아요·댓글 공용 CSS 연결')
     check('id="authNav"' in lst and 'data-auth-action="login">Log in</button>' in lst and 'data-auth-action="register">Join</button>' in lst,
           'EN 헤더: Log in / Join 친구 계정 버튼')
     check('← App' not in lst, 'EN 헤더의 ← App 제거 (Log in / Join 으로 교체)')
@@ -268,7 +268,7 @@ def main():
                 and r.get('sameAs') == [it['tiktok_url']]
                 and r.get('image') == ['%s/en/recipes/%s' % (site, it['thumb'])]):
             bad.append(tag + ':recipe-jsonld')
-        if '<script src=' in h.replace('<script src="/recipes/engagement.js?v=2.9.4" defer></script>', ''):
+        if '<script src=' in h.replace('<script src="/recipes/engagement.js?v=2.9.6" defer></script>', ''):
             bad.append(tag + ':external-script')
         if ('id="likeBtn"' not in h or 'id="commentForm"' not in h or 'id="comments"' not in h
                 or 'data-slug="%s"' % it['slug'] not in h):
