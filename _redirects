@@ -4,3 +4,5 @@
 /privacy.html /privacy 200
 # v2.9.0-1: 레시피 백과(/recipes/) — 끝 슬래시 없이 들어와도 폴더 index.html 로 깔끔하게 301 이동
 /recipes /recipes/ 301
+# v2.9.1: 영어판 레시피(/en/recipes/) — 끝 슬래시 없이 들어와도 폴더 index.html 로 깔끔하게 301 이동
+/en/recipes /en/recipes/ 301

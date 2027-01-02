@@ -1,0 +1,1344 @@
+{
+ "schema": "heendungi-en-recipes-v1",
+ "updated_at": "2027-01-02",
+ "site_url": "https://heendungi-meal.pages.dev",
+ "brand": "Heendungi Easy K-Food",
+ "tiktok_handle": "@happyjoin033",
+ "tiktok_profile": "https://www.tiktok.com/@happyjoin033",
+ "krw_per_usd": 1350,
+ "note": "English editions of the 16 TikTok K-Food videos (@happyjoin033, 2026-12-28 ~ 2027-01-02). Ingredient amounts, steps, nutrition and KRW cost are translated from the Korean recipe DB (data/recipes_featured.json, linked by ko_slug); USD is the rough figure stated in the TikTok caption where the caption has one (price_basis=caption), otherwise cost_krw / krw_per_usd rounded to cents (price_basis=est).",
+ "price_bands": [
+  {
+   "key": "under2",
+   "label": "Under $2"
+  },
+  {
+   "key": "2to3",
+   "label": "$2–$3"
+  },
+  {
+   "key": "3plus",
+   "label": "$3+"
+  }
+ ],
+ "categories": [
+  {
+   "key": "bowl",
+   "label": "One-Bowl",
+   "icon": "🍚"
+  },
+  {
+   "key": "side",
+   "label": "Soup & Side",
+   "icon": "🥘"
+  },
+  {
+   "key": "quick",
+   "label": "Quick & Simple",
+   "icon": "🥪"
+  }
+ ],
+ "items": [
+  {
+   "ep": 1,
+   "slug": "silken-tofu-steamed-eggs",
+   "title_en": "Silken Tofu Steamed Eggs",
+   "title_ko": "전자레인지 순두부 계란찜",
+   "ko_slug": "ep03-soft-tofu-egg-custard",
+   "ko_db_id": "HD03",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724203285124549894",
+   "video_id": "7724203285124549894",
+   "posted": "2026-12-28",
+   "duration_s": 56.77,
+   "category": "side",
+   "tags": [
+    "tofu",
+    "silken tofu",
+    "egg",
+    "steamed egg",
+    "microwave",
+    "high protein"
+   ],
+   "kcal": 245,
+   "protein_g": 23,
+   "time_min": 8,
+   "cost_krw": 996,
+   "price_usd": 0.74,
+   "price_basis": "est",
+   "price_band": "under2",
+   "summary": "Silky Korean steamed eggs with soft tofu, made in the microwave — 245 kcal and 23g protein.",
+   "ingredients": [
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Silken (soft) tofu",
+     "amount": "about 1/2 tube (150g)"
+    },
+    {
+     "name": "Scallions, chopped",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/3 tbsp (4.5g)"
+    },
+    {
+     "name": "Salt",
+     "amount": "about 1/3 tsp (1.25g)"
+    },
+    {
+     "name": "Water",
+     "amount": "a little more than 1/2 paper cup (100mL)"
+    }
+   ],
+   "steps": [
+    "Drain about 1/2 tube of silken tofu (150g) in a strainer for 5 minutes to remove excess water. (Season with 1/4 tsp salt or 1/2 tsp salted shrimp if you like.)",
+    "Whisk 2 eggs with a little more than 1/2 paper cup of water (100mL) in a bowl. Lay the tofu in a wide, shallow microwave-safe dish and pour in only 70–80% of the egg mixture so it never overflows.",
+    "Cover with plastic wrap, poke 3–5 holes with a chopstick, and microwave at 1000W for 6 minutes (700W: 7–8 minutes).",
+    "If it is still underdone, add 1 minute at a time. Finish with the chopped scallions and 1 tsp sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Eggs",
+     "note": "Cover with wrap and poke 3–5 steam holes before heating. If underdone, microwave 1 minute more at a time; add scallions and sesame oil at the end."
+    },
+    {
+     "item": "Silken tofu",
+     "note": "Use right after opening; seal any leftovers and refrigerate promptly."
+    },
+    {
+     "item": "Allergens",
+     "note": "Egg and soy (tofu) — check the product labels."
+    }
+   ],
+   "thumb": "thumbs/ep01.webp"
+  },
+  {
+   "ep": 2,
+   "slug": "korean-egg-bread-cup",
+   "title_en": "Korean Street Egg Bread Cup",
+   "title_ko": "식빵 1장 전자레인지 길거리 계란빵",
+   "ko_slug": "ep04-bread-egg-bbang",
+   "ko_db_id": "HD04",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724294620049378581",
+   "video_id": "7724294620049378581",
+   "posted": "2026-12-28",
+   "duration_s": 54.62,
+   "category": "quick",
+   "tags": [
+    "bread",
+    "egg",
+    "egg bread",
+    "mozzarella",
+    "microwave",
+    "breakfast"
+   ],
+   "kcal": 215,
+   "protein_g": 12,
+   "time_min": 3,
+   "cost_krw": 772,
+   "price_usd": 0.57,
+   "price_basis": "est",
+   "price_band": "under2",
+   "summary": "A Korean street-style egg bread cup made in the microwave in 3 minutes — fluffy egg, melty mozzarella and a sweet-salty bread cup (215 kcal, 12g protein).",
+   "ingredients": [
+    {
+     "name": "Bread slice",
+     "amount": "1 slice (40g)"
+    },
+    {
+     "name": "Egg",
+     "amount": "1"
+    },
+    {
+     "name": "Mozzarella cheese, shredded",
+     "amount": "about 1/8 paper cup, lightly packed (10g)"
+    },
+    {
+     "name": "Allulose sweetener (or sugar/honey)",
+     "amount": "about 1 tbsp (10g)"
+    },
+    {
+     "name": "Salt",
+     "amount": "about 1/4 tsp (1g)"
+    }
+   ],
+   "steps": [
+    "Press one slice of bread into a microwave-safe bowl so it forms a cup.",
+    "Crack the egg into a separate bowl, beat it fully with the salt and allulose, then pour it onto the bread.",
+    "Top with the mozzarella, cover with a lid that lets steam escape, and microwave at 700W in 30-second bursts until the egg is fully set and piping hot."
+   ],
+   "safety": [
+    {
+     "item": "Eggs",
+     "note": "Beat the egg fully, mix with salt and allulose, cover with a steam-venting lid and heat in 30-second bursts. Make sure the egg is set and hot all the way through."
+    },
+    {
+     "item": "Microwave tip",
+     "note": "Poke the yolk 3–5 times with a chopstick or fork before heating so it doesn't pop."
+    },
+    {
+     "item": "Allergens",
+     "note": "Bread (wheat), mozzarella (milk) and egg — check the product labels."
+    }
+   ],
+   "thumb": "thumbs/ep02.webp"
+  },
+  {
+   "ep": 3,
+   "slug": "oyster-sauce-enoki-egg-rice-bowl",
+   "title_en": "Oyster Sauce Enoki Egg Rice Bowl",
+   "title_ko": "굴소스 팽이버섯 계란덮밥",
+   "ko_slug": "ep06-oyster-enoki-egg-rice-bowl",
+   "ko_db_id": "HD05",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724513268093422849",
+   "video_id": "7724513268093422849",
+   "posted": "2026-12-29",
+   "duration_s": 44.95,
+   "category": "bowl",
+   "tags": [
+    "enoki",
+    "enoki mushroom",
+    "egg",
+    "oyster sauce",
+    "rice bowl",
+    "one pan"
+   ],
+   "kcal": 756,
+   "protein_g": 22.2,
+   "time_min": 10,
+   "cost_krw": 2822,
+   "price_usd": 2.09,
+   "price_basis": "est",
+   "price_band": "2to3",
+   "summary": "Silky enoki mushrooms and eggs simmered in a golden soy-oyster sauce — a 10-minute Korean rice bowl.",
+   "ingredients": [
+    {
+     "name": "Enoki mushrooms",
+     "amount": "about 1 1/2 handfuls, trimmed (150g)"
+    },
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1 1/4 tbsp (13g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1 1/4 tbsp (13.5g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1 1/4 tbsp (18g)"
+    },
+    {
+     "name": "Oyster sauce",
+     "amount": "about 1 1/4 tbsp (18g)"
+    },
+    {
+     "name": "Water",
+     "amount": "about 3 3/4 tbsp (45mL)"
+    }
+   ],
+   "steps": [
+    "Don't soak the enoki mushrooms — just trim the roots and rinse lightly. Mix the sauce ahead: 1 part soy sauce : 1 part oyster sauce : 3 tbsp water.",
+    "Stir-fry the enoki in 1 tbsp oil until just wilted, push them to one side, and let the soy sauce and oyster sauce sizzle on the bare pan for a smoky flavor.",
+    "Add 3 tbsp water, pour in 2 beaten eggs, cover and cook on low heat for 3 minutes (jammy yolks) to 5 minutes (fully set).",
+    "Spoon over the warm rice and finish with chopped scallions and 1 tbsp sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Enoki mushrooms",
+     "note": "Trim the roots, rinse lightly and cook thoroughly."
+    },
+    {
+     "item": "Eggs",
+     "note": "Covered on low heat, 3 minutes gives jammy yolks and 5 minutes makes them fully set — cook to your preference."
+    },
+    {
+     "item": "Oyster sauce & soy sauce",
+     "note": "Both are salty — adjust the amount. Shellfish, soy, wheat and egg are allergens; check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep03.webp"
+  },
+  {
+   "ep": 4,
+   "slug": "microwave-tofu-egg-rice-bowl",
+   "title_en": "5-Min No-Pan Microwave Tofu Egg Rice Bowl",
+   "title_ko": "전자레인지 두부 계란덮밥",
+   "ko_slug": "ep09-tofu-egg-rice-bowl",
+   "ko_db_id": "HD07",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724574529334299905",
+   "video_id": "7724574529334299905",
+   "posted": "2026-12-29",
+   "duration_s": 40.0,
+   "category": "bowl",
+   "tags": [
+    "tofu",
+    "egg",
+    "rice bowl",
+    "microwave",
+    "high protein"
+   ],
+   "kcal": 700,
+   "protein_g": 29,
+   "time_min": 5,
+   "cost_krw": 2439,
+   "price_usd": 1.81,
+   "price_basis": "est",
+   "price_band": "under2",
+   "summary": "A no-pan, 5-minute microwave tofu and egg rice bowl with 29g of protein — just one bowl to wash.",
+   "ingredients": [
+    {
+     "name": "Tofu",
+     "amount": "about 1/2 block (150g)"
+    },
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1 1/4 tbsp (18g)"
+    },
+    {
+     "name": "Chili flakes (gochugaru)",
+     "amount": "about 1/4 tbsp (1.5g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/3 tbsp (4.5g)"
+    },
+    {
+     "name": "Toasted sesame seeds",
+     "amount": "about 1/2 tbsp (3g)"
+    },
+    {
+     "name": "Allulose sweetener",
+     "amount": "about 3/4 tbsp (7g)"
+    },
+    {
+     "name": "Tuna seasoning sauce (tuna extract)",
+     "amount": "about 1 1/4 tbsp (15mL)"
+    },
+    {
+     "name": "Water",
+     "amount": "about 1 1/4 tbsp (15mL)"
+    }
+   ],
+   "steps": [
+    "Cube the tofu and pat it dry with a paper towel.",
+    "Mix 2 eggs with the chopped scallions and 1 spoon of tuna seasoning sauce (or a pinch of salt if you don't have it), then add the tofu.",
+    "Cover loosely and microwave at 700W for 3 minutes.",
+    "Put it over warm rice, add the sauce (soy sauce 1 : water 1 : allulose 0.5 : chili flakes 0.5), then finish with sesame oil and sesame seeds."
+   ],
+   "safety": [
+    {
+     "item": "Tofu",
+     "note": "Cube and drain, cover loosely and microwave at 700W for 3 minutes. Make sure the egg is fully cooked."
+    },
+    {
+     "item": "Scallions, sesame seeds & sesame oil",
+     "note": "Add these at the end."
+    },
+    {
+     "item": "Allergens",
+     "note": "Tofu (soy), egg and sesame — check the product labels."
+    }
+   ],
+   "thumb": "thumbs/ep04.webp"
+  },
+  {
+   "ep": 5,
+   "slug": "kimchi-tuna-rice-bowl",
+   "title_en": "8-Min One-Pan Kimchi Tuna Rice Bowl",
+   "title_ko": "원팬 8분 김치 참치덮밥",
+   "ko_slug": "ep10-kimchi-tuna-rice-bowl",
+   "ko_db_id": "HD31",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724665426839473414",
+   "video_id": "7724665426839473414",
+   "posted": "2026-12-29",
+   "duration_s": 50.76,
+   "category": "bowl",
+   "tags": [
+    "kimchi",
+    "tuna",
+    "rice bowl",
+    "one pan",
+    "budget"
+   ],
+   "kcal": 471,
+   "protein_g": 16.4,
+   "time_min": 8,
+   "cost_krw": 3010,
+   "price_usd": 2.0,
+   "price_basis": "caption",
+   "price_band": "2to3",
+   "summary": "A one-pan kimchi tuna rice bowl in 8 minutes — sour, savory and budget-friendly.",
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Kimchi, chopped",
+     "amount": "about 1/2 paper cup (70g)"
+    },
+    {
+     "name": "Canned tuna, drained",
+     "amount": "about 2/3 can (60g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Sugar",
+     "amount": "about 1/2 tsp (2g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/3 tbsp (4g)"
+    }
+   ],
+   "steps": [
+    "Snip the kimchi into small pieces with scissors and drain the tuna.",
+    "Heat the oil in a pan and stir-fry the kimchi with the sugar over medium heat for 3 minutes.",
+    "Add the tuna and scallions, stir-fry 2 more minutes, then spoon over warm rice and drizzle with sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Kimchi",
+     "note": "Kimchi can be salty and spicy — the sugar balances the taste."
+    },
+    {
+     "item": "Canned tuna",
+     "note": "Drain well before using, and eat opened tuna promptly."
+    },
+    {
+     "item": "Allergens",
+     "note": "Check the kimchi and tuna labels for fish, soy and wheat."
+    }
+   ],
+   "thumb": "thumbs/ep05.webp"
+  },
+  {
+   "ep": 6,
+   "slug": "oatmeal-egg-porridge",
+   "title_en": "3-Min Korean Oatmeal Egg Porridge",
+   "title_ko": "전자레인지 3분 오트밀 계란죽",
+   "ko_slug": "ep07-oatmeal-egg-porridge",
+   "ko_db_id": "HD06",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724885907278531846",
+   "video_id": "7724885907278531846",
+   "posted": "2026-12-30",
+   "duration_s": 47.08,
+   "category": "quick",
+   "tags": [
+    "oatmeal",
+    "egg",
+    "porridge",
+    "microwave",
+    "breakfast",
+    "high protein"
+   ],
+   "kcal": 319,
+   "protein_g": 20.6,
+   "time_min": 3,
+   "cost_krw": 850,
+   "price_usd": 0.63,
+   "price_basis": "est",
+   "price_band": "under2",
+   "summary": "Silky Korean oatmeal egg porridge in your microwave in 3 minutes — 319 kcal and 20.6g protein.",
+   "ingredients": [
+    {
+     "name": "Rolled oats",
+     "amount": "about 8 1/3 tbsp (40g)"
+    },
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Water",
+     "amount": "a little more than 1/2 paper cup (100mL)"
+    },
+    {
+     "name": "Salt",
+     "amount": "about 1/2 tsp (1.7g)"
+    }
+   ],
+   "steps": [
+    "In a large microwave-safe bowl, combine the rolled oats, water and 2 eggs, and stir.",
+    "Add the salt, cover with plastic wrap and microwave for 3 minutes total, stirring halfway so the egg stays soft and fluffy.",
+    "Finish with a drop of sesame oil or some seaweed flakes."
+   ],
+   "safety": [
+    {
+     "item": "Eggs",
+     "note": "Beat fully with the oats and water, cover with wrap so steam can escape, and microwave 3 minutes. If still runny, microwave 30 seconds more at a time."
+    },
+    {
+     "item": "Oats",
+     "note": "Check the package for cross-contamination warnings (oats contain gluten in some products)."
+    },
+    {
+     "item": "Salt",
+     "note": "Keep it light — add a little less if you are watching sodium."
+    }
+   ],
+   "thumb": "thumbs/ep06.webp"
+  },
+  {
+   "ep": 7,
+   "slug": "tomato-egg-stir-fry",
+   "title_en": "8-Min Korean Tomato Egg Stir Fry",
+   "title_ko": "원팬 8분 달걀 토마토 볶음",
+   "ko_slug": "ep13-tomato-egg-stir-fry",
+   "ko_db_id": "HD65",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7724945955488828678",
+   "video_id": "7724945955488828678",
+   "posted": "2026-12-30",
+   "duration_s": 56.55,
+   "category": "side",
+   "tags": [
+    "tomato",
+    "egg",
+    "stir fry",
+    "lunchbox",
+    "budget"
+   ],
+   "kcal": 232,
+   "protein_g": 14.1,
+   "time_min": 8,
+   "cost_krw": 1480,
+   "price_usd": 1.0,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A sweet-and-savory Korean tomato egg stir fry — 232 kcal, 14.1g protein, and a great lunchbox side.",
+   "ingredients": [
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Tomato",
+     "amount": "1 medium (150g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Sugar",
+     "amount": "about 1/2 tsp (2g)"
+    },
+    {
+     "name": "Salt",
+     "amount": "about 1/4 tsp (1g)"
+    },
+    {
+     "name": "Scallions, chopped",
+     "amount": "about 1 1/3 tbsp (10g)"
+    }
+   ],
+   "steps": [
+    "Cut the tomato into bite-size pieces and beat the eggs.",
+    "Heat the oil in a pan, scramble the eggs until soft and fluffy, then set aside.",
+    "Stir-fry the tomato for 2–3 minutes, add the eggs, sugar and salt, cook through, and sprinkle with the scallions."
+   ],
+   "safety": [
+    {
+     "item": "Tomato",
+     "note": "Wash well before cutting into bite-size pieces."
+    },
+    {
+     "item": "Eggs",
+     "note": "Scramble until soft, then cook fully together with the tomato."
+    },
+    {
+     "item": "Lunchbox",
+     "note": "Keep the lunchbox chilled below 5°C."
+    },
+    {
+     "item": "Allergens",
+     "note": "Check labels for egg and tomato, and for cross-contamination."
+    }
+   ],
+   "thumb": "thumbs/ep07.webp"
+  },
+  {
+   "ep": 8,
+   "slug": "soft-tofu-enoki-gochujang-rice-bowl",
+   "title_en": "9-Min Soft Tofu & Enoki Gochujang Rice Bowl",
+   "title_ko": "원팬 9분 순두부 팽이 고추장 밥비빔",
+   "ko_slug": "ep14-soft-tofu-enoki-gochujang-rice",
+   "ko_db_id": "HD603",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725038642132946228",
+   "video_id": "7725038642132946228",
+   "posted": "2026-12-30",
+   "duration_s": 59.23,
+   "category": "bowl",
+   "tags": [
+    "soft tofu",
+    "silken tofu",
+    "enoki",
+    "gochujang",
+    "rice bowl",
+    "one pan"
+   ],
+   "kcal": 459,
+   "protein_g": 17.7,
+   "time_min": 9,
+   "cost_krw": 2025,
+   "price_usd": 1.5,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A silky, spicy soft tofu and enoki gochujang bowl — 459 kcal, 17.7g protein, one pan and no egg.",
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Silken (soft) tofu",
+     "amount": "about 1/2 tube (150g)"
+    },
+    {
+     "name": "Enoki mushrooms, trimmed",
+     "amount": "about 2/3 handful (70g)"
+    },
+    {
+     "name": "Gochujang (Korean chili paste)",
+     "amount": "about 3/4 tbsp (12g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1/4 tbsp (4g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/3 tbsp (4g)"
+    },
+    {
+     "name": "Water",
+     "amount": "about 1 2/3 tbsp (20mL)"
+    }
+   ],
+   "steps": [
+    "Trim the roots of the enoki mushrooms, cut them short and put them straight into the pan.",
+    "Add the water, gochujang, soy sauce and soft tofu, and simmer over medium heat for 4–5 minutes until thick and glossy.",
+    "Pour over the rice and mix in the sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Enoki mushrooms",
+     "note": "Trim the roots and cook thoroughly."
+    },
+    {
+     "item": "Soft tofu",
+     "note": "Simmer over medium heat for 4–5 minutes until the sauce is saucy and the tofu is piping hot."
+    },
+    {
+     "item": "No egg in this recipe",
+     "note": "This dish has no egg, quail egg or mayonnaise. Still, check gochujang and soy sauce labels for egg, soy, wheat and sesame."
+    }
+   ],
+   "thumb": "thumbs/ep08.webp"
+  },
+  {
+   "ep": 9,
+   "slug": "enoki-soft-tofu-egg-drop-soup",
+   "title_en": "8-Min Enoki Soft Tofu Egg Drop Soup",
+   "title_ko": "팽이버섯 순두부 계란국",
+   "ko_slug": "ep15-enoki-soft-tofu-egg-soup",
+   "ko_db_id": "HD09",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725262344594525441",
+   "video_id": "7725262344594525441",
+   "posted": "2026-12-31",
+   "duration_s": 48.49,
+   "category": "side",
+   "tags": [
+    "enoki",
+    "soft tofu",
+    "egg",
+    "soup",
+    "egg drop soup",
+    "budget"
+   ],
+   "kcal": 194,
+   "protein_g": 19.6,
+   "time_min": 8,
+   "cost_krw": 1277,
+   "price_usd": 1.0,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A cozy 8-minute enoki soft tofu egg drop soup — only 194 kcal, with 19.6g protein.",
+   "ingredients": [
+    {
+     "name": "Enoki mushrooms, trimmed",
+     "amount": "about 1 handful (100g)"
+    },
+    {
+     "name": "Silken (soft) tofu",
+     "amount": "about 1/2 tube (150g)"
+    },
+    {
+     "name": "Egg",
+     "amount": "1"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1 1/4 tbsp (18g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/2 tsp (2.25g)"
+    },
+    {
+     "name": "Water",
+     "amount": "2 paper cups + 3 tbsp (400mL)"
+    }
+   ],
+   "steps": [
+    "Add the water (400mL) and 1 tbsp soy sauce to a small pot and bring to a boil.",
+    "Add the trimmed enoki mushrooms and spoon in the soft tofu in large scoops; simmer gently for 3 minutes.",
+    "Slowly pour in the beaten egg, cook 30 seconds to 1 minute more, and top with the scallions.",
+    "Finish with 1/2 tsp sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Enoki mushrooms",
+     "note": "Never eat enoki raw — simmer them for 3 minutes in the broth."
+    },
+    {
+     "item": "Egg",
+     "note": "Pour the beaten egg in slowly after the soup has simmered, then cook 30 seconds to 1 minute more."
+    },
+    {
+     "item": "Soy sauce",
+     "note": "Soy sauce is the only seasoning — add more water if it tastes too salty."
+    },
+    {
+     "item": "Allergens",
+     "note": "Check labels for shellfish, soy and egg."
+    }
+   ],
+   "thumb": "thumbs/ep09.webp"
+  },
+  {
+   "ep": 10,
+   "slug": "pork-bean-sprout-stir-fried-udon",
+   "title_en": "12-Min Pork & Bean Sprout Stir-Fried Udon",
+   "title_ko": "돼지고기 숙주 볶음우동",
+   "ko_slug": "ep16-pork-beansprout-stir-fried-udon",
+   "ko_db_id": "HD193",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725316473299766535",
+   "video_id": "7725316473299766535",
+   "posted": "2026-12-31",
+   "duration_s": 62.83,
+   "category": "bowl",
+   "tags": [
+    "pork",
+    "bean sprouts",
+    "udon",
+    "noodles",
+    "stir fry",
+    "one pan"
+   ],
+   "kcal": 484,
+   "protein_g": 25.6,
+   "time_min": 12,
+   "cost_krw": 2570,
+   "price_usd": 2.0,
+   "price_basis": "caption",
+   "price_band": "2to3",
+   "summary": "A glossy one-pan pork and bean sprout stir-fried udon in 12 minutes — 484 kcal and 25.6g protein.",
+   "ingredients": [
+    {
+     "name": "Udon noodles (fresh/frozen)",
+     "amount": "1 pack (200g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Water",
+     "amount": "a little more than 4 tbsp (50mL)"
+    },
+    {
+     "name": "Thinly sliced pork shoulder",
+     "amount": "about 3/4 handful (80g)"
+    },
+    {
+     "name": "Bean sprouts",
+     "amount": "a little more than 1 handful (80g)"
+    },
+    {
+     "name": "Oyster sauce",
+     "amount": "about 2/3 tbsp (9g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1/4 tbsp (4g)"
+    },
+    {
+     "name": "Minced garlic",
+     "amount": "about 1/3 tbsp (3g)"
+    }
+   ],
+   "steps": [
+    "Thaw the thinly sliced pork in the fridge, cut it into bite-size pieces, and wash and drain the bean sprouts.",
+    "Heat the oil in a pan over medium heat, spread out the pork and cook it through first, then add the bean sprouts and stir-fry for 2–4 minutes. (Use separate tongs for raw meat.)",
+    "Add the udon noodles and water, loosen the noodles and cook fully as the package directs.",
+    "Add the oyster sauce, soy sauce and minced garlic, toss well and stir-fry 1–2 minutes more. Cook the pork until the center reaches 75°C for at least 1 minute."
+   ],
+   "safety": [
+    {
+     "item": "Pork",
+     "note": "Cook to 75°C in the center for at least 1 minute. Use separate tongs for raw meat, and freeze any extra raw pork in single portions right away."
+    },
+    {
+     "item": "Bean sprouts",
+     "note": "Don't eat them raw — stir-fry until fully cooked."
+    },
+    {
+     "item": "Udon & oyster sauce",
+     "note": "Udon contains wheat; oyster sauce contains shellfish, soy and wheat. Use fresh udon before its date."
+    },
+    {
+     "item": "Leftovers",
+     "note": "Never leave cooked food at room temperature for more than 2 hours."
+    }
+   ],
+   "thumb": "thumbs/ep10.webp"
+  },
+  {
+   "ep": 11,
+   "slug": "shrimp-zucchini-rice-bowl",
+   "title_en": "12-Min Shrimp & Zucchini Rice Bowl",
+   "title_ko": "새우 애호박 덮밥",
+   "ko_slug": "ep17-shrimp-zucchini-rice-bowl",
+   "ko_db_id": "HD113",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725409157129522433",
+   "video_id": "7725409157129522433",
+   "posted": "2026-12-31",
+   "duration_s": 54.3,
+   "category": "bowl",
+   "tags": [
+    "shrimp",
+    "zucchini",
+    "rice bowl",
+    "one pan",
+    "seafood"
+   ],
+   "kcal": 461,
+   "protein_g": 23.8,
+   "time_min": 12,
+   "cost_krw": 3800,
+   "price_usd": 3.0,
+   "price_basis": "caption",
+   "price_band": "3plus",
+   "summary": "A 12-minute Korean shrimp and zucchini rice bowl seasoned with salted shrimp — 461 kcal, 23.8g protein.",
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Water",
+     "amount": "about 2 1/2 tbsp (30mL)"
+    },
+    {
+     "name": "Frozen peeled shrimp",
+     "amount": "about 6 medium (90g)"
+    },
+    {
+     "name": "Zucchini",
+     "amount": "about 1/4 medium (80g)"
+    },
+    {
+     "name": "Salted shrimp (saeujeot)",
+     "amount": "about 1/3 tbsp (4g)"
+    },
+    {
+     "name": "Minced garlic",
+     "amount": "about 1/3 tbsp (3g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "a little more than 1 tbsp (8g)"
+    }
+   ],
+   "steps": [
+    "Thaw the frozen shrimp in the fridge and pat dry. Slice the zucchini into thin half-moons and warm the rice.",
+    "Heat the oil in a pan over medium heat, spread out the shrimp and cook first, then add the zucchini and stir-fry for 2–4 minutes.",
+    "Add 2 1/2 tbsp water and simmer until saucy, then stir in the salted shrimp, minced garlic and scallions. Cook the shrimp until the center reaches 85°C for at least 1 minute.",
+    "Spoon over the warm rice and serve."
+   ],
+   "safety": [
+    {
+     "item": "Frozen shrimp",
+     "note": "Thaw in the fridge, never refreeze thawed shrimp, and cook to 85°C in the center for at least 1 minute (pink and curled)."
+    },
+    {
+     "item": "Zucchini",
+     "note": "Stir-fry for 2–4 minutes until tender."
+    },
+    {
+     "item": "Allergens",
+     "note": "Shrimp (crustaceans) and salted shrimp — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep11.webp"
+  },
+  {
+   "ep": 12,
+   "slug": "fish-cake-onion-soy-rice-bowl",
+   "title_en": "8-Min Fish Cake & Onion Soy Rice Bowl",
+   "title_ko": "어묵 양파 간장덮밥",
+   "ko_slug": "ep18-fishcake-onion-soy-rice-bowl",
+   "ko_db_id": "HD36",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725630493181447430",
+   "video_id": "7725630493181447430",
+   "posted": "2027-01-01",
+   "duration_s": 57.18,
+   "category": "bowl",
+   "tags": [
+    "fish cake",
+    "onion",
+    "soy sauce",
+    "rice bowl",
+    "budget"
+   ],
+   "kcal": 521,
+   "protein_g": 13.8,
+   "time_min": 8,
+   "cost_krw": 1920,
+   "price_usd": 1.5,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "Sweet-savory Korean fish cake and onion simmered in soy sauce, served over rice — 521 kcal in 8 minutes.",
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Korean fish cake (square sheets)",
+     "amount": "about 2 sheets (80g)"
+    },
+    {
+     "name": "Onion",
+     "amount": "about 1/4 medium (50g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 2/3 tbsp (10g)"
+    },
+    {
+     "name": "Sugar",
+     "amount": "about 1/3 tbsp (4g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Water",
+     "amount": "about 2 1/2 tbsp (30mL)"
+    }
+   ],
+   "steps": [
+    "Slice the fish cake and onion into thin strips.",
+    "Heat the oil over medium heat and stir-fry the onion and fish cake for 3 minutes.",
+    "Add the soy sauce, sugar and water, simmer for 2 minutes, and spoon over the warm rice."
+   ],
+   "safety": [
+    {
+     "item": "Fish cake",
+     "note": "It is a pre-cooked processed food — heat it thoroughly as the package directs, seal opened fish cake in the fridge and check the expiry date first."
+    },
+    {
+     "item": "Onion",
+     "note": "Stir-fry for 3 minutes until translucent and tender."
+    },
+    {
+     "item": "Allergens",
+     "note": "Fish cake may contain wheat, fish and egg — check the label."
+    },
+    {
+     "item": "Leftovers",
+     "note": "Don't leave cooked food at room temperature for more than 2 hours."
+    }
+   ],
+   "thumb": "thumbs/ep12.webp"
+  },
+  {
+   "ep": 13,
+   "slug": "soy-onion-egg-rice-bowl",
+   "title_en": "7-Min Soy Onion Egg Rice Bowl",
+   "title_ko": "간장 양파 계란덮밥",
+   "ko_slug": "ep19-soy-onion-egg-rice-bowl",
+   "ko_db_id": "HD23",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725686301541879046",
+   "video_id": "7725686301541879046",
+   "posted": "2027-01-01",
+   "duration_s": 62.11,
+   "category": "bowl",
+   "tags": [
+    "onion",
+    "egg",
+    "soy sauce",
+    "rice bowl",
+    "budget"
+   ],
+   "kcal": 611,
+   "protein_g": 19.8,
+   "time_min": 7,
+   "cost_krw": 2182,
+   "price_usd": 1.6,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A glossy 7-minute Korean soy onion egg rice bowl — 611 kcal and 19.8g protein.",
+   "ingredients": [
+    {
+     "name": "Onion",
+     "amount": "about 1/2 medium (100g)"
+    },
+    {
+     "name": "Eggs",
+     "amount": "2"
+    },
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    },
+    {
+     "name": "Soy sauce",
+     "amount": "about 1 1/4 tbsp (18g)"
+    },
+    {
+     "name": "Allulose sweetener",
+     "amount": "about 3/4 tbsp (7g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 2/3 tbsp (6.5g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/2 tsp (2.25g)"
+    },
+    {
+     "name": "Toasted sesame seeds",
+     "amount": "about 1/2 tbsp (3g)"
+    },
+    {
+     "name": "Water (for the sauce)",
+     "amount": "1 tbsp (15mL)"
+    }
+   ],
+   "steps": [
+    "Thinly slice about 1/2 medium onion (100g) lengthwise.",
+    "Heat 1/2 tbsp oil in a pan and stir-fry the onion over medium heat for 2 minutes.",
+    "Add 1 tbsp soy sauce, 1 tbsp water and 1/2 tbsp allulose, simmer for 1 minute, then pour in the 2 beaten eggs and gently stir until softly set.",
+    "Serve over the rice and top with the scallions, 1/2 tsp sesame oil and sesame seeds."
+   ],
+   "safety": [
+    {
+     "item": "Eggs",
+     "note": "Pour in 2 beaten eggs and cook until fully set rather than runny."
+    },
+    {
+     "item": "Onion",
+     "note": "Store leftover peeled onion sealed in the fridge, and toss it if it smells or looks off."
+    },
+    {
+     "item": "Soy sauce & allulose",
+     "note": "Adjust to taste so it isn't too salty; 1 tbsp (15mL) water is added with the soy sauce to simmer it down."
+    },
+    {
+     "item": "Allergens",
+     "note": "Soy, wheat, egg and sesame — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep13.webp",
+   "ingredients_extra_ok": true,
+   "ingredients_note": "The Korean recipe note says the 1 tbsp water used in the method is not listed separately; it is included here so the sauce simmers just right."
+  },
+  {
+   "ep": 14,
+   "slug": "tofu-stir-fried-kimchi",
+   "title_en": "9-Min Korean Tofu & Stir-Fried Kimchi",
+   "title_ko": "두부 김치 볶음",
+   "ko_slug": "ep20-tofu-kimchi-stir-fry",
+   "ko_db_id": "HD51",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7725778781125922054",
+   "video_id": "7725778781125922054",
+   "posted": "2027-01-01",
+   "duration_s": 62.43,
+   "category": "side",
+   "tags": [
+    "tofu",
+    "kimchi",
+    "stir fry",
+    "meatless",
+    "side dish"
+   ],
+   "kcal": 272,
+   "protein_g": 16.1,
+   "time_min": 9,
+   "cost_krw": 1180,
+   "price_usd": 0.85,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A meat-free Korean tofu and stir-fried kimchi plate — 272 kcal, 16.1g protein, ready in 9 minutes.",
+   "ingredients": [
+    {
+     "name": "Tofu",
+     "amount": "about 1/2 block (150g)"
+    },
+    {
+     "name": "Kimchi, chopped",
+     "amount": "about 3/4 paper cup (100g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Sugar",
+     "amount": "about 1/3 tbsp (3g)"
+    },
+    {
+     "name": "Sesame oil",
+     "amount": "about 1/3 tbsp (4g)"
+    },
+    {
+     "name": "Scallions",
+     "amount": "about 1 1/3 tbsp (10g)"
+    }
+   ],
+   "steps": [
+    "Cut the tofu into bite-size pieces and microwave at 700W for 2 minutes until steaming hot.",
+    "Heat the oil in a pan, add the kimchi and sugar, and stir-fry over medium heat for 4 minutes until rich and glossy.",
+    "Arrange the stir-fried kimchi next to the tofu and finish with the scallions and sesame oil."
+   ],
+   "safety": [
+    {
+     "item": "Tofu",
+     "note": "Microwave at 700W for 2 minutes and check it is hot all the way through. Follow the package storage rules for opened tofu, and never eat it if it smells or looks off."
+    },
+    {
+     "item": "Kimchi",
+     "note": "Kimchi can be salty and spicy. Refrigerate leftover tofu and kimchi right away."
+    },
+    {
+     "item": "Sesame oil",
+     "note": "Turn off the heat and add the sesame oil at the end."
+    },
+    {
+     "item": "Allergens",
+     "note": "Soy and sesame — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep14.webp"
+  },
+  {
+   "ep": 15,
+   "slug": "zucchini-cheddar-pan-toast",
+   "title_en": "8-Min Korean Zucchini & Cheddar Pan Toast",
+   "title_ko": "애호박 체다 팬 토스트",
+   "ko_slug": "ep21-zucchini-cheddar-pan-toast",
+   "ko_db_id": "HD264",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7726005154260159796",
+   "video_id": "7726005154260159796",
+   "posted": "2027-01-02",
+   "duration_s": 47.06,
+   "category": "quick",
+   "tags": [
+    "zucchini",
+    "cheddar",
+    "bread",
+    "toast",
+    "breakfast"
+   ],
+   "kcal": 369,
+   "protein_g": 14.2,
+   "time_min": 8,
+   "cost_krw": 1510,
+   "price_usd": 1.1,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A Korean zucchini and cheddar pan toast — golden bread, seared zucchini and melty cheese, 369 kcal and 14.2g protein.",
+   "ingredients": [
+    {
+     "name": "Bread",
+     "amount": "2 slices (80g)"
+    },
+    {
+     "name": "Butter",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Zucchini",
+     "amount": "about 1/4 medium (65g)"
+    },
+    {
+     "name": "Cheddar cheese slice",
+     "amount": "1 (25g)"
+    },
+    {
+     "name": "Salt",
+     "amount": "a tiny pinch (about 0.6g)"
+    },
+    {
+     "name": "Black pepper",
+     "amount": "a tiny pinch (about 0.2g)"
+    }
+   ],
+   "steps": [
+    "Thinly slice the zucchini. Melt the butter in a pan and toast both sides of the bread until golden.",
+    "In the same pan, cook the zucchini until tender and season with salt and pepper.",
+    "Put the zucchini on the toast, top with cheddar, and heat over low until the cheese melts."
+   ],
+   "safety": [
+    {
+     "item": "Zucchini",
+     "note": "Cook it through first. Keep unused cut zucchini sealed in the fridge and toss it if it smells or looks off."
+    },
+    {
+     "item": "Cheddar & butter",
+     "note": "Melt the cheddar over low heat and keep the butter on low so it doesn't burn."
+    },
+    {
+     "item": "Allergens",
+     "note": "Bread (wheat), butter and cheddar (milk) — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep15.webp"
+  },
+  {
+   "ep": 16,
+   "slug": "chicken-cabbage-rice-bowl",
+   "title_en": "9-Min Korean Chicken & Cabbage Rice Bowl",
+   "title_ko": "닭가슴살 양배추 덮밥",
+   "ko_slug": "ep22-chicken-cabbage-rice-bowl",
+   "ko_db_id": "HD35",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7726056456524418356",
+   "video_id": "7726056456524418356",
+   "posted": "2027-01-02",
+   "duration_s": 45.63,
+   "category": "bowl",
+   "tags": [
+    "chicken",
+    "chicken breast",
+    "cabbage",
+    "rice bowl",
+    "high protein",
+    "meal prep"
+   ],
+   "kcal": 541,
+   "protein_g": 29.8,
+   "time_min": 9,
+   "cost_krw": 3640,
+   "price_usd": 2.7,
+   "price_basis": "caption",
+   "price_band": "2to3",
+   "summary": "A 9-minute high-protein Korean chicken and cabbage rice bowl with oyster sauce — 541 kcal, 29.8g protein.",
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "amount": "about 1 bowl (210g)"
+    },
+    {
+     "name": "Fully cooked chicken breast (packaged)",
+     "amount": "1 pack (100g)"
+    },
+    {
+     "name": "Cabbage, shredded",
+     "amount": "just under 2 paper cups (100g)"
+    },
+    {
+     "name": "Onion",
+     "amount": "about 1/8 medium (30g)"
+    },
+    {
+     "name": "Oyster sauce",
+     "amount": "about 2/3 tbsp (10g)"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "about 1/2 tbsp (5g)"
+    },
+    {
+     "name": "Black pepper",
+     "amount": "a tiny pinch (about 0.2g)"
+    }
+   ],
+   "steps": [
+    "Cut the fully cooked chicken breast into bite-size pieces and shred the vegetables.",
+    "Stir-fry the vegetables in oil over medium-high heat for 3 minutes.",
+    "Add the chicken and oyster sauce, heat thoroughly following the package directions, spoon over the rice and finish with black pepper."
+   ],
+   "safety": [
+    {
+     "item": "Chicken",
+     "note": "Use fully cooked chicken breast and heat it thoroughly as the package directs."
+    },
+    {
+     "item": "Cabbage & onion",
+     "note": "Wash, shred and stir-fry for 3 minutes."
+    },
+    {
+     "item": "Lunchbox",
+     "note": "Keep chilled and eat within 2 hours at room temperature."
+    },
+    {
+     "item": "Allergens",
+     "note": "Oyster sauce (shellfish, soy, wheat) and the chicken product — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep16.webp"
+  }
+ ]
+}

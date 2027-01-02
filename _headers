@@ -48,3 +48,10 @@
 # 레시피 백과 공용 CSS — 7일 캐시
 /recipes/recipes.css
   Cache-Control: public, max-age=604800
+
+# v2.9.1 — 영어판 레시피(/en/recipes/) 전용 CSS · 썸네일 7일 캐시
+/en/recipes/en.css
+  Cache-Control: public, max-age=604800
+
+/en/recipes/thumbs/*
+  Cache-Control: public, max-age=604800

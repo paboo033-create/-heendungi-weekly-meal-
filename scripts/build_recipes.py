@@ -822,7 +822,7 @@ def foot(site, include_disclaimer=True, disclaimer=''):
     if include_disclaimer and disclaimer:
         rows.append('  <p class="disclaimer">%s</p>' % esc(disclaimer))
     rows.append('  <footer class="site-foot">')
-    rows.append('    <p><a href="/recipes/">레시피 백과</a><span class="dot">·</span><a href="/">식단 계산기</a><span class="dot">·</span><a href="/privacy">개인정보처리방침</a></p>')
+    rows.append('    <p><a href="/recipes/">레시피 백과</a><span class="dot">·</span><a href="/">식단 계산기</a><span class="dot">·</span><a href="/privacy">개인정보처리방침</a><span class="dot">·</span><a class="lang-en" href="/en/recipes/" hreflang="en" lang="en" title="English recipes — Heendungi Easy K-Food">EN</a></p>')
     rows.append('    <p><span class="foot-name">흰둥이 초간단 식단</span> · 영상 <a href="https://www.youtube.com/@HAPPYJOIN-q1o" target="_blank" rel="noopener">흰둥이 먹거리정보</a></p>')
     rows.append('  </footer>')
     rows.append('  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>')

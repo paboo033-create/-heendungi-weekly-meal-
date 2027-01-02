@@ -11,7 +11,7 @@
                  신규 hd-### 531편(영상 준비 중 안내·가짜 썸네일/iframe 없음),
                  JSON-LD Recipe(요리 551편) · BreadcrumbList · 관련 레시피 4개 · 이전/다음
   5) 금지/정직 표기: 삭제된 구 17편 ID·배달 12,000원·쿠팡 링크 없음, 모든 요리 페이지에 (추정)
-  6) sitemap 556 URL · robots · _redirects · sw.js(프리캐시는 목록·CSS·인덱스만) · _headers · 앱 v2.8.1 유지
+  6) sitemap 556+EN URL · robots · _redirects · sw.js(프리캐시는 목록·CSS·인덱스만) · _headers · 앱 v2.8.1 유지
   7) --live: 라이브 HTTP 200 · /recipes/ · recipes_index.json 200 · 샘플 12편 이상 · 썸네일 22/22 200 · sitemap
 
 사용법: python3 scripts/verify_recipes.py [--live]
@@ -39,7 +39,19 @@ SW_PATH = os.path.join(REPO, 'sw.js')
 HEADERS_PATH = os.path.join(REPO, '_headers')
 REDIRECTS_PATH = os.path.join(REPO, '_redirects')
 ROBOTS_PATH = os.path.join(REPO, 'robots.txt')
+EN_DATA_PATH = os.path.join(REPO, 'data', 'recipes_en.json')
 BASE = 'https://heendungi-meal.pages.dev'
+
+
+def en_items():
+    """v2.9.1 영어판 /en/recipes/ 16편 (data/recipes_en.json) — sitemap 추가 URL 계산용."""
+    if not os.path.isfile(EN_DATA_PATH):
+        return []
+    with open(EN_DATA_PATH, encoding='utf-8') as f:
+        return json.load(f).get('items', [])
+
+
+EN_EXTRA_URLS = 1 + len(en_items())   # /en/recipes/ 목록 1 + 상세 N
 
 FAILS = []
 
@@ -364,11 +376,14 @@ def local_checks(bundle):
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     locs = [el.text for el in tree.getroot().findall('s:url/s:loc', ns)]
     want = [site + '/', site + '/privacy', site + '/recipes/'] + ['%s/recipes/%s/' % (site, it['slug']) for it in items]
-    check(locs == want and len(locs) == 556, 'sitemap URL %d개 = 홈+privacy+/recipes/+상세 553' % len(locs))
+    want += [site + '/en/recipes/'] + ['%s/en/recipes/%s/' % (site, x['slug']) for x in en_items()]
+    check(locs == want and len(locs) == 556 + EN_EXTRA_URLS,
+          'sitemap URL %d개 = 홈+privacy+/recipes/+상세 553 + /en/recipes/ %d' % (len(locs), EN_EXTRA_URLS))
     check(os.path.isfile(ROBOTS_PATH) and 'Sitemap: %s/sitemap.xml' % site in read(ROBOTS_PATH), 'robots.txt + Sitemap 줄')
     rd = read(REDIRECTS_PATH)
     check('/privacy.html /privacy 200' in rd, '_redirects 기존 privacy 리라이트 유지')
     check('/recipes /recipes/ 301' in rd, '_redirects /recipes → /recipes/ 301')
+    check('/en/recipes /en/recipes/ 301' in rd, '_redirects /en/recipes → /en/recipes/ 301')
     sw = read(SW_PATH)
     check("'./recipes/index.html'" in sw and "'./recipes/recipes.css'" in sw and "'./recipes/recipes_index.json'" in sw,
           'sw.js 프리캐시에 recipes/index.html · recipes.css · recipes_index.json')
@@ -460,7 +475,7 @@ def live_checks(bundle):
         locs = [el.text for el in root.findall('s:url/s:loc', ns)]
     except Exception:
         locs = []
-    check(st == 200 and len(locs) == 556 and ('%s/recipes/' % site) in locs and ('%s/recipes/ep01-egg-rice/' % site) in locs and ('%s/recipes/hd-013/' % site) in locs,
+    check(st == 200 and len(locs) == 556 + EN_EXTRA_URLS and ('%s/recipes/' % site) in locs and ('%s/recipes/ep01-egg-rice/' % site) in locs and ('%s/recipes/hd-013/' % site) in locs,
           '/sitemap.xml HTTP %d · URL %d개' % (st, len(locs)))
     st, hdr, body = fetch(BASE + '/sw.js')
     check(st == 200 and './recipes/recipes_index.json' in body and 'heendungi-meal-v2.8.1' in body,
