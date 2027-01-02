@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""흰둥이 초간단 식단 — 영어판 레시피 /en/recipes/ (Heendungi Easy K-Food · 틱톡 @happyjoin033 16편) 검증 스크립트.
+"""흰둥이 초간단 식단 — 영어판 레시피 /en/recipes/ (Heendungi Easy K-Food · 틱톡 @happyjoin033 17편) 검증 스크립트.
 
 검사 항목
-  1) 데이터 data/recipes_en.json: 16편 · ep 1~16 · slug/video_id 유일 · tiktok_url=video_id 일치 ·
+  1) 데이터 data/recipes_en.json: 17편 · ep 1~17 · slug/video_id 유일 · tiktok_url=video_id 일치 ·
      ko_slug 가 한국어 featured DB 에 있고 kcal·단백질·원가·단계 수 일치 · price_band/price_usd 계산 일치 · 썸네일 존재
-  2) 파일: en/recipes/index.html · en/recipes/en.css · 상세 16편 · 썸네일 16장
+  2) 파일: en/recipes/index.html · en/recipes/en.css · 상세 17편 · 썸네일 17장
   3) 목록 /en/recipes/: lang=en · 검색창 · 카테고리 칩 4(All+3) · 가격 칩 4(All/Under $2/$2–$3/$3+) ·
-     16장 카드(썸네일·제목·한국어명·Watch on TikTok·공유 버튼·data-cat/data-band) · 공유 JS(navigator.share·clipboard·
-     execCommand·'Link copied!'·AbortError) · CollectionPage JSON-LD ItemList 16 · 외부 스크립트 없음
-  4) 상세 16편: lang=en · canonical · h1 · 한국어 메뉴명+한국어 원문 링크 · Recipe JSON-LD(재료·단계·영양·totalTime·sameAs) ·
+     17장 카드(썸네일·제목·한국어명·Watch on TikTok·공유 버튼·data-cat/data-band) · 공유 JS(navigator.share·clipboard·
+     execCommand·'Link copied!'·AbortError) · CollectionPage JSON-LD ItemList 17 · 외부 스크립트 없음
+  4) 상세 17편: lang=en · canonical · h1 · 한국어 메뉴명+한국어 원문 링크 · Recipe JSON-LD(재료·단계·영양·totalTime·sameAs) ·
      BreadcrumbList · TikTok oEmbed 플레이어 iframe(video_id) · Watch on TikTok 큰 버튼 · oEmbed 링크 ·
      재료(g/mL)·조리 단계·재료별 안전 안내 · 공유 버튼/토스트 · 관련 레시피 4개 · 이전/다음 · Approx. $ 표기
-  5) sitemap: 기존 556 + /en/recipes/ 17 = 573 URL · _redirects `/en/recipes /en/recipes/ 301` · _headers en.css
+  5) sitemap: 기존 556 + /en/recipes/ 18 = 574 URL · _redirects `/en/recipes /en/recipes/ 301` · _headers en.css
   6) 한국어 /recipes/: 전 554페이지 푸터에 EN 전환 링크 1개(기존 553편 무손상) · 메인 앱 v2.8.1 유지
   7) --live: 라이브 HTTP 200 (/en/recipes/ · 대표 상세 · en.css · 썸네일) · /en/recipes → /en/recipes/ 리다이렉트 ·
-     라이브 sitemap 573 · 라이브 한국어 /recipes/ 200
+     라이브 sitemap 574 · 라이브 한국어 /recipes/ 200
 
 사용법: python3 scripts/verify_en_recipes.py [--live]
 """
@@ -100,15 +100,16 @@ def main():
     live = '--live' in sys.argv
     doc = json.load(open(DATA_PATH, encoding='utf-8'))
     items = doc['items']
-    feat = {i['slug']: i for i in json.load(open(FEATURED_PATH, encoding='utf-8'))['items']}
+    feat = {i['slug']: i for i in json.load(open(os.path.join(REPO, 'data', 'recipes_catalog.json'), encoding='utf-8'))['items']}
+    feat.update({i['slug']: i for i in json.load(open(FEATURED_PATH, encoding='utf-8'))['items']})
     site = doc['site_url'].rstrip('/')
 
     print('== 1) 데이터 data/recipes_en.json ==')
     check(doc.get('schema') == 'heendungi-en-recipes-v1', 'schema heendungi-en-recipes-v1')
-    check(len(items) == 16, '영어 레시피 16편 (실제 %d)' % len(items))
-    check([it['ep'] for it in items] == list(range(1, 17)), 'ep 1~16 순서')
-    check(len(set(i['slug'] for i in items)) == 16 and len(set(i['video_id'] for i in items)) == 16,
-          'slug 16 · video_id 16 유일')
+    check(len(items) == 17, '영어 레시피 17편 (실제 %d)' % len(items))
+    check([it['ep'] for it in items] == list(range(1, 18)), 'ep 1~17 순서')
+    check(len(set(i['slug'] for i in items)) == 17 and len(set(i['video_id'] for i in items)) == 17,
+          'slug 17 · video_id 17 유일')
     bad = []
     for it in items:
         if it['tiktok_url'] != 'https://www.tiktok.com/@happyjoin033/video/%s' % it['video_id']:
@@ -129,23 +130,23 @@ def main():
             bad.append(it['slug'] + ':est-usd')
         if not os.path.isfile(os.path.join(EN_DIR, it['thumb'])):
             bad.append(it['slug'] + ':thumb')
-    check(not bad, '틱톡 URL·한국어 DB 교차검증(kcal·단백질·원가·단계)·가격밴드·썸네일 — %s' % (', '.join(bad[:6]) if bad else '16편 모두 OK'))
+    check(not bad, '틱톡 URL·한국어 DB 교차검증(kcal·단백질·원가·단계)·가격밴드·썸네일 — %s' % (', '.join(bad[:6]) if bad else '17편 모두 OK'))
     b = {k: sum(1 for i in items if band_of(i['price_usd']) == k) for k in ('under2', '2to3', '3plus')}
-    check(b['under2'] + b['2to3'] + b['3plus'] == 16 and all(v > 0 for v in b.values()),
+    check(b['under2'] + b['2to3'] + b['3plus'] == 17 and all(v > 0 for v in b.values()),
           '가격 밴드 분포 Under $2 %d · $2–$3 %d · $3+ %d' % (b['under2'], b['2to3'], b['3plus']))
 
     print('== 2) 파일 ==')
     check(os.path.isfile(EN_INDEX) and os.path.getsize(EN_INDEX) > 10000, 'en/recipes/index.html')
     check(os.path.isfile(EN_CSS) and '.en-grid' in read(EN_CSS) and '.tt-btn' in read(EN_CSS), 'en/recipes/en.css (EN 카드·TikTok 버튼)')
     missing = [it['slug'] for it in items if not os.path.isfile(os.path.join(EN_DIR, it['slug'], 'index.html'))]
-    check(not missing, '상세 16편 HTML 존재 (누락 %s)' % (missing or '없음'))
+    check(not missing, '상세 17편 HTML 존재 (누락 %s)' % (missing or '없음'))
     thumbs = [it for it in items if os.path.isfile(os.path.join(EN_DIR, it['thumb']))]
-    check(len(thumbs) == 16, '썸네일 16장 en/recipes/thumbs/ep01~16.webp')
+    check(len(thumbs) == 17, '썸네일 17장 en/recipes/thumbs/ep01~17.webp')
 
     print('== 3) 목록 /en/recipes/index.html ==')
     lst = read(EN_INDEX)
     check('<html lang="en">' in lst, '<html lang="en">')
-    check('<title>Heendungi Easy K-Food — 16 Easy Korean Recipes from TikTok</title>' in lst, '제목: Heendungi Easy K-Food')
+    check('<title>Heendungi Easy K-Food — 17 Easy Korean Recipes from TikTok</title>' in lst, '제목: Heendungi Easy K-Food')
     check('<link rel="canonical" href="%s/en/recipes/">' % site in lst, 'canonical /en/recipes/')
     check('href="/recipes/" hreflang="ko" lang="ko">🇰🇷 한국어</a>' in lst, '한국어 원문 전환 링크 (🇰🇷 한국어 → /recipes/)')
     check('id="recipeSearch"' in lst and 'id="searchClear"' in lst, '검색창 + 지우기 버튼')
@@ -156,16 +157,16 @@ def main():
     for lbl in ('Under $2', '$2–$3', '$3+'):
         check(lbl in lst, '가격 칩 라벨: ' + lbl)
     cards = re.findall(r'<article class="en-card" data-cat="([^"]+)" data-band="([^"]+)" data-ep="(\d+)"', lst)
-    check(len(cards) == 16 and len(set(c[2] for c in cards)) == 16, '카드 16장 (data-cat·data-band·data-ep) — 실제 %d' % len(cards))
-    check(all(('href="/en/recipes/%s/"' % it['slug']) in lst for it in items), '16편 상세 링크 href 정상')
-    check(lst.count('class="tt-mini"') == 16 and lst.count('▶ Watch on TikTok</a>') == 16, '카드마다 Watch on TikTok 링크 16개')
+    check(len(cards) == 17 and len(set(c[2] for c in cards)) == 17, '카드 17장 (data-cat·data-band·data-ep) — 실제 %d' % len(cards))
+    check(all(('href="/en/recipes/%s/"' % it['slug']) in lst for it in items), '17편 상세 링크 href 정상')
+    check(lst.count('class="tt-mini"') == 17 and lst.count('▶ Watch on TikTok</a>') == 17, '카드마다 Watch on TikTok 링크 17개')
     check(all(('href="%s" target="_blank" rel="noopener">▶ Watch on TikTok</a>' % it['tiktok_url']) in lst for it in items),
           '카드 Watch on TikTok href = 각 틱톡 URL')
-    check(lst.count('class="share-btn share-mini"') == 16, '카드 공유 버튼 16개')
+    check(lst.count('class="share-btn share-mini"') == 17, '카드 공유 버튼 17개')
     check(all(('data-share-url="%s/en/recipes/%s/"' % (site, it['slug'])) in lst for it in items), '카드 공유 URL = 각 상세 canonical')
-    check(lst.count('<img src="/en/recipes/thumbs/') == 16 and 'loading="lazy"' in lst, '썸네일 16장 lazy 로딩')
-    check(all(('<h2 class="en-title">%s</h2>' % it['title_en'].replace('&', '&amp;')) in lst for it in items), '영문 제목 16개')
-    check(all(('lang="ko">%s</span>' % it['title_ko']) in lst for it in items), '한국어 메뉴명 병기 16개')
+    check(lst.count('<img src="/en/recipes/thumbs/') == 17 and 'loading="lazy"' in lst, '썸네일 17장 lazy 로딩')
+    check(all(('<h2 class="en-title">%s</h2>' % it['title_en'].replace('&', '&amp;')) in lst for it in items), '영문 제목 17개')
+    check(all(('lang="ko">%s</span>' % it['title_ko']) in lst for it in items), '한국어 메뉴명 병기 17개')
     check('navigator.share' in lst and 'navigator.clipboard.writeText' in lst and "execCommand('copy')" in lst
           and 'Link copied!' in lst and "name === 'AbortError'" in lst, '공유 JS: navigator.share · clipboard · execCommand · Link copied! · AbortError')
     check('id="shareToast"' in lst and 'role="status"' in lst, '공유 토스트 #shareToast')
@@ -175,22 +176,22 @@ def main():
     cp = [x for x in lds if x.get('@type') == 'CollectionPage']
     check(len(cp) == 1 and '__parse_error__' not in cp[0]
           and cp[0].get('inLanguage') == 'en'
-          and cp[0].get('mainEntity', {}).get('numberOfItems') == 16
-          and len(cp[0].get('mainEntity', {}).get('itemListElement', [])) == 16,
-          'CollectionPage JSON-LD · ItemList 16 (inLanguage en)')
+          and cp[0].get('mainEntity', {}).get('numberOfItems') == 17
+          and len(cp[0].get('mainEntity', {}).get('itemListElement', [])) == 17,
+          'CollectionPage JSON-LD · ItemList 17 (inLanguage en)')
     check(lst.replace('<script src="/recipes/engagement.js?v=2.9.4" defer></script>', '').count('<script src=') == 0
           and lst.count('<script src="/recipes/engagement.js?v=2.9.4" defer></script>') == 1,
           '외부 스크립트 없음 (자체 same-origin /recipes/engagement.js 1개만)')
     check(lst.count('<script') == 4, '스크립트 = JSON-LD 1 + 공유 1 + 필터 1 + 좋아요·댓글 1')
-    check(lst.count('data-slug="') == 16, '카드 16장 data-slug (목록 집계 배지용)')
+    check(lst.count('data-slug="') == 17, '카드 17장 data-slug (목록 집계 배지용)')
     check('<link rel="stylesheet" href="/recipes/engagement.css?v=2.9.4">' in lst, '좋아요·댓글 공용 CSS 연결')
     check('id="authNav"' in lst and 'data-auth-action="login">Log in</button>' in lst and 'data-auth-action="register">Join</button>' in lst,
           'EN 헤더: Log in / Join 친구 계정 버튼')
     check('← App' not in lst, 'EN 헤더의 ← App 제거 (Log in / Join 으로 교체)')
-    check(lst.count('<svg class="share-ico"') >= 17 and '📤' not in lst, 'EN 공유 버튼: 선형 SVG 아이콘(헤더 1 + 카드 16), 이모지 📤 없음')
+    check(lst.count('<svg class="share-ico"') >= 18 and '📤' not in lst, 'EN 공유 버튼: 선형 SVG 아이콘(헤더 1 + 카드 17), 이모지 📤 없음')
     check('한상차림' not in lst and 'hansangBtn' not in lst, 'EN 페이지에는 한국어 전용 한상차림 버튼 없음')
 
-    print('== 4) 상세 16편 전수 검사 ==')
+    print('== 4) 상세 17편 전수 검사 ==')
     slugs = set(it['slug'] for it in items)
     bad = []
     for idx, it in enumerate(items):
@@ -240,7 +241,7 @@ def main():
         rel = re.findall(r'<a class="rel-item" href="/en/recipes/([^/]+)/">', h)
         if len(rel) != 4 or len(set(rel)) != 4 or it['slug'] in rel or any(x not in slugs for x in rel):
             bad.append(tag + ':related %s' % rel)
-        if idx < 15 and ('class="next" href="/en/recipes/%s/"' % items[idx + 1]['slug']) not in h:
+        if idx < 16 and ('class="next" href="/en/recipes/%s/"' % items[idx + 1]['slug']) not in h:
             bad.append(tag + ':next')
         if idx > 0 and ('class="prev" href="/en/recipes/%s/"' % items[idx - 1]['slug']) not in h:
             bad.append(tag + ':prev')
@@ -274,16 +275,16 @@ def main():
             bad.append(tag + ':engagement-ui')
         if 'Like' not in h or 'Post' not in h or 'Nickname (optional' not in h:
             bad.append(tag + ':engagement-en-labels')
-    check(not bad, '상세 16편 전수 검사(언어·canonical·h1·한국어명·TikTok 임베드·버튼·재료·단계·안전·공유·관련4·이전/다음·Recipe JSON-LD) — %s'
-          % (', '.join(bad[:8]) if bad else '16편 모두 OK'))
+    check(not bad, '상세 17편 전수 검사(언어·canonical·h1·한국어명·TikTok 임베드·버튼·재료·단계·안전·공유·관련4·이전/다음·Recipe JSON-LD) — %s'
+          % (', '.join(bad[:8]) if bad else '17편 모두 OK'))
 
     print('== 5) sitemap · _redirects · _headers ==')
     tree = ET.parse(SITEMAP_PATH)
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     locs = [el.text for el in tree.getroot().findall('s:url/s:loc', ns)]
     en_want = [site + '/en/recipes/'] + ['%s/en/recipes/%s/' % (site, it['slug']) for it in items]
-    check(locs[-17:] == en_want, 'sitemap 끝 17개 = /en/recipes/ + 상세 16')
-    check(len(locs) == 573 and len(set(locs)) == 573, 'sitemap URL 573개 · 중복 0')
+    check(locs[-18:] == en_want, 'sitemap 끝 18개 = /en/recipes/ + 상세 17')
+    check(len(locs) == 574 and len(set(locs)) == 574, 'sitemap URL 574개 · 중복 0')
     rd = read(REDIRECTS_PATH)
     check('/en/recipes /en/recipes/ 301' in rd and '/recipes /recipes/ 301' in rd and '/privacy.html /privacy 200' in rd,
           '_redirects: /en/recipes 301 + 기존 규칙 유지')
@@ -311,7 +312,7 @@ def main():
         check(st in (301, 302, 308) and '/en/recipes/' in (hdr.get('Location') or hdr.get('location') or ''),
               'GET /en/recipes → %d %s' % (st, hdr.get('Location') or hdr.get('location') or ''))
         st, _, body = fetch(BASE + '/en/recipes/')
-        check(st == 200 and 'Heendungi Easy K-Food' in body and body.count('class="en-card"') == 16, '라이브 /en/recipes/ · 카드 16장')
+        check(st == 200 and 'Heendungi Easy K-Food' in body and body.count('class="en-card"') == 17, '라이브 /en/recipes/ · 카드 17장')
         st, _, body = fetch(BASE + '/en/recipes/tofu-stir-fried-kimchi/')
         check(st == 200 and 'Watch on TikTok' in body and '"@type":"Recipe"' in body, '라이브 대표 상세(tofu-stir-fried-kimchi) · Recipe JSON-LD')
         st, _, body = fetch(BASE + '/sitemap.xml')
@@ -319,7 +320,7 @@ def main():
             n = len([el for el in ET.fromstring(body).findall('s:url/s:loc', ns)])
         except Exception:
             n = 0
-        check(st == 200 and n == 573, '라이브 sitemap.xml URL %d개' % n)
+        check(st == 200 and n == 574, '라이브 sitemap.xml URL %d개' % n)
         st, _, body = fetch(BASE + '/recipes/')
         check(st == 200 and 'lang-en' in body and '흰둥이 레시피 백과' in body, '라이브 한국어 /recipes/ 200 · EN 링크')
 

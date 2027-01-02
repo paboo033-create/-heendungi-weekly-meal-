@@ -6,7 +6,7 @@
  "tiktok_handle": "@happyjoin033",
  "tiktok_profile": "https://www.tiktok.com/@happyjoin033",
  "krw_per_usd": 1350,
- "note": "English editions of the 16 TikTok K-Food videos (@happyjoin033, 2026-12-28 ~ 2027-01-02). Ingredient amounts, steps, nutrition and KRW cost are translated from the Korean recipe DB (data/recipes_featured.json, linked by ko_slug); USD is the rough figure stated in the TikTok caption where the caption has one (price_basis=caption), otherwise cost_krw / krw_per_usd rounded to cents (price_basis=est).",
+ "note": "English editions of the 17 TikTok K-Food videos (@happyjoin033, 2026-12-28 ~ 2027-01-02). Ingredient amounts, steps, nutrition and KRW cost are translated from the Korean recipe DB (data/recipes_featured.json, linked by ko_slug; if a dish is not in the featured list yet, its Korean DB page under /recipes/hd-NNN/ in data/recipes_catalog.json is used). USD is the rough figure stated in the TikTok caption where the caption has one (price_basis=caption), otherwise cost_krw / krw_per_usd rounded to cents (price_basis=est).",
  "price_bands": [
   {
    "key": "under2",
@@ -1339,6 +1339,96 @@
     }
    ],
    "thumb": "thumbs/ep16.webp"
+  },
+  {
+   "ep": 17,
+   "slug": "mackerel-kimchi-tofu-skillet",
+   "title_en": "11-Min Korean Mackerel, Kimchi & Tofu Skillet",
+   "title_ko": "고등어 김치 두부 팬구이",
+   "ko_slug": "hd-676",
+   "ko_db_id": "HD676",
+   "tiktok_url": "https://www.tiktok.com/@happyjoin033/video/7726150575586430214",
+   "video_id": "7726150575586430214",
+   "posted": "2027-01-02",
+   "duration_s": 55.25,
+   "category": "side",
+   "tags": [
+    "mackerel",
+    "canned mackerel",
+    "kimchi",
+    "tofu",
+    "skillet",
+    "one pan",
+    "high protein"
+   ],
+   "kcal": 339,
+   "protein_g": 29.7,
+   "time_min": 11,
+   "cost_krw": 1854,
+   "price_usd": 1.35,
+   "price_basis": "caption",
+   "price_band": "under2",
+   "summary": "A one-pan Korean mackerel, kimchi and tofu skillet — golden seared tofu, tangy kimchi and tender canned mackerel, 339 kcal and 29.7g protein, about $1.35 per serving.",
+   "ingredients": [
+    {
+     "name": "Firm tofu",
+     "amount": "1/3 block (100g)"
+    },
+    {
+     "name": "Kimchi, chopped",
+     "amount": "about 1/2 paper cup (70g)"
+    },
+    {
+     "name": "Kimchi juice",
+     "amount": "1 tbsp (15mL)"
+    },
+    {
+     "name": "Canned mackerel",
+     "amount": "about 1/2 paper cup (75g), drained gently"
+    },
+    {
+     "name": "Cooking oil",
+     "amount": "1 tsp (5g)"
+    },
+    {
+     "name": "Minced garlic & ginger",
+     "amount": "a small pinch each, to taste"
+    },
+    {
+     "name": "Green onion, sliced",
+     "amount": "a little, to taste (for garnish)"
+    },
+    {
+     "name": "Water",
+     "amount": "3 tbsp (45mL)"
+    }
+   ],
+   "ingredients_extra_ok": true,
+   "ingredients_note": "This English edition follows the TikTok caption measures (100g tofu, 70g kimchi + 1 tbsp kimchi juice, 75g canned mackerel, 1 tsp oil, 3 tbsp water, plus garlic, ginger and green onion). The linked Korean original (HD676) uses about 140g tofu, 80g canned mackerel, 65g kimchi, 1/3 tbsp oil, 2 tbsp water and 1/4 tbsp soy sauce instead.",
+   "steps": [
+    "Pat the tofu dry and slice it. Heat the oil in a pan with the minced garlic and ginger, then sear the tofu over medium heat until golden on both sides.",
+    "Add the chopped kimchi and kimchi juice and stir-fry for 2 minutes. Lay the drained mackerel on top, add the water, cover, and simmer gently for 4 minutes so the fish stays whole.",
+    "Top with sliced green onion and serve hot straight from the skillet, with rice if you like."
+   ],
+   "safety": [
+    {
+     "item": "Canned mackerel",
+     "note": "Drain gently so the pieces stay whole and check the can label (fish). Refrigerate leftovers in a sealed container and eat within 2 days."
+    },
+    {
+     "item": "Tofu",
+     "note": "Pat the tofu dry before searing. Keep unused tofu sealed and chilled, and toss it if it smells or looks off."
+    },
+    {
+     "item": "Kimchi",
+     "note": "Kimchi can be salty and spicy — adjust to taste. Keep leftovers chilled."
+    },
+    {
+     "item": "Allergens",
+     "note": "Fish (mackerel) and soy (kimchi and soy-based seasonings) — check the labels."
+    }
+   ],
+   "thumb": "thumbs/ep17.webp"
   }
  ]
 }

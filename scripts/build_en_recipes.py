@@ -40,6 +40,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DATA_PATH = os.path.join(REPO, 'data', 'recipes_en.json')
 FEATURED_PATH = os.path.join(REPO, 'data', 'recipes_featured.json')
+CATALOG_PATH = os.path.join(REPO, 'data', 'recipes_catalog.json')
+EXPECTED_COUNT = 17
 EN_DIR = os.path.join(REPO, 'en', 'recipes')
 EN_CSS_PATH = os.path.join(EN_DIR, 'en.css')
 SITEMAP_PATH = os.path.join(REPO, 'sitemap.xml')
@@ -109,7 +111,12 @@ def load_data():
         doc = json.load(f)
     with open(FEATURED_PATH, encoding='utf-8') as f:
         feat = {i['slug']: i for i in json.load(f)['items']}
-    return doc, feat
+    with open(CATALOG_PATH, encoding='utf-8') as f:
+        cat = {i['slug']: i for i in json.load(f)['items']}
+    # featured DB 우선, 없으면 한국어 /recipes/ 전체 카탈로그(hd-NNN 페이지)에서 찾는다 (17편 HD676부터).
+    ko = dict(cat)
+    ko.update(feat)
+    return doc, ko
 
 
 def validate(doc, feat):
@@ -117,8 +124,8 @@ def validate(doc, feat):
     if doc.get('schema') != 'heendungi-en-recipes-v1':
         errs.append('schema != heendungi-en-recipes-v1')
     items = doc.get('items') or []
-    if len(items) != 16:
-        errs.append('items 16편이어야 함 (현재 %d)' % len(items))
+    if len(items) != EXPECTED_COUNT:
+        errs.append('items %d편이어야 함 (현재 %d)' % (EXPECTED_COUNT, len(items)))
     cats = set(c['key'] for c in doc.get('categories', []))
     bands = set(b['key'] for b in doc.get('price_bands', []))
     seen_slug, seen_vid = set(), set()
@@ -141,7 +148,7 @@ def validate(doc, feat):
             errs.append('%s: tiktok_url 이 video_id 와 불일치' % tag)
         k = feat.get(it.get('ko_slug'))
         if not k:
-            errs.append('%s: ko_slug(%s) 가 한국어 featured DB 에 없음' % (tag, it.get('ko_slug')))
+            errs.append('%s: ko_slug(%s) 가 한국어 레시피 DB(featured/catalog) 에 없음' % (tag, it.get('ko_slug')))
         else:
             if k['title'] != it.get('title_ko'):
                 errs.append('%s: title_ko 가 ko_slug 원문(%s)과 다름' % (tag, k['title']))
