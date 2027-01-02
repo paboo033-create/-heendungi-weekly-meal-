@@ -392,9 +392,10 @@ def live_checks(bundle):
     check(st == 200 and ok_idx, '/recipes/recipes_index.json HTTP %d · 553건 · %.1f KB' % (st, size_idx / 1024.0))
     st, hdr, body = fetch(BASE + '/recipes/recipes.css')
     check(st == 200 and 'aspect-ratio: 9 / 16' in body and '.chip-row' in body, '/recipes/recipes.css HTTP %d' % st)
-    # 샘플 12편 (기존 ep 6 + 신규 6)
+    # 샘플 12편 (기존 ep 6 + 신규 6) — 라이브 확인도 통합 항목(has_video·effective youtube_id) 기준
+    by_slug = {i['slug']: i for i in items}
     new_samples = [i for i in items if i.get('ep') is None][:6]
-    samples = [i for i in doc['items'] if i['slug'] in (
+    samples = [by_slug[s] for s in (
         'ep01-egg-rice', 'ep17-shrimp-zucchini-rice-bowl', 'ep05-cvs-new-releases',
         'ep08-empty-stomach-foods', 'ep21-zucchini-cheddar-pan-toast', 'ep22-chicken-cabbage-rice-bowl')] + new_samples
     bad = []
